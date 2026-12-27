@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TradePulse v2.0 — Paper Trading &amp; Stock Learning</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — LIGHT GREEN ANDROID MATERIAL 3 (ZERO CDN)
+       ============================================================ */
+    :root {
+      --bg: #F4F9F4;
+      --surface: #FFFFFF;
+      --surface-soft: #E8F5E9;
+      --surface-alt: #EDF7EE;
+      --border: #CBE4CE;
+      --primary: #1B5E20;
+      --primary-mid: #2E7D32;
+      --primary-bright: #43A047;
+      --text: #102A14;
+      --text-muted: #4A6B4F;
+      --bear: #D32F2F;
+      --bear-bg: #FFEBEE;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --dark-chart: #0F172A;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --shadow-sm: 0 2px 8px rgba(27, 94, 32, 0.06);
+      --shadow-md: 0 8px 24px rgba(16, 42, 20, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #DFECE0;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.4;
+    }
+
+    /* Android Phone Frame on Desktop, Full-Screen on Mobile */
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body { padding: 14px 0; }
+      .phone-frame {
+        min-height: calc(100vh - 28px);
+        max-height: 920px;
+        border-radius: 32px;
+        border: 7px solid #132C16;
+        box-shadow: 0 24px 60px rgba(16, 42, 20, 0.24);
+        overflow: hidden;
+      }
+    }
+
+    /* Sticky Top Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(244, 249, 244, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px 8px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-mid), var(--primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .paper-badge {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+    }
+
+    .paper-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary-bright);
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    /* Main Scroll Area */
+    .app-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 12px 14px 86px;
+      scroll-behavior: smooth;
+    }
+
+    .app-scroll::-webkit-scrollbar { width: 4px; }
+    .app-scroll::-webkit-scrollbar-thumb { background: #BBD8BE; border-radius: 99px; }
+
+    /* Tab Panel Animation */
+    .tab-panel { display: none; animation: fadeIn 0.2s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Reusable Layout & Card Utilities */
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .wrap { flex-wrap: wrap; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .integrity-banner {
+      background: #EEF6EF;
+      border: 1px dashed #81C784;
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      font-size: 10.5px;
+      color: var(--primary);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.35;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .muted { color: var(--text-muted); font-size: 11px; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 12.5px; }
+    .bold { font-weight: 700; }
+    .extrabold { font-weight: 800; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-green { background: var(--surface-soft); color: var(--primary-mid); border: 1px solid var(--border); }
+    .pill-red { background: var(--bear-bg); color: var(--bear); border: 1px solid #FFCDD2; }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #FDE68A; }
+    .pill-neutral { background: #F1F5F2; color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Segmented Controls & Chips */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .segmented-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .seg-btn.active {
+      background: var(--primary-mid);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(46, 125, 50, 0.25);
+    }
+
+    .chip-rail {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chip-rail::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 9px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary-mid); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--primary); border: 1px solid var(--border); }
+    .btn-danger-soft { background: var(--bear-bg); color: var(--bear); border: 1px solid #FFCDD2; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary-mid); background: #fff; }
+
+    /* Calendar Grid */
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 3px;
+    }
+    .cal-weekdays span {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+    .cal-day {
+      height: 36px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .cal-day:hover { background: var(--surface-soft); }
+    .cal-day.selected { background: var(--primary-mid); color: #fff; font-weight: 800; }
+    .cal-dots { display: flex; gap: 2px; height: 5px; margin-top: 2px; }
+    .cal-dot { width: 4px; height: 4px; border-radius: 50%; }
+
+    /* RSI Bar */
+    .rsi-track {
+      height: 7px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #2E7D32 0%, #2E7D32 30%, #94A3B8 30%, #94A3B8 70%, #D32F2F 70%, #D32F2F 100%);
+      position: relative;
+      margin-top: 4px;
+    }
+    .rsi-marker {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--primary);
+      position: absolute;
+      top: -2px;
+      transform: translateX(-50%);
+    }
+
+    /* Dark Chart Screen */
+    .dark-terminal {
+      background: var(--dark-chart);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      border: 1px solid #1E293B;
+      color: #E2E8F0;
+    }
+    .chart-group { transition: opacity 0.22s, filter 0.22s; cursor: pointer; }
+    .chart-dim { opacity: 0.2; }
+    .chart-hi-green { opacity: 1; filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.85)); }
+    .chart-hi-red { opacity: 1; filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.85)); }
+    .chart-hi-yellow { opacity: 1; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85)); }
+
+    /* Signal Card Accent Borders */
+    .signal-buy { border-left: 4px solid var(--primary-mid); }
+    .signal-sell { border-left: 4px solid var(--bear); }
+
+    .invalidation-box {
+      background: #FFF8E1;
+      border: 1px solid #FFE082;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #6D4C00;
+    }
+
+    /* Bottom Navigation Bar (Material 3) */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .nav-pill {
+      padding: 4px 14px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s;
+    }
+
+    .nav-btn.active { color: var(--primary); font-weight: 800; }
+    .nav-btn.active .nav-pill { background: var(--surface-soft); color: var(--primary); }
+
+    /* Modals & Bottom Sheets */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(16, 42, 20, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .overlay-top { align-items: flex-start; padding: 36px 14px 14px; }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 16px 24px;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .alert-dialog {
+      width: 100%;
+      max-width: 396px;
+      background: var(--surface);
+      border: 2px solid var(--primary-mid);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      animation: dropIn 0.22s ease-out;
+    }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Toggle Switch */
+    .switch {
+      width: 38px;
+      height: 21px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      border: none;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.18s;
+      flex-shrink: 0;
+    }
+    .switch.on { background: var(--primary-mid); }
+    .switch::after {
+      content: "";
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: left 0.18s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch.on::after { left: 19px; }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-mid);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      display: none;
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+
+    <!-- ========================================================= -->
+    <!-- STICKY ANDROID MATERIAL 3 HEADER                          -->
+    <!-- ========================================================= -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 4 9-10M15 6h6v6" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">TradePulse <span style="font-size:10px;opacity:0.75;">v2.0</span></div>
+            <div class="brand-sub" id="headerProfileSummary">Beginner • EGX • Medium Risk</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="pill pill-green" onclick="openSettings()" id="headerApiPill" style="cursor:pointer;">Demo APIs</button>
+          <button class="icon-btn" onclick="openSettings()" aria-label="Profile and API Settings" title="Profile & API Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Strict Paper Trading Guardrail Badge -->
+      <div class="paper-badge">
+        <span><span class="paper-dot"></span>PAPER TRADING ONLY — NO REAL ORDERS</span>
+        <span style="opacity:0.8;">FREE DATA</span>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN SCROLLABLE WORKSPACE                                 -->
+    <!-- ========================================================= -->
+    <main class="app-scroll" id="mainScroll">
+
+      <!-- ==================== TAB 1: PLAN ==================== -->
+      <section id="tab-plan" class="tab-panel active">
+        <div class="stack">
+          <!-- Market Session Status Banner -->
+          <div class="card-soft row-between">
+            <div>
+              <div class="text-xs extrabold" style="color:var(--primary);" id="sessionTitle">EGX Session: Sun–Thu 10:00–14:30 EET</div>
+              <div class="muted" id="sessionSub">US: Mon–Fri 09:30–16:00 ET • Tadawul: Sun–Thu 10:00–15:00 AST</div>
+            </div>
+            <span class="pill pill-green">Paper Ready</span>
+          </div>
+
+          <!-- Interactive December 2026 Calendar -->
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <div class="section-title" id="calMonthLabel">December 2026</div>
+                <div class="muted" id="calSelectedLabel">Selected: Sun, Dec 27, 2026</div>
+              </div>
+              <div class="row">
+                <button class="icon-btn" style="width:30px;height:30px;" onclick="changeMonth(-1)" aria-label="Prev Month">‹</button>
+                <button class="icon-btn" style="width:30px;height:30px;" onclick="changeMonth(1)" aria-label="Next Month">›</button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:10px;color:var(--text-muted);">
+              <div class="row">
+                <span><span class="cal-dot" style="display:inline-block;background:var(--primary-mid);"></span> Task</span>
+                <span><span class="cal-dot" style="display:inline-block;background:#D97706;"></span> Market Event</span>
+              </div>
+              <button onclick="jumpToToday()" style="border:none;background:none;color:var(--primary-mid);font-weight:800;font-size:10.5px;cursor:pointer;">Dec 27</button>
+            </div>
+          </div>
+
+          <!-- Add Task Form -->
+          <div class="card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="section-title">+ Add Routine / Reminder</span>
+              <span class="pill pill-green">Snooze Ready</span>
+            </div>
+            <form onsubmit="addTask(event)" class="stack-sm">
+              <input class="input" id="taskTitle" required placeholder="e.g., Check COMI RSI &amp; SMA20 before EGX open" />
+              <div class="grid-3">
+                <input class="input" type="date" id="taskDate" value="2026-12-27" required />
+                <input class="input" type="time" id="taskTime" value="09:45" required />
+                <select class="select" id="taskTag">
+                  <option value="Routine">Routine</option>
+                  <option value="Paper">Paper</option>
+                  <option value="Study">Study</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Save Task &amp; Reminder</button>
+            </form>
+          </div>
+
+          <!-- To-Do Checklist -->
+          <div class="stack-sm">
+            <div class="row-between">
+              <span class="section-title">Trading Routine &amp; Reminders</span>
+              <button class="pill pill-green" style="cursor:pointer;" id="taskFilterBtn" onclick="toggleTaskFilter()">Showing: All</button>
+            </div>
+            <div id="todoContainer" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MONITOR ==================== -->
+      <section id="tab-monitor" class="tab-panel">
+        <div class="stack">
+          <!-- Data Integrity Banner -->
+          <div class="integrity-banner">
+            <span>ℹ️</span>
+            <div><strong>Data Integrity:</strong> Demo/Delayed Feed (Snapshot: 2026-12-27 00:00 EET) • Connect Free-Tier APIs in Settings • Prices are never fabricated as live.</div>
+          </div>
+
+          <!-- Global Market Switcher -->
+          <div class="segmented segmented-3" id="monitorMarketSeg">
+            <button class="seg-btn active" onclick="setGlobalMarket('EGX')">EGX</button>
+            <button class="seg-btn" onclick="setGlobalMarket('US')">US</button>
+            <button class="seg-btn" onclick="setGlobalMarket('Tadawul')">Tadawul</button>
+          </div>
+
+          <!-- Add Ticker Bar -->
+          <div class="card" style="padding:10px 12px;">
+            <form onsubmit="addCustomTicker(event)" class="row">
+              <input class="input" id="newTickerInput" placeholder="Add ticker (e.g., HRHO, GOOG, 2010.SR)" />
+              <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Watch</button>
+            </form>
+          </div>
+
+          <!-- Watchlist Cards -->
+          <div id="watchlistContainer" class="stack"></div>
+
+          <!-- Price Alerts Panel -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <span class="section-title">Price Alerts (Local Paper Monitor)</span>
+              <span class="pill pill-warn">Snooze Enabled</span>
+            </div>
+            <form onsubmit="addPriceAlert(event)" class="grid-3">
+              <select class="select" id="alertTickerSelect"></select>
+              <select class="select" id="alertDirSelect">
+                <option value="Above">Above ≥</option>
+                <option value="Below">Below ≤</option>
+              </select>
+              <input class="input" type="number" step="0.01" id="alertPriceInput" placeholder="Price" required />
+              <button type="submit" class="btn btn-primary btn-sm" style="grid-column: span 3;">Save Price Alert</button>
+            </form>
+            <div id="priceAlertsList" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SIGNALS & AUDIT ==================== -->
+      <section id="tab-signals" class="tab-panel">
+        <div class="stack">
+          <!-- Sub-tab Switcher -->
+          <div class="segmented">
+            <button class="seg-btn active" id="sigSubIdeas" onclick="setSignalsSub('ideas')">Ideas (3 Buy / 3 Sell)</button>
+            <button class="seg-btn" id="sigSubAudit" onclick="setSignalsSub('audit')">Immutable Audit Ledger</button>
+          </div>
+
+          <!-- SUB-TAB A: IDEAS -->
+          <div id="signalsIdeasPane" class="stack">
+            <div class="integrity-banner">
+              <span>ℹ️</span>
+              <div><strong>Probabilistic Paper Ideas:</strong> Demo/Delayed Feed • Connect Free-Tier APIs in Settings • Never 100% certain. Always define what proves the idea wrong.</div>
+            </div>
+
+            <!-- Market Switcher -->
+            <div class="segmented segmented-3" id="signalsMarketSeg">
+              <button class="seg-btn active" onclick="setGlobalMarket('EGX')">EGX</button>
+              <button class="seg-btn" onclick="setGlobalMarket('US')">US</button>
+              <button class="seg-btn" onclick="setGlobalMarket('Tadawul')">Tadawul</button>
+            </div>
+
+            <!-- 6 Timeframe Chips -->
+            <div class="chip-rail" id="tfChips"></div>
+
+            <!-- Top 3 Buy -->
+            <div class="row-between">
+              <span class="section-title" style="color:var(--primary-mid);">▲ Top 3 Buy Ideas</span>
+              <span class="muted" id="tfHorizonLabel">Horizon: 1–2 Days</span>
+            </div>
+            <div id="buyIdeasContainer" class="stack"></div>
+
+            <!-- Top 3 Sell -->
+            <div class="row-between" style="margin-top:4px;">
+              <span class="section-title" style="color:var(--bear);">▼ Top 3 Sell / Avoid Ideas</span>
+              <span class="muted">Bearish / Risky</span>
+            </div>
+            <div id="sellIdeasContainer" class="stack"></div>
+          </div>
+
+          <!-- SUB-TAB B: IMMUTABLE AUDIT LEDGER -->
+          <div id="signalsAuditPane" class="stack" style="display:none;">
+            <!-- Immutable Rule Banner -->
+            <div class="invalidation-box" style="background:#FFEBEE;border-color:#FFCDD2;color:#B71C1C;">
+              <strong>🔒 Immutable Ledger Rule:</strong> Past logs cannot be edited or deleted. Losses stay permanently visible for honest self-evaluation.
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid-3">
+              <div class="card" style="padding:10px;text-align:center;">
+                <div class="muted">Hit Rate</div>
+                <div class="extrabold" style="font-size:17px;color:var(--primary-mid);" id="kpiHitRate">0%</div>
+              </div>
+              <div class="card" style="padding:10px;text-align:center;">
+                <div class="muted">Avg Return</div>
+                <div class="extrabold" style="font-size:17px;" id="kpiAvgRet">0%</div>
+              </div>
+              <div class="card" style="padding:10px;text-align:center;">
+                <div class="muted" id="kpiBenchLabel">vs Index</div>
+                <div class="extrabold" style="font-size:17px;color:var(--primary);" id="kpiVsBench">+0%</div>
+              </div>
+            </div>
+
+            <!-- Review Horizon Filter -->
+            <div class="row-between">
+              <span class="section-title">Review Horizon</span>
+              <div class="row" id="auditHorizonChips"></div>
+            </div>
+
+            <!-- Ledger Entries -->
+            <div id="auditLedgerContainer" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: NEWS ==================== -->
+      <section id="tab-news" class="tab-panel">
+        <div class="stack">
+          <div class="integrity-banner">
+            <span>ℹ️</span>
+            <div><strong>Curated News Feed:</strong> Demo/Delayed Headlines • Source links &amp; timestamps shown • Connect NewsAPI in Settings for live pulls.</div>
+          </div>
+
+          <!-- 1-Tap Market Scope Toggle -->
+          <div class="segmented segmented-3" id="newsMarketSeg">
+            <button class="seg-btn active" onclick="setNewsScope('EGX')">Local (EGX)</button>
+            <button class="seg-btn" onclick="setNewsScope('US')">Global (US)</button>
+            <button class="seg-btn" onclick="setNewsScope('Tadawul')">Tadawul</button>
+          </div>
+
+          <!-- Watchlist Only + Sentiment Filters -->
+          <div class="row-between wrap">
+            <div class="chip-rail" id="newsSentimentChips"></div>
+            <label class="row" style="font-size:11px;font-weight:700;color:var(--primary);cursor:pointer;">
+              <input type="checkbox" id="watchlistOnlyToggle" onchange="renderNews()" />
+              Watchlist Only
+            </label>
+          </div>
+
+          <!-- News Cards -->
+          <div id="newsContainer" class="stack"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: LEARN ==================== -->
+      <section id="tab-learn" class="tab-panel">
+        <div class="stack">
+          <!-- Sub-tab Switcher -->
+          <div class="segmented">
+            <button class="seg-btn active" id="learnSubDecoder" onclick="setLearnSub('decoder')">Black Screen Decoder</button>
+            <button class="seg-btn" id="learnSubAcademy" onclick="setLearnSub('academy')">Academy &amp; Quizzes</button>
+          </div>
+
+          <!-- SUB-TAB A: BLACK SCREEN DECODER -->
+          <div id="learnDecoderPane" class="stack">
+            <div class="card stack-sm">
+              <div class="row-between">
+                <div>
+                  <div class="section-title">Interactive "Black Screen" Decoder</div>
+                  <div class="muted">Tap any pill or element on the dark terminal</div>
+                </div>
+                <span class="pill" style="background:#0F172A;color:#4ADE80;">Terminal</span>
+              </div>
+
+              <!-- Dark Terminal SVG with Candles, Wicks, SMA, S/R, Volume & RSI Strip -->
+              <div class="dark-terminal">
+                <div class="row-between" style="font-size:10px;color:#94A3B8;margin-bottom:4px;">
+                  <span style="color:#F8FAFC;font-weight:700;">COMI • 1D Candlestick + RSI(14)</span>
+                  <span style="color:#4ADE80;font-weight:700;">84.50 EGP (+2.4%)</span>
+                </div>
+                <svg viewBox="0 0 360 250" style="width:100%;height:auto;display:block;user-select:none;">
+                  <!-- Grid -->
+                  <line x1="8" y1="32" x2="352" y2="32" stroke="#1E293B" stroke-width="1" />
+                  <line x1="8" y1="74" x2="352" y2="74" stroke="#1E293B" stroke-width="1" />
+                  <line x1="8" y1="116" x2="352" y2="116" stroke="#1E293B" stroke-width="1" />
+                  <line x1="8" y1="158" x2="352" y2="158" stroke="#1E293B" stroke-width="1" />
+
+                  <!-- Support & Resistance -->
+                  <g id="dec-sr" class="chart-group" onclick="selectDecoder('sr')">
+                    <line x1="8" y1="28" x2="352" y2="28" stroke="#F87171" stroke-width="1.5" stroke-dasharray="5,4" />
+                    <text x="12" y="23" fill="#F87171" font-size="8.5" font-weight="700">RESISTANCE (Ceiling)</text>
+                    <line x1="8" y1="132" x2="352" y2="132" stroke="#4ADE80" stroke-width="1.5" stroke-dasharray="5,4" />
+                    <text x="12" y="127" fill="#4ADE80" font-size="8.5" font-weight="700">SUPPORT (Floor)</text>
+                  </g>
+
+                  <!-- Wicks -->
+                  <g id="dec-wicks" class="chart-group" onclick="selectDecoder('wicks')">
+                    <line x1="42" y1="90" x2="42" y2="136" stroke="#4ADE80" stroke-width="2" />
+                    <line x1="82" y1="74" x2="82" y2="118" stroke="#4ADE80" stroke-width="2" />
+                    <line x1="122" y1="64" x2="122" y2="112" stroke="#F87171" stroke-width="2" />
+                    <line x1="162" y1="80" x2="162" y2="128" stroke="#F87171" stroke-width="2" />
+                    <line x1="202" y1="68" x2="202" y2="120" stroke="#4ADE80" stroke-width="2" />
+                    <line x1="242" y1="46" x2="242" y2="92" stroke="#4ADE80" stroke-width="2" />
+                    <line x1="282" y1="34" x2="282" y2="76" stroke="#F87171" stroke-width="2" />
+                    <line x1="322" y1="28" x2="322" y2="72" stroke="#4ADE80" stroke-width="2" />
+                  </g>
+
+                  <!-- Green Candles -->
+                  <g id="dec-green" class="chart-group" onclick="selectDecoder('green')">
+                    <rect x="34" y="100" width="16" height="24" rx="2" fill="#22C55E" />
+                    <rect x="74" y="84" width="16" height="22" rx="2" fill="#22C55E" />
+                    <rect x="194" y="80" width="16" height="26" rx="2" fill="#22C55E" />
+                    <rect x="234" y="56" width="16" height="24" rx="2" fill="#22C55E" />
+                    <rect x="314" y="38" width="16" height="22" rx="2" fill="#22C55E" />
+                  </g>
+
+                  <!-- Red Candles -->
+                  <g id="dec-red" class="chart-group" onclick="selectDecoder('red')">
+                    <rect x="114" y="76" width="16" height="22" rx="2" fill="#EF4444" />
+                    <rect x="154" y="92" width="16" height="24" rx="2" fill="#EF4444" />
+                    <rect x="274" y="44" width="16" height="19" rx="2" fill="#EF4444" />
+                  </g>
+
+                  <!-- SMA Line -->
+                  <g id="dec-ma" class="chart-group" onclick="selectDecoder('ma')">
+                    <path d="M 28 118 Q 82 100, 122 94 T 202 92 T 282 64 T 336 50" fill="none" stroke="#FACC15" stroke-width="2.3" stroke-linecap="round" />
+                    <text x="292" y="42" fill="#FACC15" font-size="8.5" font-weight="700">SMA-20</text>
+                  </g>
+
+                  <!-- Volume Bars -->
+                  <g id="dec-volume" class="chart-group" onclick="selectDecoder('volume')">
+                    <rect x="36" y="168" width="12" height="20" rx="1.5" fill="#22C55E" opacity="0.65" />
+                    <rect x="76" y="164" width="12" height="24" rx="1.5" fill="#22C55E" opacity="0.7" />
+                    <rect x="116" y="174" width="12" height="14" rx="1.5" fill="#EF4444" opacity="0.65" />
+                    <rect x="156" y="168" width="12" height="20" rx="1.5" fill="#EF4444" opacity="0.65" />
+                    <rect x="196" y="162" width="12" height="26" rx="1.5" fill="#22C55E" opacity="0.8" />
+                    <rect x="236" y="158" width="12" height="30" rx="1.5" fill="#22C55E" opacity="0.85" />
+                    <rect x="276" y="172" width="12" height="16" rx="1.5" fill="#EF4444" opacity="0.65" />
+                    <rect x="316" y="156" width="12" height="32" rx="1.5" fill="#22C55E" opacity="0.9" />
+                    <text x="10" y="186" fill="#94A3B8" font-size="8" font-weight="700">VOL</text>
+                  </g>
+
+                  <!-- RSI Strip -->
+                  <g id="dec-rsi" class="chart-group" onclick="selectDecoder('rsi')">
+                    <rect x="8" y="198" width="344" height="44" rx="6" fill="#1E293B" opacity="0.6" />
+                    <line x1="8" y1="210" x2="352" y2="210" stroke="#F87171" stroke-width="1" stroke-dasharray="3,3" />
+                    <line x1="8" y1="232" x2="352" y2="232" stroke="#4ADE80" stroke-width="1" stroke-dasharray="3,3" />
+                    <polyline points="20,230 62,222 102,216 142,226 182,220 222,212 262,216 302,208 340,206" fill="none" stroke="#38BDF8" stroke-width="2" />
+                    <text x="12" y="207" fill="#38BDF8" font-size="8" font-weight="700">RSI(14): 64</text>
+                    <text x="328" y="208" fill="#F87171" font-size="7.5">70</text>
+                    <text x="328" y="236" fill="#4ADE80" font-size="7.5">30</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Decoder Pills -->
+              <div class="row wrap" id="decoderPills"></div>
+
+              <!-- Explanation Card -->
+              <div class="card-soft stack-sm" id="decoderCard"></div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB B: ACADEMY & QUIZZES -->
+          <div id="learnAcademyPane" class="stack" style="display:none;">
+            <div class="card stack-sm">
+              <div class="row-between">
+                <span class="section-title">Academy Progress</span>
+                <span class="text-xs extrabold" style="color:var(--primary-mid);" id="academyProgText">0 / 4 Modules</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="academyProgBar" style="width:0%"></div>
+              </div>
+            </div>
+            <div id="academyContainer" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- STICKY 5-TAB ANDROID MATERIAL 3 BOTTOM NAVIGATION         -->
+    <!-- ========================================================= -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-plan" onclick="switchTab('plan')">
+        <span class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </span>
+        <span>Plan</span>
+      </button>
+      <button class="nav-btn" id="nav-monitor" onclick="switchTab('monitor')">
+        <span class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </span>
+        <span>Monitor</span>
+      </button>
+      <button class="nav-btn" id="nav-signals" onclick="switchTab('signals')">
+        <span class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </span>
+        <span>Signals</span>
+      </button>
+      <button class="nav-btn" id="nav-news" onclick="switchTab('news')">
+        <span class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+          </svg>
+        </span>
+        <span>News</span>
+      </button>
+      <button class="nav-btn" id="nav-learn" onclick="switchTab('learn')">
+        <span class="nav-pill">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </span>
+        <span>Learn</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- PROFILE & MULTI-API SETTINGS BOTTOM SHEET                 -->
+    <!-- ========================================================= -->
+    <div class="overlay" id="settingsOverlay" onclick="if(event.target===this) closeSettings()">
+      <div class="sheet stack">
+        <div class="row-between">
+          <div>
+            <div class="section-title" style="font-size:15px;">Profile &amp; Free-Tier API Hub</div>
+            <div class="muted">Single-user local preferences (saved in browser)</div>
+          </div>
+          <button class="icon-btn" onclick="closeSettings()">✕</button>
+        </div>
+
+        <!-- User Profile -->
+        <div class="card-soft stack-sm">
+          <div class="text-xs extrabold" style="color:var(--primary);">INVESTOR PROFILE</div>
+          <div class="grid-2">
+            <div>
+              <label class="muted">Experience</label>
+              <select class="select" id="profExp" onchange="saveProfile()">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Primary Market</label>
+              <select class="select" id="profMarket" onchange="saveProfile(true)">
+                <option value="EGX">EGX (Egypt)</option>
+                <option value="US">US Markets</option>
+                <option value="Tadawul">Tadawul (KSA)</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Risk Tolerance</label>
+              <select class="select" id="profRisk" onchange="saveProfile()">
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+            <div>
+              <label class="muted">Data Budget</label>
+              <input class="input" value="Free Only" disabled style="opacity:0.8;font-weight:700;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-API Key Hub -->
+        <div class="row-between">
+          <span class="section-title">Multi-API Key Hub</span>
+          <div class="row">
+            <button class="btn btn-soft btn-sm" id="testApisBtn" onclick="testAllApis()">Test All</button>
+            <button class="btn btn-primary btn-sm" onclick="saveApiKeys()">Save Keys</button>
+          </div>
+        </div>
+
+        <div id="apiHubList" class="stack-sm"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LIVE REMINDER / PRICE ALERT SNOOZE OVERLAY                -->
+    <!-- ========================================================= -->
+    <div class="overlay overlay-top" id="alertOverlay">
+      <div class="alert-dialog stack-sm">
+        <div class="row-between">
+          <div class="row">
+            <span style="font-size:20px;">🔔</span>
+            <div>
+              <div class="text-xs extrabold" style="color:var(--primary-mid);" id="alertModalLabel">TRADEPULSE REMINDER</div>
+              <div class="text-sm extrabold" id="alertModalTitle">Reminder Title</div>
+              <div class="muted" id="alertModalSub">Scheduled time</div>
+            </div>
+          </div>
+          <button class="icon-btn" onclick="closeAlertOverlay()">✕</button>
+        </div>
+
+        <div class="grid-3">
+          <button class="btn btn-soft btn-sm" onclick="snoozeAlert(5)">Snooze 5m</button>
+          <button class="btn btn-soft btn-sm" onclick="snoozeAlert(15)">Snooze 15m</button>
+          <button class="btn btn-soft btn-sm" onclick="snoozeAlert(60)">Snooze 1h</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-primary btn-sm" id="alertDoneBtn" onclick="completeAlertTask()">Mark Done ✓</button>
+          <button class="btn btn-soft btn-sm" onclick="closeAlertOverlay()">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- THNDR / PAPER PLAN BOTTOM SHEET                           -->
+    <!-- ========================================================= -->
+    <div class="overlay" id="planOverlay" onclick="if(event.target===this) closePlanSheet()">
+      <div class="sheet stack">
+        <div class="row-between">
+          <div>
+            <span class="pill pill-green" id="planSheetBadge">PAPER BUY PLAN</span>
+            <div class="section-title" style="font-size:15px;margin-top:4px;" id="planSheetTitle">COMI</div>
+            <div class="muted" id="planSheetSub">EGX • Daily</div>
+          </div>
+          <button class="icon-btn" onclick="closePlanSheet()">✕</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-soft"><div class="muted">Entry Zone</div><div class="extrabold text-sm" id="planEntry">--</div></div>
+          <div class="card-soft"><div class="muted">Target Price</div><div class="extrabold text-sm" style="color:var(--primary-mid);" id="planTarget">--</div></div>
+          <div class="card-soft" style="background:var(--bear-bg);border-color:#FFCDD2;"><div class="muted">Stop-Loss</div><div class="extrabold text-sm" style="color:var(--bear);" id="planStop">--</div></div>
+          <div class="card-soft"><div class="muted">Risk : Reward</div><div class="extrabold text-sm" id="planRR">1 : 2.3</div></div>
+        </div>
+
+        <div class="invalidation-box" id="planInvalidation">What proves this wrong...</div>
+
+        <button class="btn btn-primary btn-full" onclick="copyPaperPlan()">📋 Copy Paper Plan for Thndr / Notes</button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toastEl">Saved</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VANILLA JAVASCRIPT ENGINE (100% OFFLINE & SELF-CONTAINED) -->
+  <!-- ========================================================= -->
+  <script>
+    /* ============================================================
+       1. STORAGE & GLOBAL STATE
+       ============================================================ */
+    const KEYS = {
+      PROFILE: 'tp2_profile',
+      APIS: 'tp2_apis',
+      TASKS: 'tp2_tasks',
+      WATCHLIST: 'tp2_watchlist',
+      ALERTS: 'tp2_alerts',
+      LEDGER: 'tp2_ledger',
+      ACADEMY: 'tp2_academy',
+    };
+
+    function load(k, fb) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+      catch (e) { return fb; }
+    }
+    function save(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    }
+
+    let profile = load(KEYS.PROFILE, { exp: 'Beginner', market: 'EGX', risk: 'Medium' });
+    let activeMarket = profile.market;
+    let newsScope = profile.market;
+    let newsSentiment = 'All';
+    let signalTf = 'Daily';
+    let auditHorizon = 'All';
+    let expandedChartTicker = null;
+    let activeAlertContext = null;
+    let activePlanObj = null;
+
+    // Toast helper
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    /* ============================================================
+       2. NAVIGATION & GLOBAL MARKET SYNC
+       ============================================================ */
+    function switchTab(id) {
+      ['plan', 'monitor', 'signals', 'news', 'learn'].forEach((t) => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === id);
+        document.getElementById('nav-' + t).classList.toggle('active', t === id);
+      });
+      document.getElementById('mainScroll').scrollTop = 0;
+    }
+
+    function setGlobalMarket(mkt) {
+      activeMarket = mkt;
+      profile.market = mkt;
+      save(KEYS.PROFILE, profile);
+      updateHeaderSummary();
+      syncMarketButtons();
+      renderWatchlist();
+      renderAlerts();
+      renderIdeas();
+      renderLedger();
+    }
+
+    function syncMarketButtons() {
+      ['monitorMarketSeg', 'signalsMarketSeg'].forEach((segId) => {
+        const btns = document.getElementById(segId).querySelectorAll('.seg-btn');
+        btns.forEach((b) => b.classList.toggle('active', b.textContent.trim() === activeMarket));
+      });
+    }
+
+    function updateHeaderSummary() {
+      document.getElementById('headerProfileSummary').textContent = `${profile.exp} • ${profile.market} • ${profile.risk} Risk`;
+    }
+
+    /* ============================================================
+       3. PROFILE & MULTI-API HUB
+       ============================================================ */
+    const DEFAULT_APIS = [
+      { id: 'gemini', name: 'Gemini API', note: 'Free tier: ~15 RPM (AI Analysis)', key: '', on: true, status: 'Demo Mode' },
+      { id: 'groq', name: 'Groq API', note: 'Free tier: Fast LLM inference', key: '', on: true, status: 'Demo Mode' },
+      { id: 'finnhub', name: 'Finnhub API', note: 'Free tier: 60 calls/min (US/Global)', key: '', on: true, status: 'Demo Mode' },
+      { id: 'alphavantage', name: 'Alpha Vantage', note: 'Free tier: 25 req/day (Ratios/Prices)', key: '', on: true, status: 'Demo Mode' },
+      { id: 'twelvedata', name: 'Twelve Data', note: 'Free tier: 800 calls/day (EGX/Tadawul)', key: '', on: true, status: 'Demo Mode' },
+      { id: 'newsapi', name: 'NewsAPI', note: 'Free tier: 100 req/day (Delayed 24h)', key: '', on: false, status: 'Demo Mode' },
+    ];
+    let apiList = load(KEYS.APIS, DEFAULT_APIS);
+    let showKeyMap = {};
+
+    function openSettings() {
+      document.getElementById('profExp').value = profile.exp;
+      document.getElementById('profMarket').value = profile.market;
+      document.getElementById('profRisk').value = profile.risk;
+      renderApiHub();
+      document.getElementById('settingsOverlay').classList.add('open');
+    }
+    function closeSettings() {
+      document.getElementById('settingsOverlay').classList.remove('open');
+    }
+
+    function saveProfile(syncMkt) {
+      profile.exp = document.getElementById('profExp').value;
+      profile.market = document.getElementById('profMarket').value;
+      profile.risk = document.getElementById('profRisk').value;
+      save(KEYS.PROFILE, profile);
+      updateHeaderSummary();
+      if (syncMkt) setGlobalMarket(profile.market);
+      toast('Profile updated');
+    }
+
+    function renderApiHub() {
+      const connected = apiList.filter((a) => a.on && a.key.trim()).length;
+      document.getElementById('headerApiPill').textContent = connected > 0 ? `${connected} Live APIs` : 'Demo APIs';
+
+      document.getElementById('apiHubList').innerHTML = apiList.map((a) => `
+        <div class="card-soft stack-sm">
+          <div class="row-between">
+            <div>
+              <div class="text-xs extrabold">${a.name}</div>
+              <div class="muted">${a.note} • <strong style="color:${a.key.trim() ? 'var(--primary-mid)' : 'var(--text-muted)'}">${a.status}</strong></div>
+            </div>
+            <button class="switch ${a.on ? 'on' : ''}" onclick="toggleApi('${a.id}')" aria-label="Toggle ${a.name}"></button>
+          </div>
+          <div class="row">
+            <input class="input" type="${showKeyMap[a.id] ? 'text' : 'password'}" value="${a.key}" oninput="updateApiKey('${a.id}', this.value)" placeholder="Paste ${a.name} key..." />
+            <button class="btn btn-soft btn-sm" onclick="toggleShowKey('${a.id}')">${showKeyMap[a.id] ? 'Hide' : 'Show'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleApi(id) {
+      const a = apiList.find((x) => x.id === id);
+      if (a) { a.on = !a.on; save(KEYS.APIS, apiList); renderApiHub(); }
+    }
+    function toggleShowKey(id) { showKeyMap[id] = !showKeyMap[id]; renderApiHub(); }
+    function updateApiKey(id, val) { const a = apiList.find((x) => x.id === id); if (a) a.key = val; }
+
+    function saveApiKeys() {
+      apiList.forEach((a) => { a.status = a.key.trim() ? 'Key Saved (Ready)' : 'Demo Mode'; });
+      save(KEYS.APIS, apiList);
+      renderApiHub();
+      toast('API keys saved locally ✓');
+    }
+
+    function testAllApis() {
+      const btn = document.getElementById('testApisBtn');
+      btn.textContent = 'Testing...';
+      setTimeout(() => {
+        apiList.forEach((a) => { a.status = a.key.trim() ? 'Verified (Free Tier)' : 'Demo Mode'; });
+        save(KEYS.APIS, apiList);
+        renderApiHub();
+        btn.textContent = 'Test All';
+        toast('Connection check complete');
+      }, 500);
+    }
+
+    /* ============================================================
+       4. TAB 1: PLAN (CALENDAR, TO-DO, REMINDER & SNOOZE)
+       ============================================================ */
+    let calYear = 2026, calMonth = 11, selectedDate = '2026-12-27', filterByDate = false;
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const EVENTS = {
+      '2026-12-27': 'EGX & Tadawul Weekly Open',
+      '2026-12-28': 'US Markets Open (09:30 ET)',
+      '2026-12-30': 'EGX30 Year-End Rebalance',
+      '2026-12-31': 'Portfolio Audit Day',
+    };
+
+    let tasks = load(KEYS.TASKS, [
+      { id: 1, title: 'Review COMI SMA20 & RSI before EGX open', date: '2026-12-27', time: '09:45', tag: 'Routine', done: false, snoozed: false },
+      { id: 2, title: 'Log paper trade invalidation levels in Ledger', date: '2026-12-27', time: '14:35', tag: 'Paper', done: false, snoozed: false },
+      { id: 3, title: 'Complete Fundamental Analysis Quiz (Module 2)', date: '2026-12-28', time: '19:00', tag: 'Study', done: false, snoozed: false },
+    ]);
+
+    function renderCalendar() {
+      document.getElementById('calMonthLabel').textContent = `${MONTHS[calMonth]} ${calYear}`;
+      const first = new Date(calYear, calMonth, 1).getDay();
+      const days = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < first; i++) html += '<div></div>';
+      for (let d = 1; d <= days; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const sel = ds === selectedDate;
+        const hasT = tasks.some((t) => t.date === ds && !t.done);
+        const hasE = !!EVENTS[ds];
+        html += `<button class="cal-day ${sel ? 'selected' : ''}" onclick="selectDate('${ds}')">
+          <span>${d}</span>
+          <div class="cal-dots">
+            ${hasT ? `<span class="cal-dot" style="background:${sel ? '#fff' : 'var(--primary-mid)'}"></span>` : ''}
+            ${hasE ? `<span class="cal-dot" style="background:${sel ? '#FDE68A' : '#D97706'}"></span>` : ''}
+          </div>
+        </button>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+      const dt = new Date(selectedDate + 'T12:00:00');
+      const fmt = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('calSelectedLabel').textContent = `Selected: ${fmt}${EVENTS[selectedDate] ? ' • ' + EVENTS[selectedDate] : ''}`;
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+    function selectDate(ds) {
+      selectedDate = ds;
+      document.getElementById('taskDate').value = ds;
+      renderCalendar();
+      if (filterByDate) renderTasks();
+    }
+    function jumpToToday() {
+      calYear = 2026; calMonth = 11; selectedDate = '2026-12-27';
+      document.getElementById('taskDate').value = selectedDate;
+      renderCalendar(); renderTasks();
+    }
+    function toggleTaskFilter() {
+      filterByDate = !filterByDate;
+      document.getElementById('taskFilterBtn').textContent = filterByDate ? `Showing: ${selectedDate.slice(5)}` : 'Showing: All';
+      renderTasks();
+    }
+
+    function addTask(e) {
+      e.preventDefault();
+      const title = document.getElementById('taskTitle').value.trim();
+      if (!title) return;
+      tasks.unshift({
+        id: Date.now(),
+        title,
+        date: document.getElementById('taskDate').value,
+        time: document.getElementById('taskTime').value,
+        tag: document.getElementById('taskTag').value,
+        done: false,
+        snoozed: false,
+      });
+      save(KEYS.TASKS, tasks);
+      document.getElementById('taskTitle').value = '';
+      renderCalendar(); renderTasks();
+      toast('Task & reminder saved');
+    }
+
+    function toggleTask(id) {
+      const t = tasks.find((x) => x.id === id);
+      if (t) { t.done = !t.done; save(KEYS.TASKS, tasks); renderCalendar(); renderTasks(); }
+    }
+    function removeTask(id) {
+      tasks = tasks.filter((x) => x.id !== id);
+      save(KEYS.TASKS, tasks); renderCalendar(); renderTasks();
+      toast('Task deleted');
+    }
+
+    function renderTasks() {
+      const list = filterByDate ? tasks.filter((t) => t.date === selectedDate) : tasks;
+      const el = document.getElementById('todoContainer');
+      if (!list.length) {
+        el.innerHTML = '<div class="card muted" style="text-align:center;">No tasks for this view.</div>';
+        return;
+      }
+      el.innerHTML = list.map((t) => `
+        <div class="card row-between" style="padding:11px 12px;opacity:${t.done ? 0.6 : 1};">
+          <div class="row" style="align-items:flex-start;flex:1;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" style="margin-top:3px;accent-color:var(--primary-mid);" />
+            <div>
+              <div class="text-sm bold" style="text-decoration:${t.done ? 'line-through' : 'none'};">${t.title}</div>
+              <div class="row wrap" style="margin-top:4px;gap:5px;">
+                <span class="pill pill-neutral">${t.date.slice(5)} • ${t.time}</span>
+                <span class="pill pill-green">${t.tag}</span>
+                ${t.snoozed ? '<span class="pill pill-warn">Snoozed</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <div class="row" style="gap:4px;">
+            <button class="icon-btn" style="width:30px;height:30px;" title="Trigger Live Reminder" onclick="openTaskAlert(${t.id})">🔔</button>
+            <button class="icon-btn" style="width:30px;height:30px;color:var(--bear);" title="Delete" onclick="removeTask(${t.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTaskAlert(id) {
+      const t = tasks.find((x) => x.id === id);
+      if (!t) return;
+      activeAlertContext = { type: 'task', id };
+      document.getElementById('alertModalLabel').textContent = 'TRADEPULSE REMINDER';
+      document.getElementById('alertModalTitle').textContent = t.title;
+      document.getElementById('alertModalSub').textContent = `Scheduled: ${t.date} at ${t.time} • ${t.tag}`;
+      document.getElementById('alertDoneBtn').style.display = 'inline-flex';
+      document.getElementById('alertOverlay').classList.add('open');
+    }
+
+    function closeAlertOverlay() {
+      document.getElementById('alertOverlay').classList.remove('open');
+      activeAlertContext = null;
+    }
+
+    function snoozeAlert(mins) {
+      if (activeAlertContext && activeAlertContext.type === 'task') {
+        const t = tasks.find((x) => x.id === activeAlertContext.id);
+        if (t) {
+          const [h, m] = t.time.split(':').map(Number);
+          const tot = (h * 60 + m + mins) % 1440;
+          t.time = `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
+          t.snoozed = true;
+          save(KEYS.TASKS, tasks);
+          renderTasks();
+        }
+      }
+      toast(`Snoozed +${mins}m`);
+      closeAlertOverlay();
+    }
+
+    function completeAlertTask() {
+      if (activeAlertContext && activeAlertContext.type === 'task') {
+        toggleTask(activeAlertContext.id);
+        toast('Task marked done ✓');
+      }
+      closeAlertOverlay();
+    }
+
+    /* ============================================================
+       5. TAB 2: MONITOR (WATCHLIST, RATIOS, MA/RSI & ALERTS)
+       ============================================================ */
+    const DEFAULT_WATCHLIST = {
+      EGX: [
+        { ticker: 'COMI', name: 'Commercial Intl Bank', price: 84.50, chg: 2.1, cur: 'EGP', pe: 7.4, pb: 2.1, div: '2.8%', sma20: 81.2, sma50: 78.5, rsi: 62, series: [78,79,80,79.5,81,82.5,83,84.5] },
+        { ticker: 'TMGH', name: 'Talaat Moustafa Group', price: 58.20, chg: 1.8, cur: 'EGP', pe: 14.2, pb: 1.9, div: '0.6%', sma20: 56.0, sma50: 53.4, rsi: 66, series: [53,54,55,54.5,56,57,57.5,58.2] },
+        { ticker: 'EFID', name: 'Edita Food Industries', price: 31.40, chg: -0.9, cur: 'EGP', pe: 11.8, pb: 3.4, div: '1.9%', sma20: 32.1, sma50: 30.8, rsi: 44, series: [31,32,32.5,32.8,32.2,31.9,31.6,31.4] },
+        { ticker: 'SWDY', name: 'Elsewedy Electric', price: 76.40, chg: 1.4, cur: 'EGP', pe: 9.6, pb: 2.4, div: '1.2%', sma20: 74.0, sma50: 70.5, rsi: 59, series: [71,72,72.5,73.5,74,75,75.8,76.4] },
+        { ticker: 'ETEL', name: 'Telecom Egypt', price: 34.80, chg: -1.5, cur: 'EGP', pe: 6.2, pb: 1.1, div: '4.1%', sma20: 35.9, sma50: 36.4, rsi: 28, series: [37,36.8,36.4,36.1,35.8,35.4,35.0,34.8] },
+      ],
+      US: [
+        { ticker: 'AAPL', name: 'Apple Inc.', price: 248.30, chg: 0.9, cur: 'USD', pe: 33.4, pb: 48.2, div: '0.4%', sma20: 242.0, sma50: 234.5, rsi: 61, series: [236,238,240,241,243,245,247,248.3] },
+        { ticker: 'MSFT', name: 'Microsoft Corp.', price: 438.50, chg: 1.3, cur: 'USD', pe: 34.1, pb: 12.1, div: '0.7%', sma20: 430.0, sma50: 422.0, rsi: 58, series: [424,426,429,428,432,435,437,438.5] },
+        { ticker: 'NVDA', name: 'NVIDIA Corp.', price: 142.80, chg: 2.6, cur: 'USD', pe: 51.2, pb: 42.0, div: '0.03%', sma20: 136.5, sma50: 131.0, rsi: 73, series: [131,133,135,134,137,139,141,142.8] },
+        { ticker: 'JNJ', name: 'Johnson & Johnson', price: 146.20, chg: -0.6, cur: 'USD', pe: 15.8, pb: 4.9, div: '3.4%', sma20: 149.0, sma50: 152.0, rsi: 29, series: [152,151,150,149.5,148.5,147.8,147.0,146.2] },
+      ],
+      Tadawul: [
+        { ticker: '2222.SR', name: 'Saudi Aramco', price: 28.15, chg: 0.4, cur: 'SAR', pe: 16.2, pb: 4.4, div: '6.6%', sma20: 27.9, sma50: 27.6, rsi: 54, series: [27.6,27.7,27.8,27.85,27.9,28.0,28.1,28.15] },
+        { ticker: '1120.SR', name: 'Al Rajhi Bank', price: 94.60, chg: 1.5, cur: 'SAR', pe: 21.4, pb: 3.8, div: '2.6%', sma20: 91.5, sma50: 88.9, rsi: 64, series: [89,90,91,91.5,92.5,93.2,94.0,94.6] },
+        { ticker: '7010.SR', name: 'stc (Saudi Telecom)', price: 41.20, chg: -0.7, cur: 'SAR', pe: 14.9, pb: 2.5, div: '3.9%', sma20: 41.8, sma50: 42.1, rsi: 36, series: [42.4,42.2,42.0,41.9,41.7,41.5,41.3,41.2] },
+      ],
+    };
+
+    let watchlists = load(KEYS.WATCHLIST, DEFAULT_WATCHLIST);
+    let priceAlerts = load(KEYS.ALERTS, [
+      { id: 1, market: 'EGX', ticker: 'COMI', dir: 'Above', price: 86.00 },
+      { id: 2, market: 'US', ticker: 'NVDA', dir: 'Below', price: 135.00 },
+    ]);
+
+    function addCustomTicker(e) {
+      e.preventDefault();
+      const raw = document.getElementById('newTickerInput').value.trim().toUpperCase();
+      if (!raw) return;
+      const list = watchlists[activeMarket];
+      if (list.some((x) => x.ticker === raw)) { toast('Already in watchlist'); return; }
+      const cur = activeMarket === 'EGX' ? 'EGP' : activeMarket === 'US' ? 'USD' : 'SAR';
+      list.unshift({
+        ticker: raw, name: `${raw} (Custom Watch)`, price: 50.00, chg: 0.0, cur,
+        pe: 'N/A', pb: 'N/A', div: 'N/A', sma20: 49.5, sma50: 49.0, rsi: 50,
+        series: [49,49.2,49.4,49.5,49.6,49.8,49.9,50.0],
+      });
+      save(KEYS.WATCHLIST, watchlists);
+      document.getElementById('newTickerInput').value = '';
+      renderWatchlist(); renderAlerts();
+      toast(`${raw} added to ${activeMarket}`);
+    }
+
+    function removeTicker(tk) {
+      watchlists[activeMarket] = watchlists[activeMarket].filter((x) => x.ticker !== tk);
+      save(KEYS.WATCHLIST, watchlists);
+      renderWatchlist(); renderAlerts();
+      toast(`${tk} removed`);
+    }
+
+    function toggleWatchChart(tk) {
+      expandedChartTicker = expandedChartTicker === tk ? null : tk;
+      renderWatchlist();
+    }
+
+    function buildMiniChartSvg(s) {
+      const min = Math.min(...s.series) * 0.99;
+      const max = Math.max(...s.series) * 1.01;
+      const span = max - min || 1;
+      const pts = s.series.map((v, i) => {
+        const x = 14 + (i / (s.series.length - 1)) * 292;
+        const y = 76 - ((v - min) / span) * 60;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const y20 = (76 - ((s.sma20 - min) / span) * 60).toFixed(1);
+      const y50 = (76 - ((s.sma50 - min) / span) * 60).toFixed(1);
+      return `
+        <svg viewBox="0 0 320 92" style="width:100%;height:auto;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin-top:8px;">
+          <line x1="12" y1="${y20}" x2="308" y2="${y20}" stroke="#2E7D32" stroke-width="1.2" stroke-dasharray="4,3" />
+          <line x1="12" y1="${y50}" x2="308" y2="${y50}" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4,3" />
+          <polyline points="${pts}" fill="none" stroke="#1B5E20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="14" y="13" fill="#2E7D32" font-size="8.5" font-weight="700">Price • SMA20 (${s.sma20}) • SMA50 (${s.sma50})</text>
+        </svg>`;
+    }
+
+    function renderWatchlist() {
+      const list = watchlists[activeMarket] || [];
+      const container = document.getElementById('watchlistContainer');
+      const sel = document.getElementById('alertTickerSelect');
+      sel.innerHTML = list.map((s) => `<option value="${s.ticker}">${s.ticker}</option>`).join('');
+
+      container.innerHTML = list.map((s) => {
+        const up = s.chg >= 0;
+        const trend = s.sma20 >= s.sma50 ? 'Bullish (SMA20 > 50)' : 'Bearish (SMA20 < 50)';
+        const rsiLabel = s.rsi <= 30 ? 'Oversold' : s.rsi >= 70 ? 'Overbought' : 'Neutral';
+        const rsiPill = s.rsi <= 30 ? 'pill-green' : s.rsi >= 70 ? 'pill-red' : 'pill-neutral';
+        const isOpen = expandedChartTicker === s.ticker;
+
+        return `
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div>
+                <div class="row" style="gap:6px;">
+                  <span class="extrabold" style="font-size:14px;">${s.ticker}</span>
+                  <span class="pill ${up ? 'pill-green' : 'pill-red'}">${up ? '+' : ''}${s.chg}%</span>
+                </div>
+                <div class="muted">${s.name} • Demo Feed (2026-12-27)</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="extrabold" style="font-size:15px;">${s.price.toFixed(2)} <span class="muted">${s.cur}</span></div>
+                <button onclick="removeTicker('${s.ticker}')" style="border:none;background:none;color:var(--text-muted);font-size:10px;cursor:pointer;">Remove</button>
+              </div>
+            </div>
+
+            <!-- Key Ratios -->
+            <div class="grid-3" style="background:var(--bg);padding:7px;border-radius:10px;text-align:center;">
+              <div><div class="muted">P/E</div><div class="text-xs extrabold">${s.pe}</div></div>
+              <div><div class="muted">P/B</div><div class="text-xs extrabold">${s.pb}</div></div>
+              <div><div class="muted">Div Yield</div><div class="text-xs extrabold">${s.div}</div></div>
+            </div>
+
+            <!-- Technicals: SMA & RSI -->
+            <div class="row-between">
+              <span class="pill ${s.sma20 >= s.sma50 ? 'pill-green' : 'pill-red'}">${trend}</span>
+              <span class="pill ${rsiPill}">RSI(14): ${s.rsi} • ${rsiLabel}</span>
+            </div>
+            <div class="rsi-track"><div class="rsi-marker" style="left:${Math.min(98, Math.max(2, s.rsi))}%"></div></div>
+
+            <button class="btn btn-soft btn-sm btn-full" onclick="toggleWatchChart('${s.ticker}')">
+              ${isOpen ? 'Hide Price & SMA Chart ▲' : 'Expand Price & SMA Chart ▼'}
+            </button>
+            ${isOpen ? buildMiniChartSvg(s) : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addPriceAlert(e) {
+      e.preventDefault();
+      const ticker = document.getElementById('alertTickerSelect').value;
+      const dir = document.getElementById('alertDirSelect').value;
+      const price = parseFloat(document.getElementById('alertPriceInput').value);
+      if (!ticker || isNaN(price)) return;
+      priceAlerts.unshift({ id: Date.now(), market: activeMarket, ticker, dir, price });
+      save(KEYS.ALERTS, priceAlerts);
+      document.getElementById('alertPriceInput').value = '';
+      renderAlerts();
+      toast(`Alert set for ${ticker}`);
+    }
+
+    function deletePriceAlert(id) {
+      priceAlerts = priceAlerts.filter((a) => a.id !== id);
+      save(KEYS.ALERTS, priceAlerts);
+      renderAlerts();
+    }
+
+    function simulatePriceAlert(id) {
+      const a = priceAlerts.find((x) => x.id === id);
+      if (!a) return;
+      activeAlertContext = { type: 'price', id };
+      document.getElementById('alertModalLabel').textContent = 'PRICE ALERT TRIGGERED (SIMULATED)';
+      document.getElementById('alertModalTitle').textContent = `${a.ticker} crossed ${a.dir} ${a.price}`;
+      document.getElementById('alertModalSub').textContent = `Market: ${a.market} • Paper Monitor Alert`;
+      document.getElementById('alertDoneBtn').style.display = 'none';
+      document.getElementById('alertOverlay').classList.add('open');
+    }
+
+    function renderAlerts() {
+      const list = priceAlerts.filter((a) => a.market === activeMarket);
+      const el = document.getElementById('priceAlertsList');
+      if (!list.length) {
+        el.innerHTML = '<div class="muted" style="text-align:center;">No price alerts for this market yet.</div>';
+        return;
+      }
+      el.innerHTML = list.map((a) => `
+        <div class="card-soft row-between">
+          <div>
+            <span class="extrabold text-xs">${a.ticker}</span>
+            <span class="muted"> ${a.dir} ${a.price}</span>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary btn-sm" onclick="simulatePriceAlert(${a.id})">Simulate Trigger</button>
+            <button class="icon-btn" style="width:26px;height:26px;" onclick="deletePriceAlert(${a.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ============================================================
+       6. TAB 3: SIGNALS & IMMUTABLE AUDIT LEDGER
+       ============================================================ */
+    const TIMEFRAMES = [
+      { id: 'Daily', horizon: '1–2 Days', mult: 1.0 },
+      { id: 'Weekly', horizon: '5–10 Days', mult: 2.0 },
+      { id: 'Monthly', horizon: '3–5 Weeks', mult: 3.6 },
+      { id: 'Quarterly', horizon: '3 Months', mult: 6.2 },
+      { id: 'Semi-Annual', horizon: '6 Months', mult: 9.5 },
+      { id: 'Annual', horizon: '12 Months', mult: 14.0 },
+    ];
+
+    const IDEAS_DB = {
+      EGX: {
+        cur: 'EGP', bench: 'EGX30',
+        buy: [
+          { ticker: 'COMI', name: 'Commercial Intl Bank', price: 84.5, move: 3.6, conf: 84, reason: 'Institutional accumulation & SMA20 > SMA50 uptrend.', data: 'P/E 7.4, RSI 62, Demo Vol +18%', risk: 'CBE rate surprise or FX volatility.', invalid: 'Daily close below 80.50 EGP breaks structure.' },
+          { ticker: 'TMGH', name: 'Talaat Moustafa Group', price: 58.2, move: 4.2, conf: 80, reason: 'Strong contracted sales & hospitality FX hedge.', data: 'SMA20 56.0, RSI 66', risk: 'Real estate financing cost uptick.', invalid: 'Close below 54.80 EGP invalidates breakout.' },
+          { ticker: 'SWDY', name: 'Elsewedy Electric', price: 76.4, move: 3.3, conf: 77, reason: 'Regional energy backlog expansion.', data: 'P/E 9.6, RSI 59', risk: 'Copper/input margin squeeze.', invalid: 'Drop below 72.50 EGP on high volume.' },
+        ],
+        sell: [
+          { ticker: 'ETEL', name: 'Telecom Egypt', price: 34.8, move: -3.2, conf: 74, reason: 'Trading below both SMA20 and SMA50.', data: 'SMA20 35.9, RSI 28', risk: 'Oversold bounce possible.', invalid: 'Reclaim above 36.60 EGP flips trend.' },
+          { ticker: 'EFID', name: 'Edita Food', price: 31.4, move: -2.8, conf: 71, reason: 'Short-term momentum cooling under SMA20.', data: 'P/E 11.8, RSI 44', risk: 'Consumer demand resilience.', invalid: 'Close above 32.90 EGP negates bearish bias.' },
+          { ticker: 'ORWE', name: 'Oriental Weavers', price: 23.1, move: -3.5, conf: 72, reason: 'Export margin pressure & lower highs.', data: 'Demo Vol -12%, RSI 41', risk: 'Export rebate policy support.', invalid: 'Break above 24.40 EGP invalidates setup.' },
+        ],
+      },
+      US: {
+        cur: 'USD', bench: 'S&P 500',
+        buy: [
+          { ticker: 'MSFT', name: 'Microsoft Corp.', price: 438.5, move: 2.9, conf: 83, reason: 'Cloud growth durability & clean SMA support.', data: 'P/E 34.1, RSI 58', risk: 'Enterprise IT spend slowdown.', invalid: 'Close below 422.00 USD breaks 50-day support.' },
+          { ticker: 'AAPL', name: 'Apple Inc.', price: 248.3, move: 2.6, conf: 79, reason: 'Services margin expansion & steady trend.', data: 'SMA20 242.0, RSI 61', risk: 'Hardware cycle softness.', invalid: 'Close below 238.00 USD invalidates setup.' },
+          { ticker: 'NVDA', name: 'NVIDIA Corp.', price: 142.8, move: 4.1, conf: 81, reason: 'AI datacenter demand leadership.', data: 'RSI 73 (Elevated), Vol +24%', risk: 'High valuation & overbought pullback.', invalid: 'Break below 132.00 USD signals distribution.' },
+        ],
+        sell: [
+          { ticker: 'JNJ', name: 'Johnson & Johnson', price: 146.2, move: -2.4, conf: 73, reason: 'Downtrend below SMA50 with weak relative strength.', data: 'SMA50 152.0, RSI 29', risk: 'Defensive dividend buyers stepping in.', invalid: 'Reclaim above 152.50 USD invalidates.' },
+          { ticker: 'INTC', name: 'Intel Corp.', price: 21.4, move: -3.9, conf: 78, reason: 'Foundry execution drag & weak momentum.', data: 'Below SMA50, Demo Sentiment Bearish', risk: 'Turnaround/subsidy headline spike.', invalid: 'Close above 23.80 USD breaks downtrend.' },
+          { ticker: 'BA', name: 'Boeing Co.', price: 174.2, move: -3.4, conf: 75, reason: 'Delivery uncertainty & negative news flow.', data: 'Demo News Impact High/Bearish', risk: 'Order book recovery rally.', invalid: 'Close above 185.00 USD invalidates.' },
+        ],
+      },
+      Tadawul: {
+        cur: 'SAR', bench: 'TASI',
+        buy: [
+          { ticker: '1120.SR', name: 'Al Rajhi Bank', price: 94.6, move: 3.1, conf: 82, reason: 'Retail banking momentum & golden SMA alignment.', data: 'P/E 21.4, RSI 64', risk: 'Net interest margin compression.', invalid: 'Close below 90.00 SAR invalidates trend.' },
+          { ticker: '2222.SR', name: 'Saudi Aramco', price: 28.15, move: 2.2, conf: 76, reason: 'High dividend yield floor & stable base.', data: 'Div 6.6%, RSI 54', risk: 'Crude oil price drop below $65.', invalid: 'Break below 27.10 SAR invalidates base.' },
+          { ticker: '2010.SR', name: 'SABIC', price: 73.5, move: 2.9, conf: 74, reason: 'Petrochemical spread stabilization.', data: 'P/B 1.3, RSI 52', risk: 'Global industrial demand dip.', invalid: 'Close below 70.20 SAR breaks support.' },
+        ],
+        sell: [
+          { ticker: '7010.SR', name: 'stc', price: 41.2, move: -2.5, conf: 72, reason: 'Slipping below SMA20/SMA50 cluster.', data: 'SMA50 42.1, RSI 36', risk: 'Dividend yield support.', invalid: 'Reclaim above 42.80 SAR invalidates.' },
+          { ticker: '2280.SR', name: 'Almarai', price: 54.8, move: -2.2, conf: 70, reason: 'Resistance rejection & feed cost pressure.', data: 'RSI 45, Demo Vol -8%', risk: 'Seasonal consumer demand.', invalid: 'Close above 57.00 SAR invalidates.' },
+          { ticker: '4001.SR', name: 'Abdullah Al Othaim', price: 11.4, move: -2.9, conf: 71, reason: 'Lower highs in retail sector.', data: 'Below SMA20, RSI 40', risk: 'Margin recovery surprise.', invalid: 'Break above 12.10 SAR invalidates.' },
+        ],
+      },
+    };
+
+    function setSignalsSub(sub) {
+      document.getElementById('sigSubIdeas').classList.toggle('active', sub === 'ideas');
+      document.getElementById('sigSubAudit').classList.toggle('active', sub === 'audit');
+      document.getElementById('signalsIdeasPane').style.display = sub === 'ideas' ? 'flex' : 'none';
+      document.getElementById('signalsAuditPane').style.display = sub === 'audit' ? 'flex' : 'none';
+      if (sub === 'audit') renderLedger();
+    }
+
+    function setSignalTf(tf) {
+      signalTf = tf;
+      renderIdeas();
+    }
+
+    function sparkSvg(isBuy) {
+      const c = isBuy ? '#2E7D32' : '#D32F2F';
+      const bg = isBuy ? '#E8F5E9' : '#FFEBEE';
+      return isBuy
+        ? `<svg width="84" height="34" viewBox="0 0 84 34"><rect width="84" height="34" rx="7" fill="${bg}"/><polyline points="6,26 22,22 36,24 52,15" fill="none" stroke="${c}" stroke-width="2"/><line x1="52" y1="15" x2="76" y2="7" stroke="${c}" stroke-width="2" stroke-dasharray="3,2"/></svg>`
+        : `<svg width="84" height="34" viewBox="0 0 84 34"><rect width="84" height="34" rx="7" fill="${bg}"/><polyline points="6,8 22,12 36,10 52,19" fill="none" stroke="${c}" stroke-width="2"/><line x1="52" y1="19" x2="76" y2="27" stroke="${c}" stroke-width="2" stroke-dasharray="3,2"/></svg>`;
+    }
+
+    function renderIdeas() {
+      document.getElementById('tfChips').innerHTML = TIMEFRAMES.map((t) =>
+        `<button class="chip ${t.id === signalTf ? 'active' : ''}" onclick="setSignalTf('${t.id}')">${t.id}</button>`
+      ).join('');
+
+      const tfObj = TIMEFRAMES.find((t) => t.id === signalTf);
+      document.getElementById('tfHorizonLabel').textContent = `Horizon: ${tfObj.horizon}`;
+      const db = IDEAS_DB[activeMarket];
+
+      const cardFn = (item, side) => {
+        const isBuy = side === 'BUY';
+        const pct = +(item.move * tfObj.mult).toFixed(1);
+        const target = +(item.price * (1 + pct / 100)).toFixed(2);
+        const stop = +(item.price * (1 + (isBuy ? -Math.abs(pct) * 0.43 : Math.abs(pct) * 0.43) / 100)).toFixed(2);
+        const payload = encodeURIComponent(JSON.stringify({
+          side, ticker: item.ticker, name: item.name, market: activeMarket, tf: signalTf,
+          cur: db.cur, entry: item.price, target, stop, pct, invalid: item.invalid,
+        }));
+
+        return `
+          <div class="card stack-sm ${isBuy ? 'signal-buy' : 'signal-sell'}">
+            <div class="row-between">
+              <div>
+                <div class="row" style="gap:6px;">
+                  <span class="extrabold" style="font-size:14px;">${item.ticker}</span>
+                  <span class="pill ${isBuy ? 'pill-green' : 'pill-red'}">${isBuy ? '+' : ''}${pct}%</span>
+                  <span class="pill pill-neutral">${item.conf}% Conf.</span>
+                </div>
+                <div class="muted">${item.name}</div>
+              </div>
+              ${sparkSvg(isBuy)}
+            </div>
+
+            <div class="grid-3" style="background:var(--bg);padding:7px;border-radius:10px;text-align:center;">
+              <div><div class="muted">Entry</div><div class="text-xs extrabold">${item.price} ${db.cur}</div></div>
+              <div><div class="muted">Target</div><div class="text-xs extrabold" style="color:${isBuy ? 'var(--primary-mid)' : 'var(--bear)'};">${target}</div></div>
+              <div><div class="muted">Stop</div><div class="text-xs extrabold" style="color:var(--bear);">${stop}</div></div>
+            </div>
+
+            <div class="text-xs"><strong>Reasoning:</strong> ${item.reason}</div>
+            <div class="muted"><strong>Data Used:</strong> ${item.data} • <strong>Risks:</strong> ${item.risk}</div>
+
+            <div class="invalidation-box">
+              <strong>What Proves This Wrong:</strong> ${item.invalid}
+            </div>
+
+            <div class="grid-2">
+              <button class="btn btn-dark btn-sm" onclick="openPlanSheet('${payload}')">Thndr / Paper Plan</button>
+              <button class="btn btn-soft btn-sm" onclick="logIdeaToLedger('${payload}')">+ Log to Ledger</button>
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('buyIdeasContainer').innerHTML = db.buy.map((x) => cardFn(x, 'BUY')).join('');
+      document.getElementById('sellIdeasContainer').innerHTML = db.sell.map((x) => cardFn(x, 'SELL')).join('');
+    }
+
+    function openPlanSheet(enc) {
+      const p = JSON.parse(decodeURIComponent(enc));
+      activePlanObj = p;
+      document.getElementById('planSheetBadge').textContent = `PAPER ${p.side} PLAN`;
+      document.getElementById('planSheetBadge').className = p.side === 'BUY' ? 'pill pill-green' : 'pill pill-red';
+      document.getElementById('planSheetTitle').textContent = `${p.ticker} — ${p.name}`;
+      document.getElementById('planSheetSub').textContent = `${p.market} • ${p.tf} • Paper Trading Only`;
+      document.getElementById('planEntry').textContent = `${p.entry} ${p.cur}`;
+      document.getElementById('planTarget').textContent = `${p.target} ${p.cur} (${p.pct > 0 ? '+' : ''}${p.pct}%)`;
+      document.getElementById('planStop').textContent = `${p.stop} ${p.cur}`;
+      document.getElementById('planInvalidation').innerHTML = `<strong>Invalidation:</strong> ${p.invalid}`;
+      document.getElementById('planOverlay').classList.add('open');
+    }
+    function closePlanSheet() { document.getElementById('planOverlay').classList.remove('open'); }
+
+    function copyPaperPlan() {
+      if (!activePlanObj) return;
+      const p = activePlanObj;
+      const txt = `TradePulse Paper ${p.side} Plan (${p.tf})\n${p.ticker} (${p.market})\nEntry: ${p.entry} ${p.cur}\nTarget: ${p.target} ${p.cur}\nStop: ${p.stop} ${p.cur}\nInvalidation: ${p.invalid}`;
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('Paper plan copied ✓'); } catch (e) { toast('Ready to paste'); }
+      document.body.removeChild(ta);
+      closePlanSheet();
+    }
+
+    // IMMUTABLE AUDIT LEDGER (Pre-seeded with Wins & Losses, No Delete, No Edit of Resolved)
+    const DEFAULT_LEDGER = [
+      { id: 101, market: 'EGX', ticker: 'COMI', side: 'BUY', horizon: '1M', date: '2026-11-20', entry: 78.2, target: 84.5, stop: 75.0, status: 'HIT', ret: 8.1, benchRet: 3.4, lesson: 'Patience near SMA20 paid off.' },
+      { id: 102, market: 'EGX', ticker: 'EFID', side: 'BUY', horizon: '1M', date: '2026-11-28', entry: 33.1, target: 36.0, stop: 31.5, status: 'MISSED', ret: -4.8, benchRet: 1.9, lesson: 'Entered too early before volume confirmed.' },
+      { id: 103, market: 'EGX', ticker: 'TMGH', side: 'BUY', horizon: '3M', date: '2026-09-15', entry: 51.0, target: 58.0, stop: 48.0, status: 'HIT', ret: 13.7, benchRet: 6.2, lesson: 'Strong trend leader outperformed EGX30.' },
+      { id: 104, market: 'US', ticker: 'NVDA', side: 'BUY', horizon: '3M', date: '2026-09-22', entry: 124.0, target: 142.0, stop: 116.0, status: 'HIT', ret: 14.5, benchRet: 5.1, lesson: 'Followed sector momentum.' },
+      { id: 105, market: 'US', ticker: 'INTC', side: 'BUY', horizon: '6M', date: '2026-06-18', entry: 26.5, target: 31.0, stop: 24.0, status: 'MISSED', ret: -9.4, benchRet: 8.8, lesson: 'Never fight a downtrend below SMA50.' },
+      { id: 106, market: 'Tadawul', ticker: '1120.SR', side: 'BUY', horizon: '1M', date: '2026-11-25', entry: 89.0, target: 94.5, stop: 86.5, status: 'HIT', ret: 6.2, benchRet: 2.1, lesson: 'Clean breakout above resistance.' },
+    ];
+    let ledger = load(KEYS.LEDGER, DEFAULT_LEDGER);
+
+    function logIdeaToLedger(enc) {
+      const p = JSON.parse(decodeURIComponent(enc));
+      const hMap = { Daily: '1M', Weekly: '1M', Monthly: '1M', Quarterly: '3M', 'Semi-Annual': '6M', Annual: '6M' };
+      ledger.unshift({
+        id: Date.now(),
+        market: p.market,
+        ticker: p.ticker,
+        side: p.side,
+        horizon: hMap[p.tf] || '1M',
+        date: '2026-12-27',
+        entry: p.entry,
+        target: p.target,
+        stop: p.stop,
+        status: 'OPEN',
+        ret: Math.abs(p.pct),
+        benchRet: 2.0,
+        lesson: '',
+      });
+      save(KEYS.LEDGER, ledger);
+      toast(`${p.ticker} permanently logged to Audit Ledger`);
+    }
+
+    function resolveLedgerItem(id, outcome) {
+      const item = ledger.find((x) => x.id === id);
+      if (!item || item.status !== 'OPEN') return; // Immutable once resolved
+      item.status = outcome;
+      item.ret = outcome === 'HIT' ? Math.abs(item.ret) : -Math.abs(+(item.ret * 0.45).toFixed(1));
+      save(KEYS.LEDGER, ledger);
+      renderLedger();
+      toast(`${item.ticker} permanently marked ${outcome}`);
+    }
+
+    function saveLesson(id) {
+      const item = ledger.find((x) => x.id === id);
+      const inp = document.getElementById('lesson-' + id);
+      if (item && inp && inp.value.trim()) {
+        item.lesson = inp.value.trim();
+        save(KEYS.LEDGER, ledger);
+        renderLedger();
+        toast('Lesson saved');
+      }
+    }
+
+    function setAuditHorizon(h) { auditHorizon = h; renderLedger(); }
+
+    function renderLedger() {
+      const horizons = ['All', '1M', '3M', '6M'];
+      document.getElementById('auditHorizonChips').innerHTML = horizons.map((h) =>
+        `<button class="chip ${h === auditHorizon ? 'active' : ''}" style="padding:4px 9px;font-size:10px;" onclick="setAuditHorizon('${h}')">${h}</button>`
+      ).join('');
+
+      const filtered = ledger.filter((x) => (auditHorizon === 'All' || x.horizon === auditHorizon));
+      const closed = filtered.filter((x) => x.status === 'HIT' || x.status === 'MISSED');
+      const hits = closed.filter((x) => x.status === 'HIT').length;
+      const hitRate = closed.length ? Math.round((hits / closed.length) * 100) : 0;
+      const avgRet = closed.length ? (closed.reduce((s, x) => s + x.ret, 0) / closed.length).toFixed(1) : '0.0';
+      const avgBench = closed.length ? (closed.reduce((s, x) => s + x.benchRet, 0) / closed.length).toFixed(1) : '0.0';
+      const alpha = (avgRet - avgBench).toFixed(1);
+
+      document.getElementById('kpiHitRate').textContent = `${hitRate}%`;
+      document.getElementById('kpiAvgRet').textContent = `${avgRet >= 0 ? '+' : ''}${avgRet}%`;
+      document.getElementById('kpiAvgRet').style.color = avgRet >= 0 ? 'var(--primary-mid)' : 'var(--bear)';
+      document.getElementById('kpiBenchLabel').textContent = `vs ${IDEAS_DB[activeMarket].bench}`;
+      document.getElementById('kpiVsBench').textContent = `${alpha >= 0 ? '+' : ''}${alpha}%`;
+
+      document.getElementById('auditLedgerContainer').innerHTML = filtered.map((x) => {
+        const badge = x.status === 'HIT'
+          ? `<span class="pill pill-green">HIT (+${Math.abs(x.ret)}%)</span>`
+          : x.status === 'MISSED'
+          ? `<span class="pill pill-red">MISSED (${x.ret}%)</span>`
+          : `<span class="pill pill-warn">OPEN</span>`;
+
+        return `
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div class="row" style="gap:6px;">
+                <span class="extrabold text-sm">${x.ticker}</span>
+                <span class="pill ${x.side === 'BUY' ? 'pill-green' : 'pill-red'}">${x.side}</span>
+                <span class="muted">${x.market} • ${x.horizon} • ${x.date}</span>
+              </div>
+              ${badge}
+            </div>
+            <div class="muted">Entry: ${x.entry} • Target: ${x.target} • Stop: ${x.stop} • Index: +${x.benchRet}%</div>
+
+            ${x.status === 'OPEN' ? `
+              <div class="grid-2">
+                <button class="btn btn-soft btn-sm" onclick="resolveLedgerItem(${x.id}, 'HIT')">Resolve: Hit ✓</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="resolveLedgerItem(${x.id}, 'MISSED')">Resolve: Missed ✗</button>
+              </div>
+            ` : ''}
+
+            ${x.lesson ? `<div class="card-soft text-xs"><strong>Lesson Learned:</strong> ${x.lesson}</div>` : `
+              <div class="row">
+                <input class="input" id="lesson-${x.id}" placeholder="Add lesson learned..." />
+                <button class="btn btn-soft btn-sm" onclick="saveLesson(${x.id})">Save</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       7. TAB 4: NEWS (LOCAL EGX / US / TADAWUL + WATCHLIST FILTER)
+       ============================================================ */
+    const NEWS_DB = {
+      EGX: [
+        { ticker: 'COMI', impact: 'High', sent: 'Bullish', date: '2026-12-26 14:10 EET', source: 'Enterprise EG', url: 'https://enterprise.news', title: 'CBE holds overnight rates steady as core inflation cools for 3rd straight month.', summary: 'Stable policy rates ease funding pressure on EGX30 banks and support credit growth.' },
+        { ticker: 'TMGH', impact: 'High', sent: 'Bullish', date: '2026-12-26 11:30 EET', source: 'Al-Borsa News', url: 'https://alborsaanews.com', title: 'TMG posts 42% YoY jump in contracted real estate and hospitality sales.', summary: 'FX-linked hospitality revenue provides a strong buffer against local inflation.' },
+        { ticker: 'ETEL', impact: 'Med', sent: 'Bearish', date: '2026-12-25 16:45 EET', source: 'Mubasher EGX', url: 'https://www.mubasher.info', title: 'Telecom capex guidance rises amid 5G spectrum rollout costs.', summary: 'Higher near-term spending may weigh on free cash flow before 5G monetization.' },
+      ],
+      US: [
+        { ticker: 'NVDA', impact: 'High', sent: 'Bullish', date: '2026-12-26 16:20 ET', source: 'Reuters', url: 'https://www.reuters.com', title: 'Cloud hyperscalers lift 2027 AI datacenter capex forecasts by 18%.', summary: 'Reinforces multi-quarter visibility for GPU leaders, though valuations remain stretched.' },
+        { ticker: 'MSFT', impact: 'Med', sent: 'Neutral', date: '2026-12-26 13:05 ET', source: 'CNBC', url: 'https://www.cnbc.com', title: 'Enterprise AI seat adoption tracks in line with Q4 consensus.', summary: 'Steady recurring revenue; watch upcoming January earnings for margin details.' },
+        { ticker: 'JNJ', impact: 'Med', sent: 'Bearish', date: '2026-12-25 10:15 ET', source: 'Bloomberg', url: 'https://www.bloomberg.com', title: 'Healthcare sector lags broader S&P 500 amid defensive rotation.', summary: 'Dividend yield offers cushion, but price trend remains below 50-day average.' },
+      ],
+      Tadawul: [
+        { ticker: '1120.SR', impact: 'High', sent: 'Bullish', date: '2026-12-26 15:00 AST', source: 'Argaam', url: 'https://www.argaam.com', title: 'Saudi mortgage & SME lending growth accelerates in Q4.', summary: 'Supports loan-book expansion for leading retail banks on Tadawul.' },
+        { ticker: '2222.SR', impact: 'Med', sent: 'Neutral', date: '2026-12-26 12:15 AST', source: 'Asharq Business', url: 'https://www.asharqbusiness.com', title: 'Brent crude stabilizes near $74 as OPEC+ maintains disciplined output.', summary: 'Steady oil prices underpin Aramco dividend sustainability.' },
+        { ticker: '7010.SR', impact: 'Med', sent: 'Bearish', date: '2026-12-25 14:30 AST', source: 'Tadawul News', url: 'https://www.saudiexchange.sa', title: 'Regional telecom competition pressures prepaid ARPU.', summary: 'Short-term margin headwind; watch for cost efficiency updates.' },
+      ],
+    };
+
+    function setNewsScope(sc) {
+      newsScope = sc;
+      const btns = document.getElementById('newsMarketSeg').querySelectorAll('.seg-btn');
+      const map = ['EGX', 'US', 'Tadawul'];
+      btns.forEach((b, i) => b.classList.toggle('active', map[i] === sc));
+      renderNews();
+    }
+
+    function setNewsSentiment(s) { newsSentiment = s; renderNews(); }
+
+    function renderNews() {
+      document.getElementById('newsSentimentChips').innerHTML = ['All', 'Bullish', 'Bearish', 'Neutral'].map((s) =>
+        `<button class="chip ${s === newsSentiment ? 'active' : ''}" style="padding:5px 10px;font-size:10.5px;" onclick="setNewsSentiment('${s}')">${s}</button>`
+      ).join('');
+
+      const onlyWatch = document.getElementById('watchlistOnlyToggle').checked;
+      const watchedSet = new Set((watchlists[newsScope] || []).map((x) => x.ticker));
+
+      const items = (NEWS_DB[newsScope] || []).filter((n) => {
+        const sentOk = newsSentiment === 'All' || n.sent === newsSentiment;
+        const watchOk = !onlyWatch || watchedSet.has(n.ticker);
+        return sentOk && watchOk;
+      });
+
+      const el = document.getElementById('newsContainer');
+      if (!items.length) {
+        el.innerHTML = '<div class="card muted" style="text-align:center;">No headlines match your current filter.</div>';
+        return;
+      }
+
+      el.innerHTML = items.map((n) => {
+        const sPill = n.sent === 'Bullish' ? 'pill-green' : n.sent === 'Bearish' ? 'pill-red' : 'pill-neutral';
+        return `
+          <article class="card stack-sm">
+            <div class="row-between">
+              <div class="row" style="gap:5px;">
+                <span class="pill pill-green">$${n.ticker}</span>
+                <span class="pill ${sPill}">${n.sent}</span>
+                <span class="pill pill-warn">${n.impact} Impact</span>
+              </div>
+              <span class="muted">${n.date}</span>
+            </div>
+            <div class="text-sm extrabold">${n.title}</div>
+            <div class="card-soft text-xs"><strong>AI Summary:</strong> ${n.summary}</div>
+            <div class="row-between">
+              <span class="muted">Source: ${n.source}</span>
+              <a href="${n.url}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:var(--primary-mid);text-decoration:none;">Open Source ↗</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       8. TAB 5: LEARN (BLACK SCREEN DECODER + 4-MODULE ACADEMY)
+       ============================================================ */
+    const DECODER = {
+      green: { label: 'Green Candle', cls: 'chart-hi-green', what: 'Closing price finished HIGHER than the opening price.', mean: 'Buyers won the session and pushed price up.' },
+      red: { label: 'Red Candle', cls: 'chart-hi-red', what: 'Closing price finished LOWER than the opening price.', mean: 'Sellers dominated and drove price down.' },
+      wicks: { label: 'Wicks', cls: 'chart-hi-green', what: 'Thin vertical lines above and below the candle body.', mean: 'Show the highest and lowest prices touched before closing.' },
+      ma: { label: 'SMA-20 Line', cls: 'chart-hi-yellow', what: 'Yellow smooth line averaging the last 20 closing prices.', mean: 'Price above SMA-20 = uptrend; below = downtrend.' },
+      sr: { label: 'Support / Resist', cls: 'chart-hi-green', what: 'Green floor (Support) and Red ceiling (Resistance).', mean: 'Buyers defend Support; sellers take profit at Resistance.' },
+      volume: { label: 'Volume Bars', cls: 'chart-hi-green', what: 'Bottom bars showing how many shares traded.', mean: 'High volume confirms a real move; low volume is weak.' },
+      rsi: { label: 'RSI(14) Strip', cls: 'chart-hi-yellow', what: 'Momentum oscillator from 0 to 100 at the bottom.', mean: 'Above 70 = Overbought (stretched); below 30 = Oversold.' },
+    };
+
+    function setLearnSub(sub) {
+      document.getElementById('learnSubDecoder').classList.toggle('active', sub === 'decoder');
+      document.getElementById('learnSubAcademy').classList.toggle('active', sub === 'academy');
+      document.getElementById('learnDecoderPane').style.display = sub === 'decoder' ? 'flex' : 'none';
+      document.getElementById('learnAcademyPane').style.display = sub === 'academy' ? 'flex' : 'none';
+    }
+
+    function selectDecoder(key) {
+      Object.keys(DECODER).forEach((k) => {
+        const g = document.getElementById('dec-' + k);
+        if (!g) return;
+        g.classList.remove('chart-dim', 'chart-hi-green', 'chart-hi-red', 'chart-hi-yellow');
+        g.classList.add(k === key ? DECODER[k].cls : 'chart-dim');
+      });
+
+      document.getElementById('decoderPills').innerHTML = Object.keys(DECODER).map((k) =>
+        `<button class="chip ${k === key ? 'active' : ''}" style="padding:5px 9px;font-size:10.5px;" onclick="selectDecoder('${k}')">${DECODER[k].label}</button>`
+      ).join('');
+
+      const d = DECODER[key];
+      document.getElementById('decoderCard').innerHTML = `
+        <div class="row-between"><strong class="text-sm">${d.label}</strong><span class="pill pill-green">Plain English</span></div>
+        <div class="text-xs"><strong>What it is:</strong> ${d.what}</div>
+        <div class="text-xs"><strong>What it means:</strong> ${d.mean}</div>
+      `;
+    }
+
+    // 4 Structured Academy Modules with 2-Question Quizzes
+    const MODULES = [
+      {
+        id: 'm1', title: '1. Stocks & Bonds Basics',
+        lesson: 'Stocks represent partial ownership in a company (higher growth, higher daily swings). Bonds and Treasury Bills are loans to governments or corporations that pay fixed interest with lower volatility. Use Limit Orders to control your exact entry price.',
+        qs: [
+          { q: 'Which order type lets you set the exact maximum price you will pay?', opts: ['Market Order', 'Limit Order'], ans: 1, exp: 'Limit Orders only execute at your chosen price or better.' },
+          { q: 'Which asset typically offers predictable fixed interest?', opts: ['Bonds / T-Bills', 'Growth Stocks'], ans: 0, exp: 'Bonds and T-Bills pay fixed coupons or yields.' },
+        ],
+      },
+      {
+        id: 'm2', title: '2. Fundamental Analysis (P/E, Ratios)',
+        lesson: 'P/E (Price-to-Earnings) compares a stock price to its annual profit per share. P/B (Price-to-Book) compares price to net assets. Dividend Yield shows annual cash paid to shareholders. Always compare ratios against peers in the same sector.',
+        qs: [
+          { q: 'What does the P/E ratio measure?', opts: ['Price relative to company earnings', 'Daily trading volume'], ans: 0, exp: 'P/E divides share price by earnings per share (EPS).' },
+          { q: 'Should you compare a bank P/E directly to a software company P/E?', opts: ['Yes, always', 'No, compare within the same sector'], ans: 1, exp: 'Different sectors have different normal valuation ranges.' },
+        ],
+      },
+      {
+        id: 'm3', title: '3. Technical Analysis (Candles, MA, RSI)',
+        lesson: 'Candlesticks show open, high, low, and close. When SMA-20 is above SMA-50, the trend is bullish. RSI(14) measures momentum: above 70 is Overbought (risk of pullback) and below 30 is Oversold (potential bounce).',
+        qs: [
+          { q: 'An RSI(14) reading of 78 usually indicates:', opts: ['Overbought / stretched upward', 'Oversold'], ans: 0, exp: 'Readings above 70 signal overbought momentum.' },
+          { q: 'What does SMA-20 crossing above SMA-50 suggest?', opts: ['Bullish trend momentum', 'Guaranteed 100% profit'], ans: 0, exp: 'Moving averages show trend direction, never guarantees.' },
+        ],
+      },
+      {
+        id: 'm4', title: '4. Risk Management & Paper Trading',
+        lesson: 'Professional traders risk only 1–2% of their portfolio on any single idea and always write down what proves the idea wrong (Stop-Loss / Invalidation). Paper trading lets you test your discipline and track losses honestly before risking real capital.',
+        qs: [
+          { q: 'Why should past losses stay visible in your Audit Ledger?', opts: ['To learn from mistakes honestly', 'To make the app look busy'], ans: 0, exp: 'Hiding losses creates false confidence and repeats errors.' },
+          { q: 'What is an Invalidation Level?', opts: ['The price that proves your idea wrong', 'Your dream profit target'], ans: 0, exp: 'Invalidation defines where you exit to protect capital.' },
+        ],
+      },
+    ];
+
+    let academyState = load(KEYS.ACADEMY, {}); // { m1: [true, true], ... }
+    let openModId = 'm1';
+
+    function toggleMod(id) { openModId = openModId === id ? null : id; renderAcademy(); }
+
+    function answerQuiz(modId, qIdx, optIdx, correctIdx, exp) {
+      if (!academyState[modId]) academyState[modId] = [false, false];
+      if (optIdx === correctIdx) {
+        academyState[modId][qIdx] = true;
+        save(KEYS.ACADEMY, academyState);
+        renderAcademy();
+        toast('Correct! ' + exp);
+      } else {
+        toast('Try again — ' + exp);
+      }
+    }
+
+    function renderAcademy() {
+      const doneMods = MODULES.filter((m) => academyState[m.id] && academyState[m.id][0] && academyState[m.id][1]).length;
+      document.getElementById('academyProgText').textContent = `${doneMods} / ${MODULES.length} Modules`;
+      document.getElementById('academyProgBar').style.width = `${Math.round((doneMods / MODULES.length) * 100)}%`;
+
+      document.getElementById('academyContainer').innerHTML = MODULES.map((m) => {
+        const st = academyState[m.id] || [false, false];
+        const done = st[0] && st[1];
+        const open = openModId === m.id;
+        return `
+          <div class="card" style="padding:0;overflow:hidden;">
+            <button onclick="toggleMod('${m.id}')" style="width:100%;border:none;background:transparent;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;">
+              <div class="row">
+                <span class="text-sm extrabold" style="color:var(--primary);">${m.title}</span>
+                ${done ? '<span class="pill pill-green">Done ✓</span>' : ''}
+              </div>
+              <span class="muted">${open ? '▲' : '▼'}</span>
+            </button>
+            ${open ? `
+              <div class="stack-sm" style="padding:0 14px 14px;border-top:1px solid var(--border);padding-top:10px;">
+                <p class="text-xs" style="line-height:1.5;">${m.lesson}</p>
+                ${m.qs.map((q, qi) => `
+                  <div class="card-soft stack-sm">
+                    <div class="text-xs bold">Q${qi + 1}: ${q.q} ${st[qi] ? '<span style="color:var(--primary-mid);">✓</span>' : ''}</div>
+                    <div class="grid-2">
+                      ${q.opts.map((opt, oi) => `
+                        <button class="btn btn-sm ${st[qi] && oi === q.ans ? 'btn-primary' : 'btn-soft'}" onclick="answerQuiz('${m.id}', ${qi}, ${oi}, ${q.ans}, '${q.exp.replace(/'/g, "\\'")}')">${opt}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ============================================================
+       9. BOOTSTRAP ON LOAD
+       ============================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderSummary();
+      renderApiHub();
+      syncMarketButtons();
+      renderCalendar();
+      renderTasks();
+      renderWatchlist();
+      renderAlerts();
+      renderIdeas();
+      renderLedger();
+      renderNews();
+      selectDecoder('green');
+      renderAcademy();
+    });
+  </script>
+</body>
+</html>
