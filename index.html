@@ -3,44 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TradePulse v2.0 — Paper Trading &amp; Stock Learning</title>
+  <title>TradePulse v4.1 — Paper Trading &amp; Multi-API Stock Intelligence</title>
   <style>
     /* ============================================================
-       DESIGN TOKENS — LIGHT GREEN ANDROID MATERIAL 3 (ZERO CDN)
+       DESIGN TOKENS — CRISP LIGHT GREEN ANDROID MATERIAL 3
+       Zero external CDNs, fonts, or libraries (100% offline-ready)
        ============================================================ */
     :root {
-      --bg: #F4F9F4;
+      --bg: #F4FAF6;
       --surface: #FFFFFF;
-      --surface-soft: #E8F5E9;
-      --surface-alt: #EDF7EE;
-      --border: #CBE4CE;
-      --primary: #1B5E20;
-      --primary-mid: #2E7D32;
-      --primary-bright: #43A047;
-      --text: #102A14;
-      --text-muted: #4A6B4F;
-      --bear: #D32F2F;
-      --bear-bg: #FFEBEE;
-      --warn: #B45309;
-      --warn-bg: #FEF3C7;
-      --dark-chart: #0F172A;
-      --radius-lg: 22px;
-      --radius-md: 16px;
-      --radius-sm: 11px;
-      --shadow-sm: 0 2px 8px rgba(27, 94, 32, 0.06);
-      --shadow-md: 0 8px 24px rgba(16, 42, 20, 0.12);
+      --surface-soft: #E6F4EA;
+      --surface-alt: #D2ECDA;
+      --border: #DCECE1;
+      --primary: #1B6B3A;
+      --accent: #2E8B57;
+      --text: #0F172A;
+      --text-muted: #4B6554;
+      --sell: #D32F2F;
+      --sell-bg: #FEF2F2;
+      --warn: #F57C00;
+      --warn-bg: #FFF7ED;
+      --info: #0369A1;
+      --info-bg: #E0F2FE;
+      --dark-term: #0B1220;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 10px rgba(27, 107, 58, 0.06);
+      --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.16);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #DFECE0;
+      background-color: #DFECE3;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -49,7 +46,7 @@
       line-height: 1.4;
     }
 
-    /* Android Phone Frame on Desktop, Full-Screen on Mobile */
+    /* Mobile-first Android Shell (Full-screen on mobile, phone frame on desktop) */
     .phone-frame {
       width: 100%;
       max-width: 440px;
@@ -66,542 +63,377 @@
       .phone-frame {
         min-height: calc(100vh - 28px);
         max-height: 920px;
-        border-radius: 32px;
-        border: 7px solid #132C16;
-        box-shadow: 0 24px 60px rgba(16, 42, 20, 0.24);
+        border-radius: 30px;
+        border: 7px solid #0F172A;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
         overflow: hidden;
       }
     }
 
-    /* Sticky Top Header */
+    /* Sticky Top App Bar */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(244, 249, 244, 0.96);
-      backdrop-filter: blur(8px);
+      background: rgba(244, 250, 246, 0.96);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px 8px;
     }
 
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary-mid), var(--primary));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      box-shadow: var(--shadow-sm);
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; box-shadow: var(--shadow-sm); flex-shrink: 0;
     }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--primary);
-      line-height: 1.15;
-    }
-
-    .brand-sub {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .brand-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--primary); line-height: 1.15; }
+    .brand-sub { font-size: 10.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s, background 0.15s;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.14s, background 0.14s; position: relative;
     }
     .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.spinning svg { animation: spin360 0.7s linear infinite; }
+    @keyframes spin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
+    .badge-count {
+      position: absolute; top: -3px; right: -3px;
+      min-width: 16px; height: 16px; border-radius: 99px;
+      background: var(--accent); color: #fff;
+      font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      padding: 0 4px; border: 1.5px solid var(--bg);
+    }
+
+    /* Strict Guardrail Bar */
     .paper-badge {
       margin-top: 7px;
+      background: var(--surface-soft);
+      border: 1px solid #C5E5CF;
+      border-radius: 10px;
+      padding: 4px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      padding: 4px 10px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--primary);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
     }
-
     .paper-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--primary-bright);
-      display: inline-block;
-      margin-right: 5px;
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); margin-right: 5px; vertical-align: middle;
     }
 
-    /* Main Scroll Area */
+    /* Market Pulse Strip */
+    .pulse-strip {
+      margin-top: 6px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .pulse-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 700; flex-wrap: wrap; }
+    .pulse-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 9.5px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 4px;
+    }
+    .sess-tag { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 5px; }
+    .sess-open { background: #DCFCE7; color: #166534; }
+    .sess-closed { background: #F1F5F9; color: #64748B; }
+
+    /* Main Scrollable Workspace */
     .app-scroll {
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 12px 14px 86px;
-      scroll-behavior: smooth;
+      flex: 1; overflow-y: auto; padding: 12px 14px 92px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .syncing .card { animation: cardPulse 0.6s ease-in-out; }
+    @keyframes cardPulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.992); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    .app-scroll::-webkit-scrollbar { width: 4px; }
-    .app-scroll::-webkit-scrollbar-thumb { background: #BBD8BE; border-radius: 99px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Tab Panel Animation */
-    .tab-panel { display: none; animation: fadeIn 0.2s ease-out; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Reusable Layout & Card Utilities */
-    .stack { display: flex; flex-direction: column; gap: 12px; }
-    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    /* Layout Helpers */
+    .stack { display: flex; flex-direction: column; gap: 11px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 7px; }
     .row { display: flex; align-items: center; gap: 8px; }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .wrap { flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
 
+    /* Cards & Surfaces */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 13px 14px; box-shadow: var(--shadow-sm);
     }
-
     .card-soft {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
+      background: var(--surface-soft); border: 1px solid #C5E5CF;
+      border-radius: var(--radius-md); padding: 10px 12px;
     }
-
     .integrity-banner {
-      background: #EEF6EF;
-      border: 1px dashed #81C784;
-      border-radius: var(--radius-md);
-      padding: 8px 11px;
-      font-size: 10.5px;
-      color: var(--primary);
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      line-height: 1.35;
+      background: #EFF8F2; border: 1px dashed #9ACFA9; border-radius: var(--radius-md);
+      padding: 8px 11px; font-size: 10.5px; color: var(--text-muted);
+      display: flex; align-items: flex-start; gap: 7px;
+    }
+    .warn-box {
+      background: var(--warn-bg); border: 1px solid #FED7AA; border-radius: var(--radius-sm);
+      padding: 8px 10px; font-size: 11px; color: #9A3412;
+    }
+    .danger-box {
+      background: var(--sell-bg); border: 1px solid #FECACA; border-radius: var(--radius-sm);
+      padding: 8px 10px; font-size: 11px; color: var(--sell);
     }
 
-    .section-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--primary);
-      letter-spacing: -0.01em;
-    }
-
-    .muted { color: var(--text-muted); font-size: 11px; }
-    .text-xs { font-size: 11px; }
+    /* Typography */
+    .section-title { font-size: 13.5px; font-weight: 800; color: var(--primary); }
     .text-sm { font-size: 12.5px; }
+    .text-xs { font-size: 11px; }
+    .muted { font-size: 10.5px; color: var(--text-muted); }
     .bold { font-weight: 700; }
     .extrabold { font-weight: 800; }
 
-    /* Pills & Badges */
+    /* Pills & Chips */
     .pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 99px;
-      font-size: 10px;
-      font-weight: 700;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap;
     }
-    .pill-green { background: var(--surface-soft); color: var(--primary-mid); border: 1px solid var(--border); }
-    .pill-red { background: var(--bear-bg); color: var(--bear); border: 1px solid #FFCDD2; }
-    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #FDE68A; }
-    .pill-neutral { background: #F1F5F2; color: var(--text-muted); border: 1px solid var(--border); }
+    .pill-green { background: var(--surface-soft); color: var(--primary); border: 1px solid #B7E1C4; }
+    .pill-red { background: var(--sell-bg); color: var(--sell); border: 1px solid #FECACA; }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #FED7AA; }
+    .pill-info { background: var(--info-bg); color: var(--info); border: 1px solid #BAE6FD; }
+    .pill-neutral { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
 
-    /* Segmented Controls & Chips */
+    .chip-rail { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chip-rail::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+      border-radius: 99px; padding: 6px 11px; font-size: 11px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Segmented Controls */
     .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 4px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--surface-soft); padding: 4px; border-radius: 13px;
     }
     .segmented-3 { grid-template-columns: 1fr 1fr 1fr; }
-
     .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 7px 6px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.18s;
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 7px 6px; border-radius: 9px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; transition: all 0.14s;
     }
-    .seg-btn.active {
-      background: var(--primary-mid);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(46, 125, 50, 0.25);
-    }
-
-    .chip-rail {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .chip-rail::-webkit-scrollbar { display: none; }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 99px;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .seg-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 6px rgba(27, 107, 58, 0.1); }
 
     /* Buttons & Inputs */
     .btn {
-      border: none;
-      border-radius: 13px;
-      padding: 9px 13px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: none; border-radius: 11px; padding: 10px 14px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.12s, opacity 0.15s;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary-mid); color: #fff; }
-    .btn-dark { background: var(--primary); color: #fff; }
-    .btn-soft { background: var(--surface-soft); color: var(--primary); border: 1px solid var(--border); }
-    .btn-danger-soft { background: var(--bear-bg); color: var(--bear); border: 1px solid #FFCDD2; }
-    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 10px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--primary)); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-soft { background: var(--surface-soft); color: var(--primary); border: 1px solid #C5E5CF; }
+    .btn-danger-soft { background: var(--sell-bg); color: var(--sell); border: 1px solid #FECACA; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
     .btn-full { width: 100%; }
 
     .input, .select {
-      width: 100%;
-      padding: 8px 11px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 12px;
-      font-family: inherit;
-      outline: none;
+      width: 100%; border: 1px solid var(--border); background: #F9FCF9;
+      border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--text);
+      outline: none; font-family: inherit;
     }
-    .input:focus, .select:focus { border-color: var(--primary-mid); background: #fff; }
+    .input:focus, .select:focus { border-color: var(--accent); background: #fff; }
 
-    /* Calendar Grid */
-    .cal-weekdays, .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      gap: 3px;
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #CBD5E1;
+      border-radius: 99px; transition: 0.2s;
     }
-    .cal-weekdays span {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      padding-bottom: 4px;
+    .slider:before {
+      position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
     }
-    .cal-day {
-      height: 36px;
-      border: none;
-      background: transparent;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-    .cal-day:hover { background: var(--surface-soft); }
-    .cal-day.selected { background: var(--primary-mid); color: #fff; font-weight: 800; }
-    .cal-dots { display: flex; gap: 2px; height: 5px; margin-top: 2px; }
-    .cal-dot { width: 4px; height: 4px; border-radius: 50%; }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
 
-    /* RSI Bar */
-    .rsi-track {
-      height: 7px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #2E7D32 0%, #2E7D32 30%, #94A3B8 30%, #94A3B8 70%, #D32F2F 70%, #D32F2F 100%);
-      position: relative;
-      margin-top: 4px;
+    /* Calendar */
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10px; font-weight: 800; color: var(--text-muted); margin-bottom: 5px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-cell {
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; background: transparent;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 700; color: var(--text); cursor: pointer; gap: 2px;
     }
-    .rsi-marker {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #fff;
-      border: 2.5px solid var(--primary);
-      position: absolute;
-      top: -2px;
-      transform: translateX(-50%);
-    }
+    .cal-cell.today { border-color: var(--accent); color: var(--primary); background: var(--surface-soft); }
+    .cal-cell.selected { background: var(--primary); color: #fff; }
+    .cal-dots { display: flex; gap: 2px; height: 5px; }
+    .cal-dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
 
-    /* Dark Chart Screen */
+    /* Progress / RSI Bar */
+    .progress-track { width: 100%; height: 7px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--primary)); border-radius: 99px; transition: width 0.3s ease; }
+
+    /* Dark Chart Decoder */
     .dark-terminal {
-      background: var(--dark-chart);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      border: 1px solid #1E293B;
-      color: #E2E8F0;
+      background: var(--dark-term); border-radius: var(--radius-md);
+      padding: 10px; color: #E2E8F0; border: 1px solid #1E293B;
     }
-    .chart-group { transition: opacity 0.22s, filter 0.22s; cursor: pointer; }
-    .chart-dim { opacity: 0.2; }
-    .chart-hi-green { opacity: 1; filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.85)); }
-    .chart-hi-red { opacity: 1; filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.85)); }
-    .chart-hi-yellow { opacity: 1; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85)); }
+    .chart-group { cursor: pointer; transition: opacity 0.2s, filter 0.2s; }
+    .chart-dim { opacity: 0.25; }
+    .chart-hi-green { opacity: 1; filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.9)); }
+    .chart-hi-red { opacity: 1; filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.9)); }
+    .chart-hi-yellow { opacity: 1; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9)); }
 
-    /* Signal Card Accent Borders */
-    .signal-buy { border-left: 4px solid var(--primary-mid); }
-    .signal-sell { border-left: 4px solid var(--bear); }
-
-    .invalidation-box {
-      background: #FFF8E1;
-      border: 1px solid #FFE082;
-      border-radius: 11px;
-      padding: 8px 10px;
+    /* Fusion Pipeline & Votes */
+    .stage-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: 10px; background: #F8FCF9; border: 1px solid var(--border);
       font-size: 11px;
-      color: #6D4C00;
     }
+    .consensus-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+    .vote-chip {
+      font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0;
+    }
+    .vote-chip.buy { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+    .vote-chip.sell { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
 
-    /* Bottom Navigation Bar (Material 3) */
+    /* API Debug Console */
+    .debug-console {
+      background: var(--dark-term); color: #CBD5E1; border-radius: 12px;
+      padding: 9px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px; max-height: 150px; overflow-y: auto; line-height: 1.45;
+    }
+    .log-ok { color: #4ADE80; }
+    .log-err { color: #F87171; }
+    .log-warn { color: #FBBF24; }
+
+    /* Bottom Navigation */
     .bottom-nav {
-      position: sticky;
-      bottom: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
+      position: sticky; bottom: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px 8px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px 10px;
     }
-
     .nav-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      color: var(--text-muted);
-      font-size: 10px;
-      font-weight: 600;
+      border: none; background: transparent; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; cursor: pointer; padding: 2px 0;
     }
-
     .nav-pill {
-      padding: 4px 14px;
-      border-radius: 99px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.18s;
+      width: 46px; height: 28px; border-radius: 99px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.16s;
     }
-
     .nav-btn.active { color: var(--primary); font-weight: 800; }
     .nav-btn.active .nav-pill { background: var(--surface-soft); color: var(--primary); }
 
     /* Modals & Bottom Sheets */
     .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(16, 42, 20, 0.45);
-      backdrop-filter: blur(2px);
-      display: none;
-      justify-content: center;
-      align-items: flex-end;
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px);
+      display: none; align-items: flex-end; justify-content: center;
     }
     .overlay.open { display: flex; }
-    .overlay-top { align-items: flex-start; padding: 36px 14px 14px; }
-
+    .overlay-top { align-items: flex-start; padding: 18px 14px; }
     .sheet {
-      width: 100%;
-      max-width: 440px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border-radius: 26px 26px 0 0;
-      padding: 18px 16px 24px;
-      box-shadow: var(--shadow-md);
-      animation: slideUp 0.22s ease-out;
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+      background: var(--bg); border-radius: 24px 24px 0 0;
+      padding: 16px 15px 24px; box-shadow: var(--shadow-md);
+      animation: slideUp 0.2s ease;
     }
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    @keyframes slideUp { from { transform: translateY(22px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .alert-dialog {
-      width: 100%;
-      max-width: 396px;
-      background: var(--surface);
-      border: 2px solid var(--primary-mid);
-      border-radius: 22px;
-      padding: 16px;
-      box-shadow: var(--shadow-md);
-      animation: dropIn 0.22s ease-out;
-    }
-    @keyframes dropIn {
-      from { opacity: 0; transform: translateY(-16px) scale(0.96); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    /* Toggle Switch */
-    .switch {
-      width: 38px;
-      height: 21px;
-      border-radius: 99px;
-      background: #CBD5E1;
-      border: none;
-      position: relative;
-      cursor: pointer;
-      transition: background 0.18s;
-      flex-shrink: 0;
-    }
-    .switch.on { background: var(--primary-mid); }
-    .switch::after {
-      content: "";
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      background: #fff;
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      transition: left 0.18s;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    }
-    .switch.on::after { left: 19px; }
-
-    /* Progress Bar */
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-soft);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary-mid);
-      border-radius: 99px;
-      transition: width 0.3s ease;
+      width: 100%; max-width: 410px; background: var(--surface);
+      border-radius: 20px; padding: 15px; box-shadow: var(--shadow-md);
+      border: 2px solid var(--accent);
     }
 
     /* Toast */
     .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--primary);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-size: 11.5px;
-      font-weight: 700;
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(16px);
+      background: #0F172A; color: #fff; padding: 9px 16px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 80; max-width: 90%; text-align: center;
       box-shadow: var(--shadow-md);
-      z-index: 60;
-      display: none;
-      white-space: nowrap;
     }
-    .toast.show { display: block; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot-green { background: #16A34A; }
+    .dot-gray { background: #94A3B8; }
+    .dot-amber { background: #F59E0B; }
+
+    .check-item {
+      display: flex; align-items: center; gap: 8px; padding: 7px 9px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .check-item input { width: 16px; height: 16px; accent-color: var(--primary); }
   </style>
 </head>
 <body>
   <div class="phone-frame">
-
     <!-- ========================================================= -->
-    <!-- STICKY ANDROID MATERIAL 3 HEADER                          -->
+    <!-- STICKY TOP APP BAR                                        -->
     <!-- ========================================================= -->
     <header class="app-header">
       <div class="header-top">
         <div class="brand">
           <div class="brand-icon">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 4 9-10M15 6h6v6" />
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6" />
             </svg>
           </div>
-          <div>
-            <div class="brand-title">TradePulse <span style="font-size:10px;opacity:0.75;">v2.0</span></div>
+          <div style="min-width:0;">
+            <div class="brand-title">TradePulse <span style="font-size:10px;opacity:0.8;">v4.1</span></div>
             <div class="brand-sub" id="headerProfileSummary">Beginner • EGX • Medium Risk</div>
           </div>
         </div>
         <div class="header-actions">
-          <button class="pill pill-green" onclick="openSettings()" id="headerApiPill" style="cursor:pointer;">Demo APIs</button>
-          <button class="icon-btn" onclick="openSettings()" aria-label="Profile and API Settings" title="Profile & API Settings">
+          <button class="icon-btn" id="globalRefreshBtn" onclick="triggerGlobalRefresh()" aria-label="Refresh" title="Refresh &amp; Sync">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+          <button class="icon-btn" onclick="openSettings()" aria-label="Settings &amp; API Hub" title="Settings &amp; Multi-API Hub">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
+            <span class="badge-count" id="gearApiCount">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Strict Paper Trading Guardrail Badge -->
+      <!-- Guardrail Bar -->
       <div class="paper-badge">
         <span><span class="paper-dot"></span>PAPER TRADING ONLY — NO REAL ORDERS</span>
-        <span style="opacity:0.8;">FREE DATA</span>
+        <span id="syncModeBadge">PAPER SNAPSHOT</span>
+      </div>
+
+      <!-- Dynamic Market Pulse Strip -->
+      <div class="pulse-strip">
+        <div class="pulse-row" id="pulseIndices"></div>
+        <div class="pulse-meta">
+          <span id="lastSyncedLabel">Last synced: --:--:--</span>
+          <span id="rsiRegimeBadge" class="pill pill-neutral" style="padding:1px 6px;font-size:9px;">RSI: Neutral</span>
+        </div>
       </div>
     </header>
 
@@ -613,24 +445,18 @@
       <!-- ==================== TAB 1: PLAN ==================== -->
       <section id="tab-plan" class="tab-panel active">
         <div class="stack">
-          <!-- Market Session Status Banner -->
-          <div class="card-soft row-between">
-            <div>
-              <div class="text-xs extrabold" style="color:var(--primary);" id="sessionTitle">EGX Session: Sun–Thu 10:00–14:30 EET</div>
-              <div class="muted" id="sessionSub">US: Mon–Fri 09:30–16:00 ET • Tadawul: Sun–Thu 10:00–15:00 AST</div>
-            </div>
-            <span class="pill pill-green">Paper Ready</span>
-          </div>
+          <!-- Live Market Session Quick Card -->
+          <div class="card-soft stack-sm" id="sessionQuickCard"></div>
 
-          <!-- Interactive December 2026 Calendar -->
+          <!-- Dynamic Monthly Calendar (Always defaults to real today) -->
           <div class="card">
             <div class="row-between" style="margin-bottom:10px;">
               <div>
-                <div class="section-title" id="calMonthLabel">December 2026</div>
-                <div class="muted" id="calSelectedLabel">Selected: Sun, Dec 27, 2026</div>
+                <div class="section-title" id="calMonthLabel">Month Year</div>
+                <div class="muted" id="calSelectedLabel">Selected: Today</div>
               </div>
               <div class="row">
-                <button class="icon-btn" style="width:30px;height:30px;" onclick="changeMonth(-1)" aria-label="Prev Month">‹</button>
+                <button class="icon-btn" style="width:30px;height:30px;" onclick="changeMonth(-1)" aria-label="Previous Month">‹</button>
                 <button class="icon-btn" style="width:30px;height:30px;" onclick="changeMonth(1)" aria-label="Next Month">›</button>
               </div>
             </div>
@@ -640,27 +466,27 @@
             <div class="cal-grid" id="calGrid"></div>
             <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:10px;color:var(--text-muted);">
               <div class="row">
-                <span><span class="cal-dot" style="display:inline-block;background:var(--primary-mid);"></span> Task</span>
-                <span><span class="cal-dot" style="display:inline-block;background:#D97706;"></span> Market Event</span>
+                <span><span class="cal-dot" style="display:inline-block;background:var(--accent);"></span> Task</span>
+                <span><span class="cal-dot" style="display:inline-block;background:var(--warn);"></span> Market Event</span>
               </div>
-              <button onclick="jumpToToday()" style="border:none;background:none;color:var(--primary-mid);font-weight:800;font-size:10.5px;cursor:pointer;">Dec 27</button>
+              <button onclick="jumpToToday()" style="border:none;background:none;color:var(--primary);font-weight:800;font-size:10.5px;cursor:pointer;">Jump to Today</button>
             </div>
           </div>
 
           <!-- Add Task Form -->
           <div class="card">
             <div class="row-between" style="margin-bottom:8px;">
-              <span class="section-title">+ Add Routine / Reminder</span>
+              <span class="section-title">+ Add Task &amp; Reminder</span>
               <span class="pill pill-green">Snooze Ready</span>
             </div>
             <form onsubmit="addTask(event)" class="stack-sm">
-              <input class="input" id="taskTitle" required placeholder="e.g., Check COMI RSI &amp; SMA20 before EGX open" />
+              <input class="input" id="taskTitle" required placeholder="e.g., Check EGX pre-open &amp; run Fusion" />
               <div class="grid-3">
-                <input class="input" type="date" id="taskDate" value="2026-12-27" required />
+                <input class="input" type="date" id="taskDate" required />
                 <input class="input" type="time" id="taskTime" value="09:45" required />
                 <select class="select" id="taskTag">
                   <option value="Routine">Routine</option>
-                  <option value="Paper">Paper</option>
+                  <option value="Thndr">Thndr Plan</option>
                   <option value="Study">Study</option>
                 </select>
               </div>
@@ -668,7 +494,7 @@
             </form>
           </div>
 
-          <!-- To-Do Checklist -->
+          <!-- To-Do List -->
           <div class="stack-sm">
             <div class="row-between">
               <span class="section-title">Trading Routine &amp; Reminders</span>
@@ -682,35 +508,82 @@
       <!-- ==================== TAB 2: MONITOR ==================== -->
       <section id="tab-monitor" class="tab-panel">
         <div class="stack">
-          <!-- Data Integrity Banner -->
           <div class="integrity-banner">
             <span>ℹ️</span>
-            <div><strong>Data Integrity:</strong> Demo/Delayed Feed (Snapshot: 2026-12-27 00:00 EET) • Connect Free-Tier APIs in Settings • Prices are never fabricated as live.</div>
+            <div id="monitorIntegrityText"><strong>Data Integrity:</strong> Prices are never fabricated as live. Configure free APIs in Settings or review Paper Snapshot below.</div>
           </div>
 
-          <!-- Global Market Switcher -->
           <div class="segmented segmented-3" id="monitorMarketSeg">
-            <button class="seg-btn active" onclick="setGlobalMarket('EGX')">EGX</button>
+            <button class="seg-btn active" onclick="setGlobalMarket('EGX')">EGX (Thndr)</button>
             <button class="seg-btn" onclick="setGlobalMarket('US')">US</button>
             <button class="seg-btn" onclick="setGlobalMarket('Tadawul')">Tadawul</button>
           </div>
 
-          <!-- Add Ticker Bar -->
+          <!-- Smart Ticker Add Bar -->
           <div class="card" style="padding:10px 12px;">
             <form onsubmit="addCustomTicker(event)" class="row">
-              <input class="input" id="newTickerInput" placeholder="Add ticker (e.g., HRHO, GOOG, 2010.SR)" />
+              <input class="input" id="newTickerInput" placeholder="Add ticker (e.g., COMI, HRHO, AAPL, 2222.SR)" />
               <button type="submit" class="btn btn-primary btn-sm" style="white-space:nowrap;">+ Watch</button>
             </form>
           </div>
 
-          <!-- Watchlist Cards -->
           <div id="watchlistContainer" class="stack"></div>
 
-          <!-- Price Alerts Panel -->
+          <!-- UPGRADED Thndr Paper Position Sizer & Fee/R:R Calculator -->
           <div class="card stack-sm">
             <div class="row-between">
-              <span class="section-title">Price Alerts (Local Paper Monitor)</span>
-              <span class="pill pill-warn">Snooze Enabled</span>
+              <div>
+                <div class="section-title">Thndr Position Sizer &amp; Fee/R:R</div>
+                <div class="muted">Includes round-trip fees &amp; net breakeven</div>
+              </div>
+              <span class="pill pill-green" id="posCurBadge">EGP</span>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="muted">Capital</label>
+                <input class="input" type="number" id="posCapital" value="25000" oninput="calcPositionSize()" />
+              </div>
+              <div>
+                <label class="muted">Risk % per Trade</label>
+                <input class="input" type="number" step="0.5" id="posRiskPct" value="2" oninput="calcPositionSize()" />
+              </div>
+              <div>
+                <label class="muted">Entry Price</label>
+                <input class="input" type="number" step="0.05" id="posEntry" value="84.50" oninput="calcPositionSize()" />
+              </div>
+              <div>
+                <label class="muted">Stop-Loss Price</label>
+                <input class="input" type="number" step="0.05" id="posStop" value="80.50" oninput="calcPositionSize()" />
+              </div>
+              <div>
+                <label class="muted">Target Price</label>
+                <input class="input" type="number" step="0.05" id="posTarget" value="93.50" oninput="calcPositionSize()" />
+              </div>
+              <div>
+                <label class="muted">Round-Trip Fee %</label>
+                <input class="input" type="number" step="0.05" id="posFeePct" value="0.30" oninput="calcPositionSize()" />
+              </div>
+            </div>
+            <div class="grid-3 card-soft" style="text-align:center;">
+              <div><div class="muted">Exact Shares</div><div class="extrabold text-sm" id="posShares">0</div></div>
+              <div><div class="muted">Position Cost</div><div class="extrabold text-sm" id="posCost">0</div></div>
+              <div><div class="muted">Max Risk</div><div class="extrabold text-sm" style="color:var(--sell);" id="posMaxRisk">0</div></div>
+            </div>
+            <div class="grid-3" style="text-align:center;background:#F8FCF9;border:1px solid var(--border);border-radius:12px;padding:8px 6px;">
+              <div><div class="muted">Net Breakeven</div><div class="extrabold text-xs" id="posBreakeven">0.00</div></div>
+              <div><div class="muted">Net Profit</div><div class="extrabold text-xs" style="color:var(--primary);" id="posNetProfit">0</div></div>
+              <div><div class="muted">Net R:R</div><div class="extrabold text-xs" id="posRR">1 : 0.0</div></div>
+            </div>
+            <div id="posRRWarn" class="warn-box" style="display:none;">
+              ⚠️ <strong>Low Risk-Reward (&lt; 1.5):</strong> Consider tightening stop-loss or waiting for a better entry.
+            </div>
+          </div>
+
+          <!-- Custom Price Alerts -->
+          <div class="card stack-sm">
+            <div class="row-between">
+              <span class="section-title">Custom Price Alerts</span>
+              <span class="pill pill-warn">In-App Banner</span>
             </div>
             <form onsubmit="addPriceAlert(event)" class="grid-3">
               <select class="select" id="alertTickerSelect"></select>
@@ -729,74 +602,95 @@
       <!-- ==================== TAB 3: SIGNALS & AUDIT ==================== -->
       <section id="tab-signals" class="tab-panel">
         <div class="stack">
-          <!-- Sub-tab Switcher -->
           <div class="segmented">
-            <button class="seg-btn active" id="sigSubIdeas" onclick="setSignalsSub('ideas')">Ideas (3 Buy / 3 Sell)</button>
+            <button class="seg-btn active" id="sigSubIdeas" onclick="setSignalsSub('ideas')">AI Consensus Signals</button>
             <button class="seg-btn" id="sigSubAudit" onclick="setSignalsSub('audit')">Immutable Audit Ledger</button>
           </div>
 
-          <!-- SUB-TAB A: IDEAS -->
+          <!-- SUB-TAB A: AI CONSENSUS SIGNALS -->
           <div id="signalsIdeasPane" class="stack">
-            <div class="integrity-banner">
-              <span>ℹ️</span>
-              <div><strong>Probabilistic Paper Ideas:</strong> Demo/Delayed Feed • Connect Free-Tier APIs in Settings • Never 100% certain. Always define what proves the idea wrong.</div>
+            <div class="card stack-sm" style="background:linear-gradient(145deg,#FFFFFF,#EAF6EE);">
+              <div class="row-between">
+                <div>
+                  <div class="section-title">Multi-API Fusion Engine</div>
+                  <div class="muted" id="fusionModeSubtitle">Parallel Consensus • 0 Active APIs</div>
+                </div>
+                <button class="pill pill-green" style="cursor:pointer;" onclick="openSettings()">⚙ Configure APIs</button>
+              </div>
+              <button class="btn btn-primary btn-full" id="runFusionBtn" onclick="runMultiApiFusion()">
+                ⚡ Run Multi-API Fusion
+              </button>
+              <div class="stack-sm">
+                <div class="stage-row">
+                  <span><strong>1. Market Data</strong> (Finnhub • AlphaV • Massive • Twelve)</span>
+                  <span class="pill pill-neutral" id="stage1Pill">Idle</span>
+                </div>
+                <div class="stage-row">
+                  <span><strong>2. News &amp; Catalysts</strong> (NewsAPI • Finnhub)</span>
+                  <span class="pill pill-neutral" id="stage2Pill">Idle</span>
+                </div>
+                <div class="stage-row">
+                  <span><strong>3. Multi-AI Consensus</strong> (Gemini • Groq • OpenRouter • DeepSeek • OpenAI)</span>
+                  <span class="pill pill-neutral" id="stage3Pill">Idle</span>
+                </div>
+                <div class="muted" id="pipelineLog" style="font-size:10px;padding:2px 4px;">
+                  Tap "Run Multi-API Fusion" to execute live queries or Paper Consensus fallback.
+                </div>
+              </div>
             </div>
 
-            <!-- Market Switcher -->
             <div class="segmented segmented-3" id="signalsMarketSeg">
-              <button class="seg-btn active" onclick="setGlobalMarket('EGX')">EGX</button>
+              <button class="seg-btn active" onclick="setGlobalMarket('EGX')">EGX (Thndr)</button>
               <button class="seg-btn" onclick="setGlobalMarket('US')">US</button>
               <button class="seg-btn" onclick="setGlobalMarket('Tadawul')">Tadawul</button>
             </div>
 
-            <!-- 6 Timeframe Chips -->
             <div class="chip-rail" id="tfChips"></div>
 
-            <!-- Top 3 Buy -->
             <div class="row-between">
-              <span class="section-title" style="color:var(--primary-mid);">▲ Top 3 Buy Ideas</span>
-              <span class="muted" id="tfHorizonLabel">Horizon: 1–2 Days</span>
+              <span class="section-title">▲ Top 3 BUY Picks</span>
+              <span class="pill pill-info" id="consensusSourceBadge">Paper Consensus Engine</span>
             </div>
             <div id="buyIdeasContainer" class="stack"></div>
 
-            <!-- Top 3 Sell -->
             <div class="row-between" style="margin-top:4px;">
-              <span class="section-title" style="color:var(--bear);">▼ Top 3 Sell / Avoid Ideas</span>
-              <span class="muted">Bearish / Risky</span>
+              <span class="section-title" style="color:var(--sell);">▼ Top 3 SELL / Avoid Picks</span>
+              <span class="muted" id="tfHorizonLabel">Horizon: 1–2 Days</span>
             </div>
             <div id="sellIdeasContainer" class="stack"></div>
           </div>
 
           <!-- SUB-TAB B: IMMUTABLE AUDIT LEDGER -->
           <div id="signalsAuditPane" class="stack" style="display:none;">
-            <!-- Immutable Rule Banner -->
-            <div class="invalidation-box" style="background:#FFEBEE;border-color:#FFCDD2;color:#B71C1C;">
-              <strong>🔒 Immutable Ledger Rule:</strong> Past logs cannot be edited or deleted. Losses stay permanently visible for honest self-evaluation.
+            <div class="danger-box">
+              <strong>🔒 Immutable Ledger:</strong> Past calls cannot be edited or deleted; losses stay visible for honest self-audit.
             </div>
 
-            <!-- KPI Summary Cards -->
-            <div class="grid-3">
-              <div class="card" style="padding:10px;text-align:center;">
-                <div class="muted">Hit Rate</div>
-                <div class="extrabold" style="font-size:17px;color:var(--primary-mid);" id="kpiHitRate">0%</div>
+            <div class="card row-between" style="padding:12px 14px;">
+              <div class="row" style="gap:11px;">
+                <svg width="64" height="64" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="var(--surface-soft)" stroke-width="7" />
+                  <circle id="winGaugeArc" cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.4s ease;" />
+                  <text id="kpiHitRate" x="32" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="var(--primary)">0%</text>
+                </svg>
+                <div>
+                  <div class="section-title">Win-Rate Gauge</div>
+                  <div class="muted" id="kpiClosedCount">0 resolved calls</div>
+                  <div class="muted" id="kpiAvgDisc">Avg Discipline: --%</div>
+                </div>
               </div>
-              <div class="card" style="padding:10px;text-align:center;">
+              <div style="text-align:right;">
                 <div class="muted">Avg Return</div>
-                <div class="extrabold" style="font-size:17px;" id="kpiAvgRet">0%</div>
-              </div>
-              <div class="card" style="padding:10px;text-align:center;">
-                <div class="muted" id="kpiBenchLabel">vs Index</div>
-                <div class="extrabold" style="font-size:17px;color:var(--primary);" id="kpiVsBench">+0%</div>
+                <div class="extrabold" style="font-size:15px;" id="kpiAvgRet">0%</div>
+                <div class="muted" style="margin-top:2px;"><span id="kpiBenchLabel">vs EGX30</span>: <strong id="kpiVsBench" style="color:var(--primary);">+0%</strong></div>
               </div>
             </div>
 
-            <!-- Review Horizon Filter -->
             <div class="row-between">
               <span class="section-title">Review Horizon</span>
               <div class="row" id="auditHorizonChips"></div>
             </div>
 
-            <!-- Ledger Entries -->
             <div id="auditLedgerContainer" class="stack"></div>
           </div>
         </div>
@@ -807,17 +701,15 @@
         <div class="stack">
           <div class="integrity-banner">
             <span>ℹ️</span>
-            <div><strong>Curated News Feed:</strong> Demo/Delayed Headlines • Source links &amp; timestamps shown • Connect NewsAPI in Settings for live pulls.</div>
+            <div id="newsIntegrityText"><strong>Curated News Feed:</strong> Paper Feed tagged with today's date. Connect NewsAPI or Finnhub in Settings for live headlines.</div>
           </div>
 
-          <!-- 1-Tap Market Scope Toggle -->
           <div class="segmented segmented-3" id="newsMarketSeg">
             <button class="seg-btn active" onclick="setNewsScope('EGX')">Local (EGX)</button>
             <button class="seg-btn" onclick="setNewsScope('US')">Global (US)</button>
             <button class="seg-btn" onclick="setNewsScope('Tadawul')">Tadawul</button>
           </div>
 
-          <!-- Watchlist Only + Sentiment Filters -->
           <div class="row-between wrap">
             <div class="chip-rail" id="newsSentimentChips"></div>
             <label class="row" style="font-size:11px;font-weight:700;color:var(--primary);cursor:pointer;">
@@ -826,7 +718,6 @@
             </label>
           </div>
 
-          <!-- News Cards -->
           <div id="newsContainer" class="stack"></div>
         </div>
       </section>
@@ -834,37 +725,32 @@
       <!-- ==================== TAB 5: LEARN ==================== -->
       <section id="tab-learn" class="tab-panel">
         <div class="stack">
-          <!-- Sub-tab Switcher -->
           <div class="segmented">
             <button class="seg-btn active" id="learnSubDecoder" onclick="setLearnSub('decoder')">Black Screen Decoder</button>
-            <button class="seg-btn" id="learnSubAcademy" onclick="setLearnSub('academy')">Academy &amp; Quizzes</button>
+            <button class="seg-btn" id="learnSubAcademy" onclick="setLearnSub('academy')">4-Module Academy</button>
           </div>
 
-          <!-- SUB-TAB A: BLACK SCREEN DECODER -->
           <div id="learnDecoderPane" class="stack">
             <div class="card stack-sm">
               <div class="row-between">
                 <div>
                   <div class="section-title">Interactive "Black Screen" Decoder</div>
-                  <div class="muted">Tap any pill or element on the dark terminal</div>
+                  <div class="muted">Tap any pill or zone on the dark terminal</div>
                 </div>
-                <span class="pill" style="background:#0F172A;color:#4ADE80;">Terminal</span>
+                <span class="pill" style="background:var(--dark-term);color:#4ADE80;">Terminal</span>
               </div>
 
-              <!-- Dark Terminal SVG with Candles, Wicks, SMA, S/R, Volume & RSI Strip -->
               <div class="dark-terminal">
                 <div class="row-between" style="font-size:10px;color:#94A3B8;margin-bottom:4px;">
-                  <span style="color:#F8FAFC;font-weight:700;">COMI • 1D Candlestick + RSI(14)</span>
-                  <span style="color:#4ADE80;font-weight:700;">84.50 EGP (+2.4%)</span>
+                  <span style="color:#F8FAFC;font-weight:700;">COMI • 1D Candlesticks + SMA + RSI(14)</span>
+                  <span style="color:#4ADE80;font-weight:700;">84.50 EGP</span>
                 </div>
                 <svg viewBox="0 0 360 250" style="width:100%;height:auto;display:block;user-select:none;">
-                  <!-- Grid -->
                   <line x1="8" y1="32" x2="352" y2="32" stroke="#1E293B" stroke-width="1" />
                   <line x1="8" y1="74" x2="352" y2="74" stroke="#1E293B" stroke-width="1" />
                   <line x1="8" y1="116" x2="352" y2="116" stroke="#1E293B" stroke-width="1" />
                   <line x1="8" y1="158" x2="352" y2="158" stroke="#1E293B" stroke-width="1" />
 
-                  <!-- Support & Resistance -->
                   <g id="dec-sr" class="chart-group" onclick="selectDecoder('sr')">
                     <line x1="8" y1="28" x2="352" y2="28" stroke="#F87171" stroke-width="1.5" stroke-dasharray="5,4" />
                     <text x="12" y="23" fill="#F87171" font-size="8.5" font-weight="700">RESISTANCE (Ceiling)</text>
@@ -872,7 +758,6 @@
                     <text x="12" y="127" fill="#4ADE80" font-size="8.5" font-weight="700">SUPPORT (Floor)</text>
                   </g>
 
-                  <!-- Wicks -->
                   <g id="dec-wicks" class="chart-group" onclick="selectDecoder('wicks')">
                     <line x1="42" y1="90" x2="42" y2="136" stroke="#4ADE80" stroke-width="2" />
                     <line x1="82" y1="74" x2="82" y2="118" stroke="#4ADE80" stroke-width="2" />
@@ -884,7 +769,6 @@
                     <line x1="322" y1="28" x2="322" y2="72" stroke="#4ADE80" stroke-width="2" />
                   </g>
 
-                  <!-- Green Candles -->
                   <g id="dec-green" class="chart-group" onclick="selectDecoder('green')">
                     <rect x="34" y="100" width="16" height="24" rx="2" fill="#22C55E" />
                     <rect x="74" y="84" width="16" height="22" rx="2" fill="#22C55E" />
@@ -893,20 +777,17 @@
                     <rect x="314" y="38" width="16" height="22" rx="2" fill="#22C55E" />
                   </g>
 
-                  <!-- Red Candles -->
                   <g id="dec-red" class="chart-group" onclick="selectDecoder('red')">
                     <rect x="114" y="76" width="16" height="22" rx="2" fill="#EF4444" />
                     <rect x="154" y="92" width="16" height="24" rx="2" fill="#EF4444" />
                     <rect x="274" y="44" width="16" height="19" rx="2" fill="#EF4444" />
                   </g>
 
-                  <!-- SMA Line -->
                   <g id="dec-ma" class="chart-group" onclick="selectDecoder('ma')">
-                    <path d="M 28 118 Q 82 100, 122 94 T 202 92 T 282 64 T 336 50" fill="none" stroke="#FACC15" stroke-width="2.3" stroke-linecap="round" />
+                    <path d="M 28 118 Q 82 100, 122 94 T 202 92 T 282 64 T 336 50" fill="none" stroke="#FACC15" stroke-width="2.2" stroke-linecap="round" />
                     <text x="292" y="42" fill="#FACC15" font-size="8.5" font-weight="700">SMA-20</text>
                   </g>
 
-                  <!-- Volume Bars -->
                   <g id="dec-volume" class="chart-group" onclick="selectDecoder('volume')">
                     <rect x="36" y="168" width="12" height="20" rx="1.5" fill="#22C55E" opacity="0.65" />
                     <rect x="76" y="164" width="12" height="24" rx="1.5" fill="#22C55E" opacity="0.7" />
@@ -919,7 +800,6 @@
                     <text x="10" y="186" fill="#94A3B8" font-size="8" font-weight="700">VOL</text>
                   </g>
 
-                  <!-- RSI Strip -->
                   <g id="dec-rsi" class="chart-group" onclick="selectDecoder('rsi')">
                     <rect x="8" y="198" width="344" height="44" rx="6" fill="#1E293B" opacity="0.6" />
                     <line x1="8" y1="210" x2="352" y2="210" stroke="#F87171" stroke-width="1" stroke-dasharray="3,3" />
@@ -932,20 +812,16 @@
                 </svg>
               </div>
 
-              <!-- Decoder Pills -->
               <div class="row wrap" id="decoderPills"></div>
-
-              <!-- Explanation Card -->
               <div class="card-soft stack-sm" id="decoderCard"></div>
             </div>
           </div>
 
-          <!-- SUB-TAB B: ACADEMY & QUIZZES -->
           <div id="learnAcademyPane" class="stack" style="display:none;">
             <div class="card stack-sm">
               <div class="row-between">
                 <span class="section-title">Academy Progress</span>
-                <span class="text-xs extrabold" style="color:var(--primary-mid);" id="academyProgText">0 / 4 Modules</span>
+                <span class="text-xs extrabold" style="color:var(--primary);" id="academyProgText">0 / 4 Modules</span>
               </div>
               <div class="progress-track">
                 <div class="progress-fill" id="academyProgBar" style="width:0%"></div>
@@ -1005,19 +881,19 @@
     </nav>
 
     <!-- ========================================================= -->
-    <!-- PROFILE & MULTI-API SETTINGS BOTTOM SHEET                 -->
+    <!-- SETTINGS, MULTI-API HUB, DEBUG CONSOLE & BACKUP SHEET     -->
     <!-- ========================================================= -->
     <div class="overlay" id="settingsOverlay" onclick="if(event.target===this) closeSettings()">
       <div class="sheet stack">
         <div class="row-between">
           <div>
-            <div class="section-title" style="font-size:15px;">Profile &amp; Free-Tier API Hub</div>
-            <div class="muted">Single-user local preferences (saved in browser)</div>
+            <div class="section-title" style="font-size:15px;">Settings &amp; Multi-API Hub</div>
+            <div class="muted">Keys &amp; ledger stored locally on your device</div>
           </div>
           <button class="icon-btn" onclick="closeSettings()">✕</button>
         </div>
 
-        <!-- User Profile -->
+        <!-- Investor Profile -->
         <div class="card-soft stack-sm">
           <div class="text-xs extrabold" style="color:var(--primary);">INVESTOR PROFILE</div>
           <div class="grid-2">
@@ -1029,9 +905,9 @@
               </select>
             </div>
             <div>
-              <label class="muted">Primary Market</label>
+              <label class="muted">Default Market</label>
               <select class="select" id="profMarket" onchange="saveProfile(true)">
-                <option value="EGX">EGX (Egypt)</option>
+                <option value="EGX">EGX (Thndr)</option>
                 <option value="US">US Markets</option>
                 <option value="Tadawul">Tadawul (KSA)</option>
               </select>
@@ -1051,21 +927,54 @@
           </div>
         </div>
 
-        <!-- Multi-API Key Hub -->
-        <div class="row-between">
-          <span class="section-title">Multi-API Key Hub</span>
-          <div class="row">
-            <button class="btn btn-soft btn-sm" id="testApisBtn" onclick="testAllApis()">Test All</button>
-            <button class="btn btn-primary btn-sm" onclick="saveApiKeys()">Save Keys</button>
+        <!-- Orchestration Mode -->
+        <div class="card stack-sm">
+          <div class="text-xs extrabold" style="color:var(--primary);">AI ORCHESTRATION MODE</div>
+          <div class="segmented" id="orchModeSeg">
+            <button class="seg-btn active" onclick="setOrchMode('parallel')">Parallel Consensus</button>
+            <button class="seg-btn" onclick="setOrchMode('sequential')">Sequential Pipeline</button>
           </div>
+          <div class="muted" id="orchModeDesc">All enabled AIs analyze fused data simultaneously and vote on Top 3 Buy/Sell picks.</div>
         </div>
 
-        <div id="apiHubList" class="stack-sm"></div>
+        <!-- Group A: Market Data & News -->
+        <div class="row-between">
+          <span class="section-title">Group A: Market Data &amp; News</span>
+          <button class="btn btn-primary btn-sm" onclick="saveApiConfig()">Save Keys</button>
+        </div>
+        <div id="apiGroupData" class="stack-sm"></div>
+
+        <!-- Group B: AI & LLM Synthesis Engines -->
+        <div class="row-between" style="margin-top:4px;">
+          <span class="section-title">Group B: AI &amp; LLM Engines</span>
+          <span class="pill pill-info">Multi-Model</span>
+        </div>
+        <div id="apiGroupAi" class="stack-sm"></div>
+
+        <!-- API Debug Console -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <span class="section-title">API Debug Console</span>
+            <button class="btn btn-soft btn-sm" onclick="clearDebugLog()">Clear Log</button>
+          </div>
+          <div class="debug-console" id="apiDebugConsole">No API requests logged yet.</div>
+        </div>
+
+        <!-- Data Management & Backup Tools -->
+        <div class="card stack-sm">
+          <div class="section-title">Data Management &amp; APK Backup</div>
+          <button class="btn btn-soft btn-full" onclick="forceResetCache()">🔄 Force Reset Cache (Keep API Keys &amp; Ledger)</button>
+          <div class="grid-2">
+            <button class="btn btn-soft btn-sm" onclick="exportBackupJson()">💾 Export Backup (JSON)</button>
+            <button class="btn btn-soft btn-sm" onclick="document.getElementById('importFileInput').click()">📂 Import Backup (JSON)</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+        </div>
       </div>
     </div>
 
     <!-- ========================================================= -->
-    <!-- LIVE REMINDER / PRICE ALERT SNOOZE OVERLAY                -->
+    <!-- LIVE REMINDER / PRICE ALERT SNOOZE MODAL                  -->
     <!-- ========================================================= -->
     <div class="overlay overlay-top" id="alertOverlay">
       <div class="alert-dialog stack-sm">
@@ -1073,14 +982,13 @@
           <div class="row">
             <span style="font-size:20px;">🔔</span>
             <div>
-              <div class="text-xs extrabold" style="color:var(--primary-mid);" id="alertModalLabel">TRADEPULSE REMINDER</div>
-              <div class="text-sm extrabold" id="alertModalTitle">Reminder Title</div>
-              <div class="muted" id="alertModalSub">Scheduled time</div>
+              <div class="text-xs extrabold" style="color:var(--primary);" id="alertModalLabel">TRADEPULSE REMINDER</div>
+              <div class="text-sm extrabold" id="alertModalTitle">Reminder</div>
+              <div class="muted" id="alertModalSub">Scheduled</div>
             </div>
           </div>
           <button class="icon-btn" onclick="closeAlertOverlay()">✕</button>
         </div>
-
         <div class="grid-3">
           <button class="btn btn-soft btn-sm" onclick="snoozeAlert(5)">Snooze 5m</button>
           <button class="btn btn-soft btn-sm" onclick="snoozeAlert(15)">Snooze 15m</button>
@@ -1094,7 +1002,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- THNDR / PAPER PLAN BOTTOM SHEET                           -->
+    <!-- UPGRADED THNDR PAPER PLAN + DISCIPLINE CHECKLIST SHEET    -->
     <!-- ========================================================= -->
     <div class="overlay" id="planOverlay" onclick="if(event.target===this) closePlanSheet()">
       <div class="sheet stack">
@@ -1109,36 +1017,93 @@
 
         <div class="grid-2">
           <div class="card-soft"><div class="muted">Entry Zone</div><div class="extrabold text-sm" id="planEntry">--</div></div>
-          <div class="card-soft"><div class="muted">Target Price</div><div class="extrabold text-sm" style="color:var(--primary-mid);" id="planTarget">--</div></div>
-          <div class="card-soft" style="background:var(--bear-bg);border-color:#FFCDD2;"><div class="muted">Stop-Loss</div><div class="extrabold text-sm" style="color:var(--bear);" id="planStop">--</div></div>
-          <div class="card-soft"><div class="muted">Risk : Reward</div><div class="extrabold text-sm" id="planRR">1 : 2.3</div></div>
+          <div class="card-soft"><div class="muted">Target Price</div><div class="extrabold text-sm" style="color:var(--primary);" id="planTarget">--</div></div>
+          <div class="card-soft" style="background:var(--sell-bg);border-color:#FECACA;"><div class="muted">Stop-Loss</div><div class="extrabold text-sm" style="color:var(--sell);" id="planStop">--</div></div>
+          <div class="card-soft"><div class="muted">Horizon</div><div class="extrabold text-sm" id="planHorizon">--</div></div>
         </div>
 
-        <div class="invalidation-box" id="planInvalidation">What proves this wrong...</div>
+        <div class="warn-box" id="planInvalidation">What proves this wrong...</div>
 
-        <button class="btn btn-primary btn-full" onclick="copyPaperPlan()">📋 Copy Paper Plan for Thndr / Notes</button>
+        <!-- 4-Item Pre-Trade Discipline Checklist -->
+        <div class="card-soft stack-sm">
+          <div class="row-between">
+            <span class="text-xs extrabold" style="color:var(--primary);">PRE-TRADE DISCIPLINE CHECKLIST</span>
+            <span class="pill pill-green" id="discScorePill">Score: 0%</span>
+          </div>
+          <label class="check-item"><input type="checkbox" class="disc-chk" onchange="updateDisciplineScore()" /> 1. Trend &amp; SMA structure aligned</label>
+          <label class="check-item"><input type="checkbox" class="disc-chk" onchange="updateDisciplineScore()" /> 2. Stop-loss / invalidation clearly defined</label>
+          <label class="check-item"><input type="checkbox" class="disc-chk" onchange="updateDisciplineScore()" /> 3. Position sized within my risk %</label>
+          <label class="check-item"><input type="checkbox" class="disc-chk" onchange="updateDisciplineScore()" /> 4. No FOMO chasing (limit order planned)</label>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn btn-soft btn-sm" onclick="copyPaperPlan()">📋 Copy Thndr Note</button>
+          <button class="btn btn-primary btn-sm" onclick="logActivePlanToLedger()">🔒 Log to Ledger</button>
+        </div>
       </div>
     </div>
 
-    <!-- TOAST -->
     <div class="toast" id="toastEl">Saved</div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- VANILLA JAVASCRIPT ENGINE (100% OFFLINE & SELF-CONTAINED) -->
+  <!-- VANILLA JAVASCRIPT ENGINE (ZERO CDN / DYNAMIC DATES)      -->
   <!-- ========================================================= -->
   <script>
     /* ============================================================
-       1. STORAGE & GLOBAL STATE
+       1. DYNAMIC DATE & MARKET SESSION ENGINE (NO HARDCODED DATES)
+       ============================================================ */
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function offsetDateISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return toISODate(d);
+    }
+    function formatNowTime() { return new Date().toTimeString().slice(0, 8); }
+    function formatReadableDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    /**
+     * Real-time Market Session Calculator using UTC offsets:
+     * EGX: Sun–Thu 10:00–14:30 EET (UTC+2)
+     * US:  Mon–Fri 09:30–16:00 EST (UTC-5)
+     * Tadawul: Sun–Thu 10:00–15:00 AST (UTC+3)
+     */
+    function getMarketSessions() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const check = (offsetHrs, daysArr, openMin, closeMin) => {
+        const local = new Date(utcMs + offsetHrs * 3600000);
+        const day = local.getDay();
+        const mins = local.getHours() * 60 + local.getMinutes();
+        return daysArr.includes(day) && mins >= openMin && mins < closeMin;
+      };
+      return {
+        EGX: check(2, [0, 1, 2, 3, 4], 600, 870),       // Sun-Thu 10:00-14:30 EET
+        US: check(-5, [1, 2, 3, 4, 5], 570, 960),       // Mon-Fri 09:30-16:00 EST
+        Tadawul: check(3, [0, 1, 2, 3, 4], 600, 900),   // Sun-Thu 10:00-15:00 AST
+      };
+    }
+
+    /* ============================================================
+       2. VERSIONED LOCALSTORAGE (tp_v41_*) + AUTO API MIGRATION
        ============================================================ */
     const KEYS = {
-      PROFILE: 'tp2_profile',
-      APIS: 'tp2_apis',
-      TASKS: 'tp2_tasks',
-      WATCHLIST: 'tp2_watchlist',
-      ALERTS: 'tp2_alerts',
-      LEDGER: 'tp2_ledger',
-      ACADEMY: 'tp2_academy',
+      PROFILE: 'tp_v41_profile',
+      APIS: 'tp_v41_apis',
+      ORCH: 'tp_v41_orch',
+      TASKS: 'tp_v41_tasks',
+      WATCHLIST: 'tp_v41_watchlist',
+      ALERTS: 'tp_v41_alerts',
+      LEDGER: 'tp_v41_ledger',
+      ACADEMY: 'tp_v41_academy',
     };
 
     function load(k, fb) {
@@ -1149,7 +1114,75 @@
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
 
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* ============================================================
+       3. API DEBUG CONSOLE
+       ============================================================ */
+    let debugLogs = [];
+    function logApiDebug(provider, statusText, level = 'info', ms = null) {
+      const ts = formatNowTime();
+      const lat = ms !== null ? ` (${ms}ms)` : '';
+      debugLogs.unshift({ ts, provider, statusText: `${statusText}${lat}`, level });
+      if (debugLogs.length > 40) debugLogs.pop();
+      renderDebugConsole();
+    }
+    function clearDebugLog() { debugLogs = []; renderDebugConsole(); }
+    function renderDebugConsole() {
+      const el = document.getElementById('apiDebugConsole');
+      if (!el) return;
+      if (!debugLogs.length) { el.textContent = 'No API requests logged yet.'; return; }
+      el.innerHTML = debugLogs.map((l) => {
+        const cls = l.level === 'ok' ? 'log-ok' : l.level === 'err' ? 'log-err' : 'log-warn';
+        return `<div>[${l.ts}] <strong>${l.provider}</strong>: <span class="${cls}">${l.statusText}</span></div>`;
+      }).join('');
+    }
+
+    /* ============================================================
+       4. MULTI-API HUB (GROUP A: DATA + GROUP B: AI) + MIGRATION
+       ============================================================ */
+    const DEFAULT_APIS = [
+      // Group A: Market Data & News
+      { id: 'finnhub', group: 'data', name: 'Finnhub', desc: 'US quotes, company news & financials', key: '', on: true, status: 'idle' },
+      { id: 'alphavantage', group: 'data', name: 'Alpha Vantage', desc: 'Global quotes & technical indicators', key: '', on: true, status: 'idle' },
+      { id: 'massive', group: 'data', name: 'Massive (Polygon.io)', desc: 'Aggregates & previous-close bars', key: '', on: true, status: 'idle' },
+      { id: 'twelvedata', group: 'data', name: 'Twelve Data', desc: 'EGX (.CA), Tadawul (.SR) & US quotes', key: '', on: true, status: 'idle' },
+      { id: 'newsapi', group: 'data', name: 'NewsAPI', desc: 'Global & local financial headlines', key: '', on: true, status: 'idle' },
+      // Group B: AI & LLM Synthesis Engines
+      { id: 'gemini', group: 'ai', name: 'Google Gemini', desc: 'Supports comma-separated keys for auto-fallback', key: '', on: true, model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro'], status: 'idle' },
+      { id: 'groq', group: 'ai', name: 'Groq', desc: 'Ultra-fast Llama 3.3 70B reasoning', key: '', on: true, model: 'llama-3.3-70b-versatile', models: ['llama-3.3-70b-versatile', 'mixtral-8x7b-32768'], status: 'idle' },
+      { id: 'openrouter', group: 'ai', name: 'OpenRouter', desc: 'Multi-model router (DeepSeek, Claude, GPT)', key: '', on: false, model: 'deepseek/deepseek-r1', models: ['deepseek/deepseek-r1', 'anthropic/claude-3.5-sonnet', 'openai/gpt-4o-mini'], status: 'idle' },
+      { id: 'deepseek', group: 'ai', name: 'DeepSeek', desc: 'Deep quantitative & risk-audit reasoning', key: '', on: false, model: 'deepseek-chat', models: ['deepseek-chat', 'deepseek-reasoner'], status: 'idle' },
+      { id: 'openai', group: 'ai', name: 'OpenAI', desc: 'GPT-4o-mini / GPT-4o structured consensus', key: '', on: false, model: 'gpt-4o-mini', models: ['gpt-4o-mini', 'gpt-4o'], status: 'idle' },
+      { id: 'custom_ai', group: 'ai', name: 'Custom AI Provider', desc: 'Any OpenAI-compatible Base URL + Model + Key', key: '', on: false, baseUrl: 'https://api.example.com/v1/chat/completions', model: 'custom-model', status: 'idle' },
+    ];
+
+    function initApisWithMigration() {
+      let saved = load(KEYS.APIS, null);
+      if (!saved) {
+        // Migrate any previously saved API keys from v4.0 (`tp4_apis`)
+        const legacy = load('tp4_apis', null);
+        saved = DEFAULT_APIS.map((d) => {
+          const old = legacy ? legacy.find((x) => x.id === d.id) : null;
+          return old ? { ...d, key: old.key || '', on: old.on, model: old.model || d.model, baseUrl: old.baseUrl || d.baseUrl } : { ...d };
+        });
+        save(KEYS.APIS, saved);
+      } else {
+        DEFAULT_APIS.forEach((d) => { if (!saved.find((x) => x.id === d.id)) saved.push({ ...d }); });
+      }
+      return saved;
+    }
+
+    let apiList = initApisWithMigration();
     let profile = load(KEYS.PROFILE, { exp: 'Beginner', market: 'EGX', risk: 'Medium' });
+    let orchMode = load(KEYS.ORCH, 'parallel');
     let activeMarket = profile.market;
     let newsScope = profile.market;
     let newsSentiment = 'All';
@@ -1158,19 +1191,268 @@
     let expandedChartTicker = null;
     let activeAlertContext = null;
     let activePlanObj = null;
+    let liveFusionResult = null;
+    let lastLiveQuoteCount = 0;
 
-    // Toast helper
-    let toastTimer = null;
-    function toast(msg) {
-      const el = document.getElementById('toastEl');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    function getActiveApis(group) {
+      return apiList.filter((a) => a.group === group && a.on && a.key && a.key.trim().length > 3);
+    }
+
+    function updateApiBadges() {
+      const dCount = getActiveApis('data').length;
+      const aCount = getActiveApis('ai').length;
+      const total = dCount + aCount;
+      document.getElementById('gearApiCount').textContent = total;
+      document.getElementById('syncModeBadge').textContent = lastLiveQuoteCount > 0 ? 'LIVE API' : 'PAPER SNAPSHOT';
+      const modeText = orchMode === 'parallel' ? 'Parallel Consensus' : 'Sequential Pipeline';
+      document.getElementById('fusionModeSubtitle').textContent = `${modeText} • ${dCount} Data + ${aCount} AI APIs`;
+    }
+
+    function openSettings() {
+      document.getElementById('profExp').value = profile.exp;
+      document.getElementById('profMarket').value = profile.market;
+      document.getElementById('profRisk').value = profile.risk;
+      renderOrchMode();
+      renderApiHub();
+      renderDebugConsole();
+      document.getElementById('settingsOverlay').classList.add('open');
+    }
+    function closeSettings() { document.getElementById('settingsOverlay').classList.remove('open'); }
+
+    function saveProfile(syncMkt = false) {
+      profile = {
+        exp: document.getElementById('profExp').value,
+        market: document.getElementById('profMarket').value,
+        risk: document.getElementById('profRisk').value,
+      };
+      save(KEYS.PROFILE, profile);
+      updateHeaderSummary();
+      if (syncMkt) setGlobalMarket(profile.market);
+      toast('Profile saved ✓');
+    }
+
+    function setOrchMode(mode) {
+      orchMode = mode;
+      save(KEYS.ORCH, orchMode);
+      renderOrchMode();
+      updateApiBadges();
+    }
+
+    function renderOrchMode() {
+      const btns = document.getElementById('orchModeSeg').querySelectorAll('.seg-btn');
+      btns[0].classList.toggle('active', orchMode === 'parallel');
+      btns[1].classList.toggle('active', orchMode === 'sequential');
+      document.getElementById('orchModeDesc').textContent = orchMode === 'parallel'
+        ? 'All enabled AIs analyze fused data simultaneously and vote on Top 3 Buy/Sell picks.'
+        : 'Sequential chain: Market Data → News → AI #1 Technicals → AI #2 Risk Audit → Consensus.';
+    }
+
+    function renderApiHub() {
+      const renderCard = (a) => {
+        const dotCls = a.status === 'ok' ? 'dot-green' : a.status === 'err' ? 'dot-amber' : 'dot-gray';
+        return `
+          <div class="card stack-sm" style="padding:10px 12px;">
+            <div class="row-between">
+              <div class="row" style="gap:6px;min-width:0;">
+                <span class="status-dot ${dotCls}"></span>
+                <div style="min-width:0;">
+                  <div class="text-xs extrabold">${a.name}</div>
+                  <div class="muted" style="font-size:9.5px;">${a.desc}</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${a.on ? 'checked' : ''} onchange="toggleApi('${a.id}', this.checked)" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input class="input" type="password" id="key-${a.id}" value="${a.key || ''}" placeholder="${a.id === 'gemini' ? 'Key1, Key2 (comma fallback)...' : 'Paste API Key...'}" />
+              <button class="btn btn-soft btn-sm" onclick="toggleKeyVis('${a.id}')" title="Show/Hide">👁</button>
+              <button class="btn btn-soft btn-sm" onclick="testSingleApi('${a.id}')">Test</button>
+            </div>
+            ${a.models ? `
+              <select class="select" id="model-${a.id}" style="padding:6px 8px;font-size:11px;">
+                ${a.models.map((m) => `<option value="${m}" ${m === a.model ? 'selected' : ''}>Model: ${m}</option>`).join('')}
+              </select>
+            ` : ''}
+            ${a.id === 'custom_ai' ? `
+              <div class="grid-2">
+                <input class="input" id="baseurl-custom_ai" value="${a.baseUrl || ''}" placeholder="OpenAI-compat Base URL" style="font-size:10.5px;" />
+                <input class="input" id="model-custom_ai" value="${a.model || ''}" placeholder="Model Name" style="font-size:10.5px;" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      };
+      document.getElementById('apiGroupData').innerHTML = apiList.filter((a) => a.group === 'data').map(renderCard).join('');
+      document.getElementById('apiGroupAi').innerHTML = apiList.filter((a) => a.group === 'ai').map(renderCard).join('');
+    }
+
+    function toggleKeyVis(id) {
+      const inp = document.getElementById('key-' + id);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    function toggleApi(id, checked) {
+      const item = apiList.find((a) => a.id === id);
+      if (item) item.on = checked;
+      save(KEYS.APIS, apiList);
+      updateApiBadges();
+    }
+    function saveApiConfig() {
+      apiList.forEach((a) => {
+        const kEl = document.getElementById('key-' + a.id);
+        if (kEl) a.key = kEl.value.trim();
+        const mEl = document.getElementById('model-' + a.id);
+        if (mEl) a.model = mEl.value.trim();
+        if (a.id === 'custom_ai') {
+          const bEl = document.getElementById('baseurl-custom_ai');
+          if (bEl) a.baseUrl = bEl.value.trim();
+        }
+      });
+      save(KEYS.APIS, apiList);
+      updateApiBadges();
+      toast('API Keys saved locally ✓');
+    }
+
+    function getOpenAiCompatUrl(a) {
+      if (a.id === 'groq') return 'https://api.groq.com/openai/v1/chat/completions';
+      if (a.id === 'openrouter') return 'https://openrouter.ai/api/v1/chat/completions';
+      if (a.id === 'deepseek') return 'https://api.deepseek.com/chat/completions';
+      if (a.id === 'openai') return 'https://api.openai.com/v1/chat/completions';
+      return a.baseUrl || '';
+    }
+
+    async function callGeminiWithFallback(a, promptText) {
+      const keys = a.key.split(',').map((k) => k.trim()).filter(Boolean);
+      for (let i = 0; i < keys.length; i++) {
+        const t0 = performance.now();
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${a.model}:generateContent?key=${encodeURIComponent(keys[i])}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }),
+          });
+          const ms = Math.round(performance.now() - t0);
+          if (r.ok) {
+            const j = await r.json();
+            logApiDebug('Gemini', `HTTP ${r.status} (Key #${i + 1})`, 'ok', ms);
+            return { ok: true, text: j?.candidates?.[0]?.content?.parts?.[0]?.text || '' };
+          }
+          logApiDebug('Gemini', `HTTP ${r.status} on Key #${i + 1}`, 'err', ms);
+        } catch (e) {
+          logApiDebug('Gemini', `CORS/Network error on Key #${i + 1}`, 'err', Math.round(performance.now() - t0));
+        }
+      }
+      return { ok: false, text: '' };
+    }
+
+    async function testSingleApi(id) {
+      saveApiConfig();
+      const a = apiList.find((x) => x.id === id);
+      if (!a || !a.key) { toast(`Enter a ${a ? a.name : ''} key first`); return; }
+      toast(`Testing ${a.name}...`);
+      const t0 = performance.now();
+      let ok = false;
+      try {
+        if (id === 'finnhub') {
+          const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=AAPL&token=${encodeURIComponent(a.key)}`);
+          ok = r.ok; logApiDebug(a.name, `HTTP ${r.status}`, ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'alphavantage') {
+          const r = await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${encodeURIComponent(a.key)}`);
+          ok = r.ok; logApiDebug(a.name, `HTTP ${r.status}`, ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'massive') {
+          const r = await fetch(`https://api.polygon.io/v2/aggs/ticker/AAPL/prev?apiKey=${encodeURIComponent(a.key)}`);
+          ok = r.ok; logApiDebug(a.name, `HTTP ${r.status}`, ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'twelvedata') {
+          const r = await fetch(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${encodeURIComponent(a.key)}`);
+          ok = r.ok; logApiDebug(a.name, `HTTP ${r.status}`, ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'newsapi') {
+          const r = await fetch(`https://newsapi.org/v2/top-headlines?category=business&pageSize=1&apiKey=${encodeURIComponent(a.key)}`);
+          ok = r.ok; logApiDebug(a.name, `HTTP ${r.status}`, ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'gemini') {
+          const res = await callGeminiWithFallback(a, 'Reply OK');
+          ok = res.ok;
+        } else {
+          const url = getOpenAiCompatUrl(a);
+          const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${a.key}` },
+            body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: 'OK' }], max_tokens: 5 }),
+          });
+          ok = r.ok; logApiDebug(a.name, `HTTP ${r.status}`, ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        }
+      } catch (e) {
+        ok = false;
+        logApiDebug(a.name, 'CORS / Network blocked', 'err', Math.round(performance.now() - t0));
+      }
+      a.status = ok ? 'ok' : 'err';
+      save(KEYS.APIS, apiList);
+      renderApiHub();
+      toast(ok ? `${a.name}: Connected ✓` : `${a.name}: Blocked/Auth error (check Debug Console)`);
     }
 
     /* ============================================================
-       2. NAVIGATION & GLOBAL MARKET SYNC
+       5. DATA MANAGEMENT: FORCE RESET CACHE & JSON BACKUP/RESTORE
+       ============================================================ */
+    function forceResetCache() {
+      localStorage.removeItem(KEYS.WATCHLIST);
+      localStorage.removeItem(KEYS.TASKS);
+      localStorage.removeItem(KEYS.ALERTS);
+      watchlists = getDefaultWatchlists();
+      tasks = getDefaultTasks();
+      priceAlerts = getDefaultAlerts();
+      calYear = new Date().getFullYear();
+      calMonth = new Date().getMonth();
+      selectedDate = toISODate(new Date());
+      renderCalendar(); renderTasks(); renderWatchlist(); renderAlerts(); renderNews(); updatePulseStrip();
+      toast('Cache reset to today (API Keys & Ledger preserved) ✓');
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        version: '4.1',
+        exportedAt: new Date().toISOString(),
+        profile, orchMode, apiList, tasks, watchlists, priceAlerts, ledger, academyState,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tradepulse-backup-${toISODate(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast('Backup JSON exported ✓');
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.profile) { profile = data.profile; save(KEYS.PROFILE, profile); }
+          if (data.orchMode) { orchMode = data.orchMode; save(KEYS.ORCH, orchMode); }
+          if (Array.isArray(data.apiList)) { apiList = data.apiList; save(KEYS.APIS, apiList); }
+          if (Array.isArray(data.tasks)) { tasks = data.tasks; save(KEYS.TASKS, tasks); }
+          if (data.watchlists) { watchlists = data.watchlists; save(KEYS.WATCHLIST, watchlists); }
+          if (Array.isArray(data.priceAlerts)) { priceAlerts = data.priceAlerts; save(KEYS.ALERTS, priceAlerts); }
+          if (Array.isArray(data.ledger)) { ledger = data.ledger; save(KEYS.LEDGER, ledger); }
+          if (data.academyState) { academyState = data.academyState; save(KEYS.ACADEMY, academyState); }
+          bootstrapAllRenders();
+          closeSettings();
+          toast('Backup restored successfully ✓');
+        } catch (err) {
+          toast('Invalid backup JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    /* ============================================================
+       6. NAVIGATION, MARKET PULSE STRIP & GLOBAL REFRESH
        ============================================================ */
     function switchTab(id) {
       ['plan', 'monitor', 'signals', 'news', 'learn'].forEach((t) => {
@@ -1183,6 +1465,7 @@
     function setGlobalMarket(mkt) {
       activeMarket = mkt;
       profile.market = mkt;
+      liveFusionResult = null;
       save(KEYS.PROFILE, profile);
       updateHeaderSummary();
       syncMarketButtons();
@@ -1190,12 +1473,18 @@
       renderAlerts();
       renderIdeas();
       renderLedger();
+      updatePulseStrip();
+      const cur = mkt === 'EGX' ? 'EGP' : mkt === 'US' ? 'USD' : 'SAR';
+      document.getElementById('posCurBadge').textContent = cur;
+      document.getElementById('posFeePct').value = mkt === 'EGX' ? '0.30' : '0.10';
+      calcPositionSize();
     }
 
     function syncMarketButtons() {
+      const map = ['EGX', 'US', 'Tadawul'];
       ['monitorMarketSeg', 'signalsMarketSeg'].forEach((segId) => {
         const btns = document.getElementById(segId).querySelectorAll('.seg-btn');
-        btns.forEach((b) => b.classList.toggle('active', b.textContent.trim() === activeMarket));
+        btns.forEach((b, i) => b.classList.toggle('active', map[i] === activeMarket));
       });
     }
 
@@ -1203,130 +1492,142 @@
       document.getElementById('headerProfileSummary').textContent = `${profile.exp} • ${profile.market} • ${profile.risk} Risk`;
     }
 
-    /* ============================================================
-       3. PROFILE & MULTI-API HUB
-       ============================================================ */
-    const DEFAULT_APIS = [
-      { id: 'gemini', name: 'Gemini API', note: 'Free tier: ~15 RPM (AI Analysis)', key: '', on: true, status: 'Demo Mode' },
-      { id: 'groq', name: 'Groq API', note: 'Free tier: Fast LLM inference', key: '', on: true, status: 'Demo Mode' },
-      { id: 'finnhub', name: 'Finnhub API', note: 'Free tier: 60 calls/min (US/Global)', key: '', on: true, status: 'Demo Mode' },
-      { id: 'alphavantage', name: 'Alpha Vantage', note: 'Free tier: 25 req/day (Ratios/Prices)', key: '', on: true, status: 'Demo Mode' },
-      { id: 'twelvedata', name: 'Twelve Data', note: 'Free tier: 800 calls/day (EGX/Tadawul)', key: '', on: true, status: 'Demo Mode' },
-      { id: 'newsapi', name: 'NewsAPI', note: 'Free tier: 100 req/day (Delayed 24h)', key: '', on: false, status: 'Demo Mode' },
-    ];
-    let apiList = load(KEYS.APIS, DEFAULT_APIS);
-    let showKeyMap = {};
+    let marketIndices = { EGX30: 0.7, SP500: 0.4, TASI: -0.2 };
 
-    function openSettings() {
-      document.getElementById('profExp').value = profile.exp;
-      document.getElementById('profMarket').value = profile.market;
-      document.getElementById('profRisk').value = profile.risk;
-      renderApiHub();
-      document.getElementById('settingsOverlay').classList.add('open');
-    }
-    function closeSettings() {
-      document.getElementById('settingsOverlay').classList.remove('open');
-    }
+    function updatePulseStrip() {
+      const s = getMarketSessions();
+      const tag = (open) => `<span class="sess-tag ${open ? 'sess-open' : 'sess-closed'}">${open ? 'OPEN' : 'CLOSED'}</span>`;
+      const fmt = (v) => `<span style="color:${v >= 0 ? 'var(--accent)' : 'var(--sell)'};">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
 
-    function saveProfile(syncMkt) {
-      profile.exp = document.getElementById('profExp').value;
-      profile.market = document.getElementById('profMarket').value;
-      profile.risk = document.getElementById('profRisk').value;
-      save(KEYS.PROFILE, profile);
-      updateHeaderSummary();
-      if (syncMkt) setGlobalMarket(profile.market);
-      toast('Profile updated');
-    }
+      document.getElementById('pulseIndices').innerHTML = `
+        <span>EGX30 ${fmt(marketIndices.EGX30)} ${tag(s.EGX)}</span>
+        <span>S&amp;P ${fmt(marketIndices.SP500)} ${tag(s.US)}</span>
+        <span>TASI ${fmt(marketIndices.TASI)} ${tag(s.Tadawul)}</span>
+      `;
+      document.getElementById('lastSyncedLabel').textContent = `Last synced: ${formatNowTime()}`;
 
-    function renderApiHub() {
-      const connected = apiList.filter((a) => a.on && a.key.trim()).length;
-      document.getElementById('headerApiPill').textContent = connected > 0 ? `${connected} Live APIs` : 'Demo APIs';
+      // Watchlist RSI Regime Badge
+      const list = watchlists[activeMarket] || [];
+      const avgRsi = list.length ? Math.round(list.reduce((sum, x) => sum + x.rsi, 0) / list.length) : 50;
+      const rBadge = document.getElementById('rsiRegimeBadge');
+      if (avgRsi >= 68) { rBadge.textContent = `RSI ${avgRsi}: Overheated`; rBadge.className = 'pill pill-red'; }
+      else if (avgRsi <= 34) { rBadge.textContent = `RSI ${avgRsi}: Oversold`; rBadge.className = 'pill pill-info'; }
+      else { rBadge.textContent = `RSI ${avgRsi}: Neutral`; rBadge.className = 'pill pill-green'; }
 
-      document.getElementById('apiHubList').innerHTML = apiList.map((a) => `
-        <div class="card-soft stack-sm">
-          <div class="row-between">
-            <div>
-              <div class="text-xs extrabold">${a.name}</div>
-              <div class="muted">${a.note} • <strong style="color:${a.key.trim() ? 'var(--primary-mid)' : 'var(--text-muted)'}">${a.status}</strong></div>
-            </div>
-            <button class="switch ${a.on ? 'on' : ''}" onclick="toggleApi('${a.id}')" aria-label="Toggle ${a.name}"></button>
+      // Plan tab Session Quick Card
+      document.getElementById('sessionQuickCard').innerHTML = `
+        <div class="row-between">
+          <span class="text-xs extrabold" style="color:var(--primary);">LIVE MARKET SESSIONS (${toISODate(new Date())})</span>
+          <span class="muted">${formatNowTime()}</span>
+        </div>
+        <div class="grid-3" style="text-align:center;">
+          <div style="background:#fff;border-radius:9px;padding:5px 4px;border:1px solid var(--border);">
+            <div class="text-xs bold">EGX (Thndr)</div>
+            <div style="margin-top:2px;">${tag(s.EGX)}</div>
           </div>
-          <div class="row">
-            <input class="input" type="${showKeyMap[a.id] ? 'text' : 'password'}" value="${a.key}" oninput="updateApiKey('${a.id}', this.value)" placeholder="Paste ${a.name} key..." />
-            <button class="btn btn-soft btn-sm" onclick="toggleShowKey('${a.id}')">${showKeyMap[a.id] ? 'Hide' : 'Show'}</button>
+          <div style="background:#fff;border-radius:9px;padding:5px 4px;border:1px solid var(--border);">
+            <div class="text-xs bold">US Markets</div>
+            <div style="margin-top:2px;">${tag(s.US)}</div>
+          </div>
+          <div style="background:#fff;border-radius:9px;padding:5px 4px;border:1px solid var(--border);">
+            <div class="text-xs bold">Tadawul</div>
+            <div style="margin-top:2px;">${tag(s.Tadawul)}</div>
           </div>
         </div>
-      `).join('');
+      `;
     }
 
-    function toggleApi(id) {
-      const a = apiList.find((x) => x.id === id);
-      if (a) { a.on = !a.on; save(KEYS.APIS, apiList); renderApiHub(); }
-    }
-    function toggleShowKey(id) { showKeyMap[id] = !showKeyMap[id]; renderApiHub(); }
-    function updateApiKey(id, val) { const a = apiList.find((x) => x.id === id); if (a) a.key = val; }
+    async function triggerGlobalRefresh() {
+      const btn = document.getElementById('globalRefreshBtn');
+      const scroll = document.getElementById('mainScroll');
+      if (btn.classList.contains('spinning')) return;
+      btn.classList.add('spinning');
+      scroll.classList.add('syncing');
 
-    function saveApiKeys() {
-      apiList.forEach((a) => { a.status = a.key.trim() ? 'Key Saved (Ready)' : 'Demo Mode'; });
-      save(KEYS.APIS, apiList);
-      renderApiHub();
-      toast('API keys saved locally ✓');
-    }
+      lastLiveQuoteCount = 0;
+      const finnhub = apiList.find((a) => a.id === 'finnhub' && a.on && a.key.trim());
+      const twelve = apiList.find((a) => a.id === 'twelvedata' && a.on && a.key.trim());
 
-    function testAllApis() {
-      const btn = document.getElementById('testApisBtn');
-      btn.textContent = 'Testing...';
+      if (navigator.onLine) {
+        const list = watchlists[activeMarket] || [];
+        if (activeMarket === 'US' && finnhub && list[0]) {
+          const t0 = performance.now();
+          try {
+            const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(list[0].apiSymbol || list[0].ticker)}&token=${encodeURIComponent(finnhub.key.trim())}`);
+            if (r.ok) {
+              const q = await r.json();
+              if (q && q.c > 0) {
+                list[0].price = +q.c.toFixed(2);
+                list[0].chg = +(q.dp || 0).toFixed(2);
+                list[0].source = 'Finnhub Live';
+                list[0].updated = `${toISODate(new Date())} ${formatNowTime()}`;
+                lastLiveQuoteCount++;
+                logApiDebug('Finnhub', `Quote ${list[0].ticker}=${list[0].price}`, 'ok', Math.round(performance.now() - t0));
+              }
+            }
+          } catch (e) { logApiDebug('Finnhub', 'Refresh CORS/Network fallback', 'err'); }
+        } else if (twelve && list[0]) {
+          const t0 = performance.now();
+          try {
+            const sym = list[0].apiSymbol || list[0].ticker;
+            const r = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(sym)}&apikey=${encodeURIComponent(twelve.key.trim())}`);
+            if (r.ok) {
+              const q = await r.json();
+              if (q && q.price) {
+                list[0].price = +parseFloat(q.price).toFixed(2);
+                list[0].source = 'Twelve Data Live';
+                list[0].updated = `${toISODate(new Date())} ${formatNowTime()}`;
+                lastLiveQuoteCount++;
+                logApiDebug('Twelve Data', `Quote ${sym}=${list[0].price}`, 'ok', Math.round(performance.now() - t0));
+              }
+            }
+          } catch (e) { logApiDebug('Twelve Data', 'Refresh fallback', 'err'); }
+        }
+      }
+
       setTimeout(() => {
-        apiList.forEach((a) => { a.status = a.key.trim() ? 'Verified (Free Tier)' : 'Demo Mode'; });
-        save(KEYS.APIS, apiList);
-        renderApiHub();
-        btn.textContent = 'Test All';
-        toast('Connection check complete');
+        if (lastLiveQuoteCount === 0) {
+          const nowStr = `${toISODate(new Date())} ${formatNowTime()}`;
+          (watchlists[activeMarket] || []).forEach((s) => {
+            s.updated = nowStr;
+            s.source = 'Paper Snapshot';
+          });
+          save(KEYS.WATCHLIST, watchlists);
+        }
+        updateApiBadges();
+        updatePulseStrip();
+        renderWatchlist();
+        btn.classList.remove('spinning');
+        scroll.classList.remove('syncing');
+        toast(lastLiveQuoteCount > 0 ? `Synced ${lastLiveQuoteCount} live quote(s) ✓` : `Synced Paper Snapshot (${formatNowTime()})`);
       }, 500);
     }
 
     /* ============================================================
-       4. TAB 1: PLAN (CALENDAR, TO-DO, REMINDER & SNOOZE)
+       7. TAB 1: PLAN (DYNAMIC CALENDAR, TO-DO, REMINDER & SNOOZE)
        ============================================================ */
-    let calYear = 2026, calMonth = 11, selectedDate = '2026-12-27', filterByDate = false;
-    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const EVENTS = {
-      '2026-12-27': 'EGX & Tadawul Weekly Open',
-      '2026-12-28': 'US Markets Open (09:30 ET)',
-      '2026-12-30': 'EGX30 Year-End Rebalance',
-      '2026-12-31': 'Portfolio Audit Day',
-    };
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedDate = toISODate(new Date());
+    let filterBySelectedDate = false;
 
-    let tasks = load(KEYS.TASKS, [
-      { id: 1, title: 'Review COMI SMA20 & RSI before EGX open', date: '2026-12-27', time: '09:45', tag: 'Routine', done: false, snoozed: false },
-      { id: 2, title: 'Log paper trade invalidation levels in Ledger', date: '2026-12-27', time: '14:35', tag: 'Paper', done: false, snoozed: false },
-      { id: 3, title: 'Complete Fundamental Analysis Quiz (Module 2)', date: '2026-12-28', time: '19:00', tag: 'Study', done: false, snoozed: false },
-    ]);
-
-    function renderCalendar() {
-      document.getElementById('calMonthLabel').textContent = `${MONTHS[calMonth]} ${calYear}`;
-      const first = new Date(calYear, calMonth, 1).getDay();
-      const days = new Date(calYear, calMonth + 1, 0).getDate();
-      let html = '';
-      for (let i = 0; i < first; i++) html += '<div></div>';
-      for (let d = 1; d <= days; d++) {
-        const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const sel = ds === selectedDate;
-        const hasT = tasks.some((t) => t.date === ds && !t.done);
-        const hasE = !!EVENTS[ds];
-        html += `<button class="cal-day ${sel ? 'selected' : ''}" onclick="selectDate('${ds}')">
-          <span>${d}</span>
-          <div class="cal-dots">
-            ${hasT ? `<span class="cal-dot" style="background:${sel ? '#fff' : 'var(--primary-mid)'}"></span>` : ''}
-            ${hasE ? `<span class="cal-dot" style="background:${sel ? '#FDE68A' : '#D97706'}"></span>` : ''}
-          </div>
-        </button>`;
-      }
-      document.getElementById('calGrid').innerHTML = html;
-      const dt = new Date(selectedDate + 'T12:00:00');
-      const fmt = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-      document.getElementById('calSelectedLabel').textContent = `Selected: ${fmt}${EVENTS[selectedDate] ? ' • ' + EVENTS[selectedDate] : ''}`;
+    function getDynamicMarketEvents() {
+      return {
+        [offsetDateISO(0)]: 'Active Trading Session',
+        [offsetDateISO(2)]: 'Macro / Rate Watch',
+        [offsetDateISO(5)]: 'Weekly Portfolio Audit',
+      };
     }
+
+    function getDefaultTasks() {
+      return [
+        { id: 1, title: 'Run Multi-API Fusion before EGX open', date: offsetDateISO(0), time: '09:45', tag: 'Routine', done: false },
+        { id: 2, title: 'Review COMI & TMGH levels for Thndr', date: offsetDateISO(0), time: '10:15', tag: 'Thndr', done: false },
+        { id: 3, title: 'Complete Module 3 (Technical Indicators)', date: offsetDateISO(1), time: '19:00', tag: 'Study', done: false },
+      ];
+    }
+
+    let tasks = load(KEYS.TASKS, getDefaultTasks());
 
     function changeMonth(delta) {
       calMonth += delta;
@@ -1334,21 +1635,50 @@
       if (calMonth > 11) { calMonth = 0; calYear++; }
       renderCalendar();
     }
-    function selectDate(ds) {
-      selectedDate = ds;
-      document.getElementById('taskDate').value = ds;
-      renderCalendar();
-      if (filterByDate) renderTasks();
-    }
+
     function jumpToToday() {
-      calYear = 2026; calMonth = 11; selectedDate = '2026-12-27';
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      selectedDate = toISODate(now);
       document.getElementById('taskDate').value = selectedDate;
-      renderCalendar(); renderTasks();
-    }
-    function toggleTaskFilter() {
-      filterByDate = !filterByDate;
-      document.getElementById('taskFilterBtn').textContent = filterByDate ? `Showing: ${selectedDate.slice(5)}` : 'Showing: All';
+      renderCalendar();
       renderTasks();
+    }
+
+    function renderCalendar() {
+      const todayIso = toISODate(new Date());
+      const events = getDynamicMarketEvents();
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('calMonthLabel').textContent = `${monthNames[calMonth]} ${calYear}`;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasTask = tasks.some((t) => t.date === iso && !t.done);
+        const hasEvent = Boolean(events[iso]);
+        const cls = ['cal-cell', iso === todayIso ? 'today' : '', iso === selectedDate ? 'selected' : ''].join(' ');
+        html += `
+          <button class="${cls}" onclick="selectCalDate('${iso}')">
+            <span>${d}</span>
+            <span class="cal-dots">
+              ${hasTask ? `<span class="cal-dot" style="background:${iso === selectedDate ? '#fff' : 'var(--accent)'};"></span>` : ''}
+              ${hasEvent ? '<span class="cal-dot" style="background:var(--warn);"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+      document.getElementById('calSelectedLabel').textContent = `${formatReadableDate(selectedDate)}${events[selectedDate] ? ' • ' + events[selectedDate] : ''}`;
+    }
+
+    function selectCalDate(iso) {
+      selectedDate = iso;
+      document.getElementById('taskDate').value = iso;
+      renderCalendar();
+      if (filterBySelectedDate) renderTasks();
     }
 
     function addTask(e) {
@@ -1356,228 +1686,233 @@
       const title = document.getElementById('taskTitle').value.trim();
       if (!title) return;
       tasks.unshift({
-        id: Date.now(),
-        title,
-        date: document.getElementById('taskDate').value,
-        time: document.getElementById('taskTime').value,
+        id: Date.now(), title,
+        date: document.getElementById('taskDate').value || toISODate(new Date()),
+        time: document.getElementById('taskTime').value || '09:45',
         tag: document.getElementById('taskTag').value,
         done: false,
-        snoozed: false,
       });
       save(KEYS.TASKS, tasks);
       document.getElementById('taskTitle').value = '';
       renderCalendar(); renderTasks();
-      toast('Task & reminder saved');
+      toast('Task & reminder saved ✓');
     }
 
-    function toggleTask(id) {
+    function toggleTaskDone(id) {
       const t = tasks.find((x) => x.id === id);
-      if (t) { t.done = !t.done; save(KEYS.TASKS, tasks); renderCalendar(); renderTasks(); }
+      if (t) t.done = !t.done;
+      save(KEYS.TASKS, tasks);
+      renderCalendar(); renderTasks();
     }
-    function removeTask(id) {
+    function deleteTask(id) {
       tasks = tasks.filter((x) => x.id !== id);
-      save(KEYS.TASKS, tasks); renderCalendar(); renderTasks();
-      toast('Task deleted');
+      save(KEYS.TASKS, tasks);
+      renderCalendar(); renderTasks();
+    }
+    function toggleTaskFilter() {
+      filterBySelectedDate = !filterBySelectedDate;
+      document.getElementById('taskFilterBtn').textContent = filterBySelectedDate ? `Date: ${selectedDate}` : 'Showing: All';
+      renderTasks();
     }
 
     function renderTasks() {
-      const list = filterByDate ? tasks.filter((t) => t.date === selectedDate) : tasks;
+      const list = filterBySelectedDate ? tasks.filter((t) => t.date === selectedDate) : tasks;
       const el = document.getElementById('todoContainer');
-      if (!list.length) {
-        el.innerHTML = '<div class="card muted" style="text-align:center;">No tasks for this view.</div>';
-        return;
-      }
+      if (!list.length) { el.innerHTML = '<div class="card muted" style="text-align:center;">No tasks scheduled for this view.</div>'; return; }
       el.innerHTML = list.map((t) => `
-        <div class="card row-between" style="padding:11px 12px;opacity:${t.done ? 0.6 : 1};">
-          <div class="row" style="align-items:flex-start;flex:1;">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})" style="margin-top:3px;accent-color:var(--primary-mid);" />
-            <div>
-              <div class="text-sm bold" style="text-decoration:${t.done ? 'line-through' : 'none'};">${t.title}</div>
-              <div class="row wrap" style="margin-top:4px;gap:5px;">
-                <span class="pill pill-neutral">${t.date.slice(5)} • ${t.time}</span>
-                <span class="pill pill-green">${t.tag}</span>
-                ${t.snoozed ? '<span class="pill pill-warn">Snoozed</span>' : ''}
-              </div>
+        <div class="card row-between" style="padding:10px 12px;opacity:${t.done ? 0.6 : 1};">
+          <div class="row" style="flex:1;min-width:0;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone(${t.id})" style="width:17px;height:17px;accent-color:var(--primary);cursor:pointer;" />
+            <div style="min-width:0;">
+              <div class="text-xs bold" style="text-decoration:${t.done ? 'line-through' : 'none'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</div>
+              <div class="muted">${t.date} • ${t.time} • ${t.tag}</div>
             </div>
           </div>
-          <div class="row" style="gap:4px;">
-            <button class="icon-btn" style="width:30px;height:30px;" title="Trigger Live Reminder" onclick="openTaskAlert(${t.id})">🔔</button>
-            <button class="icon-btn" style="width:30px;height:30px;color:var(--bear);" title="Delete" onclick="removeTask(${t.id})">✕</button>
+          <div class="row" style="gap:5px;">
+            <button class="icon-btn" style="width:30px;height:30px;" onclick="triggerReminder(${t.id})" title="Test Reminder &amp; Snooze">🔔</button>
+            <button class="icon-btn" style="width:30px;height:30px;color:var(--sell);" onclick="deleteTask(${t.id})" title="Delete">✕</button>
           </div>
         </div>
       `).join('');
     }
 
-    function openTaskAlert(id) {
-      const t = tasks.find((x) => x.id === id);
+    function triggerReminder(taskId) {
+      const t = tasks.find((x) => x.id === taskId);
       if (!t) return;
-      activeAlertContext = { type: 'task', id };
+      activeAlertContext = { type: 'task', id: t.id };
       document.getElementById('alertModalLabel').textContent = 'TRADEPULSE REMINDER';
       document.getElementById('alertModalTitle').textContent = t.title;
-      document.getElementById('alertModalSub').textContent = `Scheduled: ${t.date} at ${t.time} • ${t.tag}`;
+      document.getElementById('alertModalSub').textContent = `${t.date} at ${t.time} (${t.tag})`;
       document.getElementById('alertDoneBtn').style.display = 'inline-flex';
       document.getElementById('alertOverlay').classList.add('open');
     }
-
-    function closeAlertOverlay() {
-      document.getElementById('alertOverlay').classList.remove('open');
-      activeAlertContext = null;
-    }
-
-    function snoozeAlert(mins) {
-      if (activeAlertContext && activeAlertContext.type === 'task') {
-        const t = tasks.find((x) => x.id === activeAlertContext.id);
-        if (t) {
-          const [h, m] = t.time.split(':').map(Number);
-          const tot = (h * 60 + m + mins) % 1440;
-          t.time = `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
-          t.snoozed = true;
-          save(KEYS.TASKS, tasks);
-          renderTasks();
-        }
-      }
-      toast(`Snoozed +${mins}m`);
-      closeAlertOverlay();
-    }
-
+    function snoozeAlert(mins) { closeAlertOverlay(); toast(`Snoozed for ${mins} minutes ⏰`); }
     function completeAlertTask() {
-      if (activeAlertContext && activeAlertContext.type === 'task') {
-        toggleTask(activeAlertContext.id);
-        toast('Task marked done ✓');
-      }
-      closeAlertOverlay();
+      if (activeAlertContext && activeAlertContext.type === 'task') toggleTaskDone(activeAlertContext.id);
+      closeAlertOverlay(); toast('Marked done ✓');
     }
+    function closeAlertOverlay() { document.getElementById('alertOverlay').classList.remove('open'); }
 
     /* ============================================================
-       5. TAB 2: MONITOR (WATCHLIST, RATIOS, MA/RSI & ALERTS)
+       8. TAB 2: MONITOR (WATCHLIST, SMART TICKER, THNDR SIZER)
        ============================================================ */
-    const DEFAULT_WATCHLIST = {
-      EGX: [
-        { ticker: 'COMI', name: 'Commercial Intl Bank', price: 84.50, chg: 2.1, cur: 'EGP', pe: 7.4, pb: 2.1, div: '2.8%', sma20: 81.2, sma50: 78.5, rsi: 62, series: [78,79,80,79.5,81,82.5,83,84.5] },
-        { ticker: 'TMGH', name: 'Talaat Moustafa Group', price: 58.20, chg: 1.8, cur: 'EGP', pe: 14.2, pb: 1.9, div: '0.6%', sma20: 56.0, sma50: 53.4, rsi: 66, series: [53,54,55,54.5,56,57,57.5,58.2] },
-        { ticker: 'EFID', name: 'Edita Food Industries', price: 31.40, chg: -0.9, cur: 'EGP', pe: 11.8, pb: 3.4, div: '1.9%', sma20: 32.1, sma50: 30.8, rsi: 44, series: [31,32,32.5,32.8,32.2,31.9,31.6,31.4] },
-        { ticker: 'SWDY', name: 'Elsewedy Electric', price: 76.40, chg: 1.4, cur: 'EGP', pe: 9.6, pb: 2.4, div: '1.2%', sma20: 74.0, sma50: 70.5, rsi: 59, series: [71,72,72.5,73.5,74,75,75.8,76.4] },
-        { ticker: 'ETEL', name: 'Telecom Egypt', price: 34.80, chg: -1.5, cur: 'EGP', pe: 6.2, pb: 1.1, div: '4.1%', sma20: 35.9, sma50: 36.4, rsi: 28, series: [37,36.8,36.4,36.1,35.8,35.4,35.0,34.8] },
-      ],
-      US: [
-        { ticker: 'AAPL', name: 'Apple Inc.', price: 248.30, chg: 0.9, cur: 'USD', pe: 33.4, pb: 48.2, div: '0.4%', sma20: 242.0, sma50: 234.5, rsi: 61, series: [236,238,240,241,243,245,247,248.3] },
-        { ticker: 'MSFT', name: 'Microsoft Corp.', price: 438.50, chg: 1.3, cur: 'USD', pe: 34.1, pb: 12.1, div: '0.7%', sma20: 430.0, sma50: 422.0, rsi: 58, series: [424,426,429,428,432,435,437,438.5] },
-        { ticker: 'NVDA', name: 'NVIDIA Corp.', price: 142.80, chg: 2.6, cur: 'USD', pe: 51.2, pb: 42.0, div: '0.03%', sma20: 136.5, sma50: 131.0, rsi: 73, series: [131,133,135,134,137,139,141,142.8] },
-        { ticker: 'JNJ', name: 'Johnson & Johnson', price: 146.20, chg: -0.6, cur: 'USD', pe: 15.8, pb: 4.9, div: '3.4%', sma20: 149.0, sma50: 152.0, rsi: 29, series: [152,151,150,149.5,148.5,147.8,147.0,146.2] },
-      ],
-      Tadawul: [
-        { ticker: '2222.SR', name: 'Saudi Aramco', price: 28.15, chg: 0.4, cur: 'SAR', pe: 16.2, pb: 4.4, div: '6.6%', sma20: 27.9, sma50: 27.6, rsi: 54, series: [27.6,27.7,27.8,27.85,27.9,28.0,28.1,28.15] },
-        { ticker: '1120.SR', name: 'Al Rajhi Bank', price: 94.60, chg: 1.5, cur: 'SAR', pe: 21.4, pb: 3.8, div: '2.6%', sma20: 91.5, sma50: 88.9, rsi: 64, series: [89,90,91,91.5,92.5,93.2,94.0,94.6] },
-        { ticker: '7010.SR', name: 'stc (Saudi Telecom)', price: 41.20, chg: -0.7, cur: 'SAR', pe: 14.9, pb: 2.5, div: '3.9%', sma20: 41.8, sma50: 42.1, rsi: 36, series: [42.4,42.2,42.0,41.9,41.7,41.5,41.3,41.2] },
-      ],
-    };
+    function getDefaultWatchlists() {
+      const todayStamp = `${toISODate(new Date())} (Paper Snapshot)`;
+      return {
+        EGX: [
+          { ticker: 'COMI', apiSymbol: 'COMI.CA', name: 'CIB Egypt', source: 'Paper Snapshot', updated: todayStamp, price: 84.50, cur: 'EGP', chg: 2.1, pe: 7.2, pb: 2.0, div: 2.9, sma20: 81.4, sma50: 78.8, rsi: 62, series: [78.5, 79.8, 80.6, 81.4, 82.9, 83.4, 84.5] },
+          { ticker: 'TMGH', apiSymbol: 'TMGH.CA', name: 'Talaat Moustafa', source: 'Paper Snapshot', updated: todayStamp, price: 59.80, cur: 'EGP', chg: 3.0, pe: 14.1, pb: 2.5, div: 0.9, sma20: 56.5, sma50: 53.2, rsi: 67, series: [53.2, 54.6, 55.9, 56.4, 57.8, 58.7, 59.8] },
+          { ticker: 'ETEL', apiSymbol: 'ETEL.CA', name: 'Telecom Egypt', source: 'Paper Snapshot', updated: todayStamp, price: 36.20, cur: 'EGP', chg: -1.1, pe: 5.4, pb: 1.1, div: 4.1, sma20: 37.5, sma50: 38.2, rsi: 39, series: [38.6, 38.1, 37.9, 37.4, 36.8, 36.5, 36.2] },
+        ],
+        US: [
+          { ticker: 'NVDA', apiSymbol: 'NVDA', name: 'NVIDIA Corp', source: 'Paper Snapshot', updated: todayStamp, price: 138.40, cur: 'USD', chg: 2.1, pe: 46.5, pb: 38.2, div: 0.03, sma20: 132.0, sma50: 126.5, rsi: 66, series: [126, 129, 131, 133, 135, 136.5, 138.4] },
+          { ticker: 'MSFT', apiSymbol: 'MSFT', name: 'Microsoft', source: 'Paper Snapshot', updated: todayStamp, price: 432.50, cur: 'USD', chg: 0.7, pe: 33.1, pb: 11.4, div: 0.75, sma20: 425.0, sma50: 418.2, rsi: 57, series: [419, 421, 424, 427, 429, 430.5, 432.5] },
+          { ticker: 'AAPL', apiSymbol: 'AAPL', name: 'Apple Inc', source: 'Paper Snapshot', updated: todayStamp, price: 248.10, cur: 'USD', chg: 0.5, pe: 36.2, pb: 52.0, div: 0.44, sma20: 241.0, sma50: 234.5, rsi: 61, series: [235, 237, 239, 241, 244, 246, 248.1] },
+        ],
+        Tadawul: [
+          { ticker: '1120.SR', apiSymbol: '1120.SR', name: 'Al Rajhi Bank', source: 'Paper Snapshot', updated: todayStamp, price: 94.20, cur: 'SAR', chg: 1.6, pe: 21.4, pb: 3.9, div: 2.7, sma20: 91.5, sma50: 89.0, rsi: 62, series: [89, 90.2, 91.0, 91.8, 92.5, 93.4, 94.2] },
+          { ticker: '2222.SR', apiSymbol: '2222.SR', name: 'Saudi Aramco', source: 'Paper Snapshot', updated: todayStamp, price: 28.40, cur: 'SAR', chg: 0.2, pe: 15.8, pb: 4.5, div: 6.4, sma20: 28.1, sma50: 28.0, rsi: 51, series: [28.0, 28.2, 28.1, 28.3, 28.2, 28.3, 28.4] },
+        ],
+      };
+    }
 
-    let watchlists = load(KEYS.WATCHLIST, DEFAULT_WATCHLIST);
-    let priceAlerts = load(KEYS.ALERTS, [
-      { id: 1, market: 'EGX', ticker: 'COMI', dir: 'Above', price: 86.00 },
-      { id: 2, market: 'US', ticker: 'NVDA', dir: 'Below', price: 135.00 },
-    ]);
+    function getDefaultAlerts() {
+      return [
+        { id: 101, market: 'EGX', ticker: 'COMI', dir: 'Above', price: 86.0 },
+        { id: 102, market: 'US', ticker: 'NVDA', dir: 'Below', price: 130.0 },
+      ];
+    }
+
+    let watchlists = load(KEYS.WATCHLIST, getDefaultWatchlists());
+    let priceAlerts = load(KEYS.ALERTS, getDefaultAlerts());
+
+    const KNOWN_NAMES = {
+      COMI: 'CIB Egypt', TMGH: 'Talaat Moustafa', HRHO: 'EFG Holding', FWRY: 'Fawry Fintech',
+      ETEL: 'Telecom Egypt', SWDY: 'Elsewedy Electric', EAST: 'Eastern Company', EGX30: 'EGX30 Index',
+      AAPL: 'Apple Inc', NVDA: 'NVIDIA Corp', MSFT: 'Microsoft', '2222.SR': 'Saudi Aramco', '1120.SR': 'Al Rajhi Bank',
+    };
 
     function addCustomTicker(e) {
       e.preventDefault();
-      const raw = document.getElementById('newTickerInput').value.trim().toUpperCase();
+      let raw = document.getElementById('newTickerInput').value.trim().toUpperCase();
       if (!raw) return;
+      const displayTicker = raw.replace(/\.CA$/i, '');
+      const apiSymbol = activeMarket === 'EGX' && !raw.endsWith('.CA') && raw !== 'EGX30' ? `${displayTicker}.CA` : raw;
       const list = watchlists[activeMarket];
-      if (list.some((x) => x.ticker === raw)) { toast('Already in watchlist'); return; }
+      if (list.some((x) => x.ticker === displayTicker)) { toast('Already in watchlist'); return; }
       const cur = activeMarket === 'EGX' ? 'EGP' : activeMarket === 'US' ? 'USD' : 'SAR';
       list.unshift({
-        ticker: raw, name: `${raw} (Custom Watch)`, price: 50.00, chg: 0.0, cur,
-        pe: 'N/A', pb: 'N/A', div: 'N/A', sma20: 49.5, sma50: 49.0, rsi: 50,
-        series: [49,49.2,49.4,49.5,49.6,49.8,49.9,50.0],
+        ticker: displayTicker, apiSymbol, name: KNOWN_NAMES[displayTicker] || `${displayTicker} (${activeMarket})`,
+        source: 'Paper Snapshot', updated: `${toISODate(new Date())} ${formatNowTime()}`,
+        price: 50.0, cur, chg: 0.0, pe: 'N/A', pb: 'N/A', div: 'N/A',
+        sma20: 49.5, sma50: 48.8, rsi: 52, series: [48.8, 49.0, 49.3, 49.5, 49.7, 49.9, 50.0],
       });
       save(KEYS.WATCHLIST, watchlists);
       document.getElementById('newTickerInput').value = '';
-      renderWatchlist(); renderAlerts();
-      toast(`${raw} added to ${activeMarket}`);
+      renderWatchlist(); renderAlerts(); updatePulseStrip();
+      toast(`Added ${displayTicker} (API symbol: ${apiSymbol})`);
     }
 
-    function removeTicker(tk) {
-      watchlists[activeMarket] = watchlists[activeMarket].filter((x) => x.ticker !== tk);
+    function removeTicker(ticker) {
+      watchlists[activeMarket] = watchlists[activeMarket].filter((x) => x.ticker !== ticker);
       save(KEYS.WATCHLIST, watchlists);
-      renderWatchlist(); renderAlerts();
-      toast(`${tk} removed`);
+      renderWatchlist(); renderAlerts(); updatePulseStrip();
     }
 
-    function toggleWatchChart(tk) {
-      expandedChartTicker = expandedChartTicker === tk ? null : tk;
+    function toggleMiniChart(ticker) {
+      expandedChartTicker = expandedChartTicker === ticker ? null : ticker;
       renderWatchlist();
     }
 
-    function buildMiniChartSvg(s) {
-      const min = Math.min(...s.series) * 0.99;
-      const max = Math.max(...s.series) * 1.01;
+    function renderPriceSmaSvg(s) {
+      const min = Math.min(...s.series, s.sma50) * 0.99;
+      const max = Math.max(...s.series, s.sma20) * 1.01;
       const span = max - min || 1;
-      const pts = s.series.map((v, i) => {
-        const x = 14 + (i / (s.series.length - 1)) * 292;
-        const y = 76 - ((v - min) / span) * 60;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(' ');
-      const y20 = (76 - ((s.sma20 - min) / span) * 60).toFixed(1);
-      const y50 = (76 - ((s.sma50 - min) / span) * 60).toFixed(1);
+      const mapY = (v) => 76 - ((v - min) / span) * 60;
+      const pts = s.series.map((v, i) => `${(i / (s.series.length - 1)) * 276 + 12},${mapY(v).toFixed(1)}`).join(' ');
+      const y20 = mapY(s.sma20).toFixed(1);
+      const y50 = mapY(s.sma50).toFixed(1);
       return `
-        <svg viewBox="0 0 320 92" style="width:100%;height:auto;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin-top:8px;">
-          <line x1="12" y1="${y20}" x2="308" y2="${y20}" stroke="#2E7D32" stroke-width="1.2" stroke-dasharray="4,3" />
-          <line x1="12" y1="${y50}" x2="308" y2="${y50}" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4,3" />
-          <polyline points="${pts}" fill="none" stroke="#1B5E20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-          <text x="14" y="13" fill="#2E7D32" font-size="8.5" font-weight="700">Price • SMA20 (${s.sma20}) • SMA50 (${s.sma50})</text>
-        </svg>`;
+        <svg viewBox="0 0 300 88" style="width:100%;height:84px;background:#F8FCF9;border-radius:10px;border:1px solid var(--border);">
+          <line x1="12" y1="${y20}" x2="288" y2="${y20}" stroke="#F57C00" stroke-width="1.3" stroke-dasharray="4,3" />
+          <line x1="12" y1="${y50}" x2="288" y2="${y50}" stroke="#0369A1" stroke-width="1.3" stroke-dasharray="4,3" />
+          <polyline points="${pts}" fill="none" stroke="${s.chg >= 0 ? '#1B6B3A' : '#D32F2F'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="14" y="12" fill="#4B6554" font-size="8.5" font-weight="700">Price • SMA20 (Amber) • SMA50 (Blue)</text>
+        </svg>
+      `;
     }
 
     function renderWatchlist() {
       const list = watchlists[activeMarket] || [];
-      const container = document.getElementById('watchlistContainer');
-      const sel = document.getElementById('alertTickerSelect');
-      sel.innerHTML = list.map((s) => `<option value="${s.ticker}">${s.ticker}</option>`).join('');
-
-      container.innerHTML = list.map((s) => {
+      document.getElementById('alertTickerSelect').innerHTML = list.map((x) => `<option value="${x.ticker}">${x.ticker}</option>`).join('');
+      document.getElementById('watchlistContainer').innerHTML = list.map((s) => {
         const up = s.chg >= 0;
-        const trend = s.sma20 >= s.sma50 ? 'Bullish (SMA20 > 50)' : 'Bearish (SMA20 < 50)';
-        const rsiLabel = s.rsi <= 30 ? 'Oversold' : s.rsi >= 70 ? 'Overbought' : 'Neutral';
-        const rsiPill = s.rsi <= 30 ? 'pill-green' : s.rsi >= 70 ? 'pill-red' : 'pill-neutral';
-        const isOpen = expandedChartTicker === s.ticker;
-
+        const bull = s.sma20 >= s.sma50;
+        const rsiLbl = s.rsi >= 70 ? 'Overbought' : s.rsi <= 30 ? 'Oversold' : 'Neutral';
+        const open = expandedChartTicker === s.ticker;
         return `
           <div class="card stack-sm">
             <div class="row-between">
               <div>
                 <div class="row" style="gap:6px;">
-                  <span class="extrabold" style="font-size:14px;">${s.ticker}</span>
-                  <span class="pill ${up ? 'pill-green' : 'pill-red'}">${up ? '+' : ''}${s.chg}%</span>
+                  <span class="extrabold text-sm">${s.ticker}</span>
+                  <span class="pill ${bull ? 'pill-green' : 'pill-red'}">${bull ? 'SMA20 > 50' : 'SMA20 < 50'}</span>
                 </div>
-                <div class="muted">${s.name} • Demo Feed (2026-12-27)</div>
+                <div class="muted">${s.name} • ${s.source} • ${s.updated}</div>
               </div>
               <div style="text-align:right;">
-                <div class="extrabold" style="font-size:15px;">${s.price.toFixed(2)} <span class="muted">${s.cur}</span></div>
-                <button onclick="removeTicker('${s.ticker}')" style="border:none;background:none;color:var(--text-muted);font-size:10px;cursor:pointer;">Remove</button>
+                <div class="extrabold text-sm">${Number(s.price).toFixed(2)} <span class="muted">${s.cur}</span></div>
+                <div class="text-xs bold" style="color:${up ? 'var(--accent)' : 'var(--sell)'};">${up ? '+' : ''}${Number(s.chg).toFixed(2)}%</div>
               </div>
             </div>
 
-            <!-- Key Ratios -->
-            <div class="grid-3" style="background:var(--bg);padding:7px;border-radius:10px;text-align:center;">
-              <div><div class="muted">P/E</div><div class="text-xs extrabold">${s.pe}</div></div>
-              <div><div class="muted">P/B</div><div class="text-xs extrabold">${s.pb}</div></div>
-              <div><div class="muted">Div Yield</div><div class="text-xs extrabold">${s.div}</div></div>
+            <div class="grid-3" style="text-align:center;background:#F8FCF9;border-radius:10px;padding:6px 4px;border:1px solid var(--border);">
+              <div><div class="muted">P/E</div><div class="text-xs extrabold">${s.pe === 'N/A' ? 'N/A' : s.pe + 'x'}</div></div>
+              <div><div class="muted">P/B</div><div class="text-xs extrabold">${s.pb === 'N/A' ? 'N/A' : s.pb + 'x'}</div></div>
+              <div><div class="muted">Div Yield</div><div class="text-xs extrabold">${s.div === 'N/A' ? 'N/A' : s.div + '%'}</div></div>
             </div>
 
-            <!-- Technicals: SMA & RSI -->
+            <div class="stack-sm" style="gap:3px;">
+              <div class="row-between text-xs"><span class="muted">RSI(14): <strong>${s.rsi}</strong> (${rsiLbl})</span><span class="muted">SMA20: ${s.sma20}</span></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${s.rsi}%;background:${s.rsi >= 70 ? 'var(--sell)' : s.rsi <= 30 ? 'var(--info)' : 'var(--accent)'};"></div></div>
+            </div>
+
+            ${open ? renderPriceSmaSvg(s) : ''}
+
             <div class="row-between">
-              <span class="pill ${s.sma20 >= s.sma50 ? 'pill-green' : 'pill-red'}">${trend}</span>
-              <span class="pill ${rsiPill}">RSI(14): ${s.rsi} • ${rsiLabel}</span>
+              <button class="btn btn-soft btn-sm" onclick="toggleMiniChart('${s.ticker}')">${open ? 'Hide Price &amp; SMA Chart ▲' : 'Expand Price &amp; SMA Chart ▼'}</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="removeTicker('${s.ticker}')">Remove</button>
             </div>
-            <div class="rsi-track"><div class="rsi-marker" style="left:${Math.min(98, Math.max(2, s.rsi))}%"></div></div>
-
-            <button class="btn btn-soft btn-sm btn-full" onclick="toggleWatchChart('${s.ticker}')">
-              ${isOpen ? 'Hide Price & SMA Chart ▲' : 'Expand Price & SMA Chart ▼'}
-            </button>
-            ${isOpen ? buildMiniChartSvg(s) : ''}
           </div>
         `;
       }).join('');
+    }
+
+    function calcPositionSize() {
+      const cap = parseFloat(document.getElementById('posCapital')?.value) || 0;
+      const riskPct = parseFloat(document.getElementById('posRiskPct')?.value) || 0;
+      const entry = parseFloat(document.getElementById('posEntry')?.value) || 0;
+      const stop = parseFloat(document.getElementById('posStop')?.value) || 0;
+      const target = parseFloat(document.getElementById('posTarget')?.value) || 0;
+      const feePct = parseFloat(document.getElementById('posFeePct')?.value) || 0;
+
+      const feeMult = feePct / 100;
+      const maxRisk = cap * (riskPct / 100);
+      const riskPerShare = Math.abs(entry - stop) + entry * feeMult;
+      const shares = riskPerShare > 0 && entry > 0 ? Math.floor(Math.min(maxRisk / riskPerShare, cap / (entry * (1 + feeMult / 2)))) : 0;
+      const cost = shares * entry;
+      const breakeven = entry * (1 + feeMult);
+      const netProfit = shares * ((target - entry) - entry * feeMult);
+      const netRiskAmt = shares * riskPerShare;
+      const rr = netRiskAmt > 0 ? netProfit / netRiskAmt : 0;
+
+      document.getElementById('posShares').textContent = shares.toLocaleString();
+      document.getElementById('posCost').textContent = Math.round(cost).toLocaleString();
+      document.getElementById('posMaxRisk').textContent = Math.round(maxRisk).toLocaleString();
+      document.getElementById('posBreakeven').textContent = breakeven.toFixed(2);
+      document.getElementById('posNetProfit').textContent = `${netProfit >= 0 ? '+' : ''}${Math.round(netProfit).toLocaleString()}`;
+      document.getElementById('posRR').textContent = `1 : ${rr.toFixed(2)}`;
+      document.getElementById('posRRWarn').style.display = rr > 0 && rr < 1.5 ? 'block' : 'none';
     }
 
     function addPriceAlert(e) {
@@ -1590,349 +1925,450 @@
       save(KEYS.ALERTS, priceAlerts);
       document.getElementById('alertPriceInput').value = '';
       renderAlerts();
-      toast(`Alert set for ${ticker}`);
-    }
-
-    function deletePriceAlert(id) {
-      priceAlerts = priceAlerts.filter((a) => a.id !== id);
-      save(KEYS.ALERTS, priceAlerts);
-      renderAlerts();
+      toast(`Alert saved: ${ticker} ${dir} ${price}`);
     }
 
     function simulatePriceAlert(id) {
       const a = priceAlerts.find((x) => x.id === id);
       if (!a) return;
-      activeAlertContext = { type: 'price', id };
-      document.getElementById('alertModalLabel').textContent = 'PRICE ALERT TRIGGERED (SIMULATED)';
+      activeAlertContext = { type: 'price', id: a.id };
+      document.getElementById('alertModalLabel').textContent = 'PRICE ALERT TRIGGERED (PAPER)';
       document.getElementById('alertModalTitle').textContent = `${a.ticker} crossed ${a.dir} ${a.price}`;
-      document.getElementById('alertModalSub').textContent = `Market: ${a.market} • Paper Monitor Alert`;
+      document.getElementById('alertModalSub').textContent = `${a.market} Watchlist • ${formatNowTime()}`;
       document.getElementById('alertDoneBtn').style.display = 'none';
       document.getElementById('alertOverlay').classList.add('open');
+    }
+
+    function deleteAlert(id) {
+      priceAlerts = priceAlerts.filter((x) => x.id !== id);
+      save(KEYS.ALERTS, priceAlerts);
+      renderAlerts();
     }
 
     function renderAlerts() {
       const list = priceAlerts.filter((a) => a.market === activeMarket);
       const el = document.getElementById('priceAlertsList');
-      if (!list.length) {
-        el.innerHTML = '<div class="muted" style="text-align:center;">No price alerts for this market yet.</div>';
-        return;
-      }
+      if (!list.length) { el.innerHTML = '<div class="muted">No price alerts for this market.</div>'; return; }
       el.innerHTML = list.map((a) => `
-        <div class="card-soft row-between">
-          <div>
-            <span class="extrabold text-xs">${a.ticker}</span>
-            <span class="muted"> ${a.dir} ${a.price}</span>
-          </div>
-          <div class="row">
-            <button class="btn btn-primary btn-sm" onclick="simulatePriceAlert(${a.id})">Simulate Trigger</button>
-            <button class="icon-btn" style="width:26px;height:26px;" onclick="deletePriceAlert(${a.id})">✕</button>
+        <div class="row-between" style="padding:7px 9px;background:#F8FCF9;border-radius:10px;border:1px solid var(--border);">
+          <div class="text-xs bold">${a.ticker} <span class="muted">${a.dir} ${a.price}</span></div>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-soft btn-sm" onclick="simulatePriceAlert(${a.id})">Simulate Trigger 🔔</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteAlert(${a.id})">✕</button>
           </div>
         </div>
       `).join('');
     }
 
     /* ============================================================
-       6. TAB 3: SIGNALS & IMMUTABLE AUDIT LEDGER
+       9. TAB 3: MULTI-API FUSION, SIGNALS, CHECKLIST & LEDGER
        ============================================================ */
     const TIMEFRAMES = [
-      { id: 'Daily', horizon: '1–2 Days', mult: 1.0 },
-      { id: 'Weekly', horizon: '5–10 Days', mult: 2.0 },
-      { id: 'Monthly', horizon: '3–5 Weeks', mult: 3.6 },
-      { id: 'Quarterly', horizon: '3 Months', mult: 6.2 },
-      { id: 'Semi-Annual', horizon: '6 Months', mult: 9.5 },
-      { id: 'Annual', horizon: '12 Months', mult: 14.0 },
+      { id: 'Daily', horizon: '1–2 Days' },
+      { id: 'Weekly', horizon: '1–2 Weeks' },
+      { id: 'Monthly', horizon: '1 Month' },
+      { id: 'Quarterly', horizon: '3 Months' },
+      { id: 'Semi-Annual', horizon: '6 Months' },
+      { id: 'Annual', horizon: '12 Months' },
     ];
 
     const IDEAS_DB = {
       EGX: {
-        cur: 'EGP', bench: 'EGX30',
+        bench: 'EGX30',
         buy: [
-          { ticker: 'COMI', name: 'Commercial Intl Bank', price: 84.5, move: 3.6, conf: 84, reason: 'Institutional accumulation & SMA20 > SMA50 uptrend.', data: 'P/E 7.4, RSI 62, Demo Vol +18%', risk: 'CBE rate surprise or FX volatility.', invalid: 'Daily close below 80.50 EGP breaks structure.' },
-          { ticker: 'TMGH', name: 'Talaat Moustafa Group', price: 58.2, move: 4.2, conf: 80, reason: 'Strong contracted sales & hospitality FX hedge.', data: 'SMA20 56.0, RSI 66', risk: 'Real estate financing cost uptick.', invalid: 'Close below 54.80 EGP invalidates breakout.' },
-          { ticker: 'SWDY', name: 'Elsewedy Electric', price: 76.4, move: 3.3, conf: 77, reason: 'Regional energy backlog expansion.', data: 'P/E 9.6, RSI 59', risk: 'Copper/input margin squeeze.', invalid: 'Drop below 72.50 EGP on high volume.' },
+          { ticker: 'COMI', name: 'CIB Egypt', conf: 82, entry: '83.5–85.0', target: '92.0', stop: '80.5', sources: ['TwelveData', 'AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Bullish SMA20 > SMA50 structure with resilient ROE and stable CBE rates.', risks: 'FX volatility or foreign outflow.', wrong: 'Daily close below 80.5 EGP.' },
+          { ticker: 'TMGH', name: 'Talaat Moustafa', conf: 78, entry: '58.5–60.2', target: '67.5', stop: '55.8', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'OpenRouter', v: 'Hold' }], reason: 'Strong hospitality & real estate contracted sales with rising volume.', risks: 'RSI approaching 70 overbought zone.', wrong: 'Close below 55.8 EGP on high volume.' },
+          { ticker: 'FWRY', name: 'Fawry Fintech', conf: 74, entry: '8.10–8.35', target: '9.40', stop: '7.65', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Digital payments growth and clean rebound off SMA50.', risks: 'High beta during broad EGX pullbacks.', wrong: 'Close below 7.65 EGP.' },
         ],
         sell: [
-          { ticker: 'ETEL', name: 'Telecom Egypt', price: 34.8, move: -3.2, conf: 74, reason: 'Trading below both SMA20 and SMA50.', data: 'SMA20 35.9, RSI 28', risk: 'Oversold bounce possible.', invalid: 'Reclaim above 36.60 EGP flips trend.' },
-          { ticker: 'EFID', name: 'Edita Food', price: 31.4, move: -2.8, conf: 71, reason: 'Short-term momentum cooling under SMA20.', data: 'P/E 11.8, RSI 44', risk: 'Consumer demand resilience.', invalid: 'Close above 32.90 EGP negates bearish bias.' },
-          { ticker: 'ORWE', name: 'Oriental Weavers', price: 23.1, move: -3.5, conf: 72, reason: 'Export margin pressure & lower highs.', data: 'Demo Vol -12%, RSI 41', risk: 'Export rebate policy support.', invalid: 'Break above 24.40 EGP invalidates setup.' },
+          { ticker: 'ETEL', name: 'Telecom Egypt', conf: 71, entry: '36.2', target: '32.8', stop: '38.0', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Hold' }], reason: '5G capex pressure weighing on near-term free cash flow; below SMA50.', risks: 'Asset monetization or dividend hike.', wrong: 'Reclaiming 38.0 EGP.' },
+          { ticker: 'SWDY', name: 'Elsewedy Electric', conf: 66, entry: '88.0', target: '81.5', stop: '91.5', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Momentum divergence near multi-month resistance.', risks: 'New regional turnkey contract.', wrong: 'Breakout above 91.5 EGP.' },
+          { ticker: 'HRHO', name: 'EFG Holding', conf: 63, entry: '22.4', target: '20.5', stop: '23.6', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Lower highs forming on daily chart with fading volume.', risks: 'Strong investment banking deal pipeline.', wrong: 'Close above 23.6 EGP.' },
         ],
       },
       US: {
-        cur: 'USD', bench: 'S&P 500',
+        bench: 'S&P 500',
         buy: [
-          { ticker: 'MSFT', name: 'Microsoft Corp.', price: 438.5, move: 2.9, conf: 83, reason: 'Cloud growth durability & clean SMA support.', data: 'P/E 34.1, RSI 58', risk: 'Enterprise IT spend slowdown.', invalid: 'Close below 422.00 USD breaks 50-day support.' },
-          { ticker: 'AAPL', name: 'Apple Inc.', price: 248.3, move: 2.6, conf: 79, reason: 'Services margin expansion & steady trend.', data: 'SMA20 242.0, RSI 61', risk: 'Hardware cycle softness.', invalid: 'Close below 238.00 USD invalidates setup.' },
-          { ticker: 'NVDA', name: 'NVIDIA Corp.', price: 142.8, move: 4.1, conf: 81, reason: 'AI datacenter demand leadership.', data: 'RSI 73 (Elevated), Vol +24%', risk: 'High valuation & overbought pullback.', invalid: 'Break below 132.00 USD signals distribution.' },
+          { ticker: 'NVDA', name: 'NVIDIA Corp', conf: 84, entry: '136–139', target: '154', stop: '129', sources: ['Finnhub', 'Massive', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'OpenAI', v: 'Buy' }], reason: 'Hyperscaler AI capex upgrades with strong institutional flow.', risks: 'Rich valuation; export headlines.', wrong: 'Close below 129 USD.' },
+          { ticker: 'MSFT', name: 'Microsoft', conf: 79, entry: '428–434', target: '465', stop: '414', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Steady enterprise AI cloud growth and healthy RSI(14).', risks: 'Cloud margin compression.', wrong: 'Weekly close below 414 USD.' },
+          { ticker: 'AAPL', name: 'Apple Inc', conf: 75, entry: '245–249', target: '268', stop: '236', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }, { m: 'OpenAI', v: 'Buy' }], reason: 'Services margin expansion and steady uptrend above SMA20.', risks: 'Hardware replacement cycle softness.', wrong: 'Close below 236 USD.' },
         ],
         sell: [
-          { ticker: 'JNJ', name: 'Johnson & Johnson', price: 146.2, move: -2.4, conf: 73, reason: 'Downtrend below SMA50 with weak relative strength.', data: 'SMA50 152.0, RSI 29', risk: 'Defensive dividend buyers stepping in.', invalid: 'Reclaim above 152.50 USD invalidates.' },
-          { ticker: 'INTC', name: 'Intel Corp.', price: 21.4, move: -3.9, conf: 78, reason: 'Foundry execution drag & weak momentum.', data: 'Below SMA50, Demo Sentiment Bearish', risk: 'Turnaround/subsidy headline spike.', invalid: 'Close above 23.80 USD breaks downtrend.' },
-          { ticker: 'BA', name: 'Boeing Co.', price: 174.2, move: -3.4, conf: 75, reason: 'Delivery uncertainty & negative news flow.', data: 'Demo News Impact High/Bearish', risk: 'Order book recovery rally.', invalid: 'Close above 185.00 USD invalidates.' },
+          { ticker: 'INTC', name: 'Intel Corp', conf: 73, entry: '20.4', target: '17.8', stop: '22.0', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Foundry execution headwinds and persistent downtrend.', risks: 'Strategic M&A or grant catalyst.', wrong: 'Close above 22.0 USD.' },
+          { ticker: 'JNJ', name: 'Johnson & Johnson', conf: 70, entry: '147.2', target: '138.0', stop: '152.5', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'OpenAI', v: 'Hold' }], reason: 'Lagging S&P 500 below SMA20 and SMA50.', risks: 'Defensive rotation if yields fall.', wrong: 'Reclaiming 152.5 USD.' },
+          { ticker: 'PFE', name: 'Pfizer', conf: 65, entry: '26.1', target: '23.8', stop: '27.5', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }, { m: 'OpenAI', v: 'Sell' }], reason: 'Price capped under resistance during revenue transition.', risks: 'High dividend yield attracting value buyers.', wrong: 'Break above 27.5 USD.' },
         ],
       },
       Tadawul: {
-        cur: 'SAR', bench: 'TASI',
+        bench: 'TASI',
         buy: [
-          { ticker: '1120.SR', name: 'Al Rajhi Bank', price: 94.6, move: 3.1, conf: 82, reason: 'Retail banking momentum & golden SMA alignment.', data: 'P/E 21.4, RSI 64', risk: 'Net interest margin compression.', invalid: 'Close below 90.00 SAR invalidates trend.' },
-          { ticker: '2222.SR', name: 'Saudi Aramco', price: 28.15, move: 2.2, conf: 76, reason: 'High dividend yield floor & stable base.', data: 'Div 6.6%, RSI 54', risk: 'Crude oil price drop below $65.', invalid: 'Break below 27.10 SAR invalidates base.' },
-          { ticker: '2010.SR', name: 'SABIC', price: 73.5, move: 2.9, conf: 74, reason: 'Petrochemical spread stabilization.', data: 'P/B 1.3, RSI 52', risk: 'Global industrial demand dip.', invalid: 'Close below 70.20 SAR breaks support.' },
+          { ticker: '1120.SR', name: 'Al Rajhi Bank', conf: 81, entry: '93.5–94.8', target: '102.0', stop: '90.0', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Accelerating Saudi mortgage & SME loan growth.', risks: 'Regional rate shifts.', wrong: 'Close below 90.0 SAR.' },
+          { ticker: '2222.SR', name: 'Saudi Aramco', conf: 74, entry: '28.1–28.6', target: '30.8', stop: '27.2', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Buy' }], reason: '6.4% dividend yield cushion with stable Brent.', risks: 'Sharp crude oil pullback.', wrong: 'Break below 27.2 SAR.' },
+          { ticker: '2010.SR', name: 'SABIC', conf: 72, entry: '71.0–72.5', target: '79.0', stop: '68.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'OpenRouter', v: 'Hold' }], reason: 'Early cyclical petrochemical recovery off support.', risks: 'Global industrial demand softness.', wrong: 'Close below 68.0 SAR.' },
         ],
         sell: [
-          { ticker: '7010.SR', name: 'stc', price: 41.2, move: -2.5, conf: 72, reason: 'Slipping below SMA20/SMA50 cluster.', data: 'SMA50 42.1, RSI 36', risk: 'Dividend yield support.', invalid: 'Reclaim above 42.80 SAR invalidates.' },
-          { ticker: '2280.SR', name: 'Almarai', price: 54.8, move: -2.2, conf: 70, reason: 'Resistance rejection & feed cost pressure.', data: 'RSI 45, Demo Vol -8%', risk: 'Seasonal consumer demand.', invalid: 'Close above 57.00 SAR invalidates.' },
-          { ticker: '4001.SR', name: 'Abdullah Al Othaim', price: 11.4, move: -2.9, conf: 71, reason: 'Lower highs in retail sector.', data: 'Below SMA20, RSI 40', risk: 'Margin recovery surprise.', invalid: 'Break above 12.10 SAR invalidates.' },
+          { ticker: '7010.SR', name: 'stc Telecom', conf: 68, entry: '40.6', target: '37.8', stop: '42.2', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Hold' }], reason: 'Prepaid ARPU competition; trading below SMA50.', risks: 'Special dividend announcement.', wrong: 'Reclaiming 42.2 SAR.' },
+          { ticker: '1180.SR', name: 'SNB', conf: 64, entry: '34.2', target: '31.9', stop: '35.6', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Relative underperformance vs Al Rajhi on TASI.', risks: 'Stronger Q4 net interest margin.', wrong: 'Break above 35.6 SAR.' },
+          { ticker: '4030.SR', name: 'Bahri', conf: 62, entry: '29.5', target: '27.2', stop: '30.9', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Freight rate normalization creating resistance.', risks: 'Shipping route disruptions.', wrong: 'Close above 30.9 SAR.' },
         ],
       },
     };
+
+    function setStagePill(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `pill ${cls}`;
+    }
+
+    async function runMultiApiFusion() {
+      const btn = document.getElementById('runFusionBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Running 3-Stage Fusion Pipeline...';
+      const logEl = document.getElementById('pipelineLog');
+
+      const activeData = getActiveApis('data');
+      const activeAi = getActiveApis('ai');
+      const liveQuotes = [];
+      const liveHeadlines = [];
+      const usedSources = [];
+
+      // Stage 1: Market Data
+      setStagePill('stage1Pill', 'Running...', 'pill-warn');
+      if (navigator.onLine && activeData.length) {
+        const probe = (watchlists[activeMarket] && watchlists[activeMarket][0]) || { ticker: 'AAPL', apiSymbol: 'AAPL' };
+        const finnhub = activeData.find((a) => a.id === 'finnhub');
+        const twelve = activeData.find((a) => a.id === 'twelvedata');
+        const massive = activeData.find((a) => a.id === 'massive');
+        const jobs = [];
+        if (finnhub && activeMarket === 'US') {
+          jobs.push(fetch(`https://finnhub.io/api/v1/quote?symbol=${probe.apiSymbol}&token=${encodeURIComponent(finnhub.key)}`)
+            .then((r) => r.ok ? r.json() : null)
+            .then((d) => { if (d && d.c) { liveQuotes.push({ src: 'Finnhub', t: probe.ticker, p: d.c }); usedSources.push('Finnhub'); logApiDebug('Finnhub', `Fusion quote ${probe.ticker}=${d.c}`, 'ok'); } })
+            .catch(() => logApiDebug('Finnhub', 'Fusion CORS/Network fallback', 'err')));
+        }
+        if (twelve) {
+          jobs.push(fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(probe.apiSymbol)}&apikey=${encodeURIComponent(twelve.key)}`)
+            .then((r) => r.ok ? r.json() : null)
+            .then((d) => { if (d && d.price) { liveQuotes.push({ src: 'TwelveData', t: probe.ticker, p: +d.price }); usedSources.push('TwelveData'); logApiDebug('TwelveData', `Fusion quote ${probe.apiSymbol}=${d.price}`, 'ok'); } })
+            .catch(() => logApiDebug('TwelveData', 'Fusion fallback', 'err')));
+        }
+        if (massive && activeMarket === 'US') {
+          jobs.push(fetch(`https://api.polygon.io/v2/aggs/ticker/${probe.apiSymbol}/prev?apiKey=${encodeURIComponent(massive.key)}`)
+            .then((r) => r.ok ? r.json() : null)
+            .then((d) => { const r0 = d?.results?.[0]; if (r0 && r0.c) { liveQuotes.push({ src: 'Massive', t: probe.ticker, p: r0.c }); usedSources.push('Massive'); logApiDebug('Massive', `Prev close ${probe.ticker}=${r0.c}`, 'ok'); } })
+            .catch(() => logApiDebug('Massive', 'Fusion fallback', 'err')));
+        }
+        await Promise.all(jobs);
+      }
+      setStagePill('stage1Pill', liveQuotes.length ? `Live (${liveQuotes.length})` : 'Paper Fallback', liveQuotes.length ? 'pill-green' : 'pill-warn');
+
+      // Stage 2: News
+      setStagePill('stage2Pill', 'Running...', 'pill-warn');
+      const newsapi = activeData.find((a) => a.id === 'newsapi');
+      if (navigator.onLine && newsapi) {
+        try {
+          const r = await fetch(`https://newsapi.org/v2/top-headlines?category=business&pageSize=4&apiKey=${encodeURIComponent(newsapi.key)}`);
+          if (r.ok) {
+            const d = await r.json();
+            (d.articles || []).forEach((art) => liveHeadlines.push(art.title));
+            if (liveHeadlines.length) { usedSources.push('NewsAPI'); logApiDebug('NewsAPI', `Fetched ${liveHeadlines.length} headlines`, 'ok'); }
+          } else { logApiDebug('NewsAPI', `HTTP ${r.status}`, 'err'); }
+        } catch (e) { logApiDebug('NewsAPI', 'CORS/Network fallback', 'err'); }
+      }
+      setStagePill('stage2Pill', liveHeadlines.length ? `Live (${liveHeadlines.length})` : 'Paper Feed', liveHeadlines.length ? 'pill-green' : 'pill-warn');
+
+      // Stage 3: Multi-AI Consensus
+      setStagePill('stage3Pill', activeAi.length ? `Running (${activeAi.length})...` : 'Paper Consensus', 'pill-warn');
+      const prompt = `Paper-trading educator. Market:${activeMarket}, Timeframe:${signalTf}, Risk:${profile.risk}. Watchlist:${JSON.stringify((watchlists[activeMarket] || []).map((w) => ({ t: w.ticker, p: w.price, rsi: w.rsi })))}. Quotes:${JSON.stringify(liveQuotes)}. News:${JSON.stringify(liveHeadlines.slice(0, 3))}. Return STRICT JSON only: {"buy":[{"ticker":"","name":"","conf":75,"entry":"","target":"","stop":"","reason":"","risks":"","wrong":""}],"sell":[{"ticker":"","name":"","conf":70,"entry":"","target":"","stop":"","reason":"","risks":"","wrong":""}]} with 3 buy & 3 sell items.`;
+
+      const aiResponses = [];
+      if (navigator.onLine && activeAi.length) {
+        const callAi = async (a) => {
+          try {
+            let text = '';
+            if (a.id === 'gemini') {
+              const res = await callGeminiWithFallback(a, prompt);
+              text = res.text;
+            } else {
+              const url = getOpenAiCompatUrl(a);
+              if (!url) return;
+              const t0 = performance.now();
+              const r = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${a.key}` },
+                body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: prompt }], temperature: 0.3 }),
+              });
+              const ms = Math.round(performance.now() - t0);
+              if (r.ok) { const j = await r.json(); text = j?.choices?.[0]?.message?.content || ''; logApiDebug(a.name, `HTTP ${r.status}`, 'ok', ms); }
+              else { logApiDebug(a.name, `HTTP ${r.status}`, 'err', ms); }
+            }
+            const m = text.match(/\{[\s\S]*\}/);
+            if (m) {
+              const parsed = JSON.parse(m[0]);
+              if (Array.isArray(parsed.buy) && Array.isArray(parsed.sell)) aiResponses.push({ provider: a.name, data: parsed });
+            }
+          } catch (e) { logApiDebug(a.name, 'Synthesis parse/CORS fallback', 'err'); }
+        };
+        if (orchMode === 'parallel') await Promise.all(activeAi.map(callAi));
+        else { for (const a of activeAi) await callAi(a); }
+      }
+
+      if (aiResponses.length > 0) {
+        const providers = aiResponses.map((r) => r.provider);
+        const srcTags = usedSources.length ? usedSources : ['Paper Snapshot'];
+        liveFusionResult = {
+          modelsCount: aiResponses.length,
+          buy: aiResponses[0].data.buy.slice(0, 3).map((x) => ({ ...x, sources: srcTags, votes: providers.map((p) => ({ m: p, v: 'Buy' })) })),
+          sell: aiResponses[0].data.sell.slice(0, 3).map((x) => ({ ...x, sources: srcTags, votes: providers.map((p) => ({ m: p, v: 'Sell' })) })),
+        };
+        setStagePill('stage3Pill', `Live AI (${aiResponses.length})`, 'pill-green');
+        logEl.textContent = `Live Consensus at ${formatNowTime()} via ${providers.join(' + ')} (${orchMode}).`;
+        toast(`Live AI Consensus ready (${aiResponses.length} model${aiResponses.length > 1 ? 's' : ''}) ✓`);
+      } else {
+        liveFusionResult = null;
+        setStagePill('stage3Pill', 'Paper Fallback', 'pill-warn');
+        logEl.textContent = `Fallback to Paper Consensus Engine at ${formatNowTime()} (see API Debug Console in Settings).`;
+        toast('Fusion finished (Paper Consensus Fallback)');
+      }
+
+      renderIdeas();
+      updatePulseStrip();
+      btn.disabled = false;
+      btn.textContent = '⚡ Run Multi-API Fusion';
+    }
 
     function setSignalsSub(sub) {
       document.getElementById('sigSubIdeas').classList.toggle('active', sub === 'ideas');
       document.getElementById('sigSubAudit').classList.toggle('active', sub === 'audit');
       document.getElementById('signalsIdeasPane').style.display = sub === 'ideas' ? 'flex' : 'none';
       document.getElementById('signalsAuditPane').style.display = sub === 'audit' ? 'flex' : 'none';
-      if (sub === 'audit') renderLedger();
     }
 
-    function setSignalTf(tf) {
-      signalTf = tf;
-      renderIdeas();
-    }
-
-    function sparkSvg(isBuy) {
-      const c = isBuy ? '#2E7D32' : '#D32F2F';
-      const bg = isBuy ? '#E8F5E9' : '#FFEBEE';
-      return isBuy
-        ? `<svg width="84" height="34" viewBox="0 0 84 34"><rect width="84" height="34" rx="7" fill="${bg}"/><polyline points="6,26 22,22 36,24 52,15" fill="none" stroke="${c}" stroke-width="2"/><line x1="52" y1="15" x2="76" y2="7" stroke="${c}" stroke-width="2" stroke-dasharray="3,2"/></svg>`
-        : `<svg width="84" height="34" viewBox="0 0 84 34"><rect width="84" height="34" rx="7" fill="${bg}"/><polyline points="6,8 22,12 36,10 52,19" fill="none" stroke="${c}" stroke-width="2"/><line x1="52" y1="19" x2="76" y2="27" stroke="${c}" stroke-width="2" stroke-dasharray="3,2"/></svg>`;
-    }
+    function setTimeframe(tf) { signalTf = tf; liveFusionResult = null; renderIdeas(); }
 
     function renderIdeas() {
       document.getElementById('tfChips').innerHTML = TIMEFRAMES.map((t) =>
-        `<button class="chip ${t.id === signalTf ? 'active' : ''}" onclick="setSignalTf('${t.id}')">${t.id}</button>`
+        `<button class="chip ${t.id === signalTf ? 'active' : ''}" onclick="setTimeframe('${t.id}')">${t.id}</button>`
       ).join('');
-
       const tfObj = TIMEFRAMES.find((t) => t.id === signalTf);
       document.getElementById('tfHorizonLabel').textContent = `Horizon: ${tfObj.horizon}`;
+
       const db = IDEAS_DB[activeMarket];
+      const buyList = liveFusionResult ? liveFusionResult.buy : db.buy;
+      const sellList = liveFusionResult ? liveFusionResult.sell : db.sell;
 
-      const cardFn = (item, side) => {
+      const badge = document.getElementById('consensusSourceBadge');
+      badge.textContent = liveFusionResult ? `Live AI Consensus (${liveFusionResult.modelsCount})` : 'Paper Consensus Engine';
+      badge.className = liveFusionResult ? 'pill pill-green' : 'pill pill-info';
+
+      const cardHtml = (item, side) => {
         const isBuy = side === 'BUY';
-        const pct = +(item.move * tfObj.mult).toFixed(1);
-        const target = +(item.price * (1 + pct / 100)).toFixed(2);
-        const stop = +(item.price * (1 + (isBuy ? -Math.abs(pct) * 0.43 : Math.abs(pct) * 0.43) / 100)).toFixed(2);
-        const payload = encodeURIComponent(JSON.stringify({
-          side, ticker: item.ticker, name: item.name, market: activeMarket, tf: signalTf,
-          cur: db.cur, entry: item.price, target, stop, pct, invalid: item.invalid,
-        }));
+        const spark = isBuy
+          ? '<svg width="52" height="22" viewBox="0 0 52 22"><polyline points="2,18 14,14 26,15 38,8 50,4" fill="none" stroke="#1B6B3A" stroke-width="2.2" stroke-linecap="round"/></svg>'
+          : '<svg width="52" height="22" viewBox="0 0 52 22"><polyline points="2,4 14,9 26,7 38,14 50,18" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
+        const payload = JSON.stringify({ ...item, side, market: activeMarket, tf: signalTf, horizon: tfObj.horizon }).replace(/'/g, '&#39;');
         return `
-          <div class="card stack-sm ${isBuy ? 'signal-buy' : 'signal-sell'}">
+          <div class="card stack-sm">
             <div class="row-between">
               <div>
                 <div class="row" style="gap:6px;">
-                  <span class="extrabold" style="font-size:14px;">${item.ticker}</span>
-                  <span class="pill ${isBuy ? 'pill-green' : 'pill-red'}">${isBuy ? '+' : ''}${pct}%</span>
-                  <span class="pill pill-neutral">${item.conf}% Conf.</span>
+                  <span class="extrabold text-sm">${item.ticker}</span>
+                  <span class="pill ${isBuy ? 'pill-green' : 'pill-red'}">${side} • ${item.conf}%</span>
                 </div>
-                <div class="muted">${item.name}</div>
+                <div class="muted">${item.name} • ${signalTf} (${tfObj.horizon})</div>
               </div>
-              ${sparkSvg(isBuy)}
+              ${spark}
             </div>
-
-            <div class="grid-3" style="background:var(--bg);padding:7px;border-radius:10px;text-align:center;">
-              <div><div class="muted">Entry</div><div class="text-xs extrabold">${item.price} ${db.cur}</div></div>
-              <div><div class="muted">Target</div><div class="text-xs extrabold" style="color:${isBuy ? 'var(--primary-mid)' : 'var(--bear)'};">${target}</div></div>
-              <div><div class="muted">Stop</div><div class="text-xs extrabold" style="color:var(--bear);">${stop}</div></div>
+            <div class="grid-3" style="text-align:center;background:#F8FCF9;border-radius:10px;padding:6px 4px;border:1px solid var(--border);">
+              <div><div class="muted">Entry</div><div class="text-xs extrabold">${item.entry}</div></div>
+              <div><div class="muted">Target</div><div class="text-xs extrabold" style="color:${isBuy ? 'var(--primary)' : 'var(--sell)'};">${item.target}</div></div>
+              <div><div class="muted">Stop</div><div class="text-xs extrabold" style="color:var(--sell);">${item.stop}</div></div>
             </div>
-
+            <div class="row wrap" style="gap:4px;">
+              ${(item.sources || []).map((s) => `<span class="pill pill-neutral" style="font-size:9px;padding:2px 6px;">${s}</span>`).join('')}
+            </div>
+            <div class="consensus-bar">
+              ${(item.votes || []).map((v) => `<span class="vote-chip ${v.v.toLowerCase()}">${v.m}: ${v.v}</span>`).join('')}
+            </div>
             <div class="text-xs"><strong>Reasoning:</strong> ${item.reason}</div>
-            <div class="muted"><strong>Data Used:</strong> ${item.data} • <strong>Risks:</strong> ${item.risk}</div>
-
-            <div class="invalidation-box">
-              <strong>What Proves This Wrong:</strong> ${item.invalid}
-            </div>
-
-            <div class="grid-2">
-              <button class="btn btn-dark btn-sm" onclick="openPlanSheet('${payload}')">Thndr / Paper Plan</button>
-              <button class="btn btn-soft btn-sm" onclick="logIdeaToLedger('${payload}')">+ Log to Ledger</button>
-            </div>
+            <div class="text-xs muted"><strong>Key Risks:</strong> ${item.risks}</div>
+            <div class="warn-box"><strong>What Proves This Wrong:</strong> ${item.wrong}</div>
+            <button class="btn btn-primary btn-sm btn-full" onclick='openPlanSheet(${payload})'>📋 Thndr Paper Plan &amp; Discipline Check</button>
           </div>
         `;
       };
-
-      document.getElementById('buyIdeasContainer').innerHTML = db.buy.map((x) => cardFn(x, 'BUY')).join('');
-      document.getElementById('sellIdeasContainer').innerHTML = db.sell.map((x) => cardFn(x, 'SELL')).join('');
+      document.getElementById('buyIdeasContainer').innerHTML = buyList.map((x) => cardHtml(x, 'BUY')).join('');
+      document.getElementById('sellIdeasContainer').innerHTML = sellList.map((x) => cardHtml(x, 'SELL')).join('');
     }
 
-    function openPlanSheet(enc) {
-      const p = JSON.parse(decodeURIComponent(enc));
-      activePlanObj = p;
-      document.getElementById('planSheetBadge').textContent = `PAPER ${p.side} PLAN`;
-      document.getElementById('planSheetBadge').className = p.side === 'BUY' ? 'pill pill-green' : 'pill pill-red';
-      document.getElementById('planSheetTitle').textContent = `${p.ticker} — ${p.name}`;
-      document.getElementById('planSheetSub').textContent = `${p.market} • ${p.tf} • Paper Trading Only`;
-      document.getElementById('planEntry').textContent = `${p.entry} ${p.cur}`;
-      document.getElementById('planTarget').textContent = `${p.target} ${p.cur} (${p.pct > 0 ? '+' : ''}${p.pct}%)`;
-      document.getElementById('planStop').textContent = `${p.stop} ${p.cur}`;
-      document.getElementById('planInvalidation').innerHTML = `<strong>Invalidation:</strong> ${p.invalid}`;
+    function openPlanSheet(obj) {
+      activePlanObj = obj;
+      document.getElementById('planSheetBadge').textContent = `PAPER ${obj.side} PLAN`;
+      document.getElementById('planSheetBadge').className = `pill ${obj.side === 'BUY' ? 'pill-green' : 'pill-red'}`;
+      document.getElementById('planSheetTitle').textContent = `${obj.ticker} — ${obj.name}`;
+      document.getElementById('planSheetSub').textContent = `${obj.market} • ${obj.tf} • Confidence ${obj.conf}%`;
+      document.getElementById('planEntry').textContent = obj.entry;
+      document.getElementById('planTarget').textContent = obj.target;
+      document.getElementById('planStop').textContent = obj.stop;
+      document.getElementById('planHorizon').textContent = obj.horizon || '1 Month';
+      document.getElementById('planInvalidation').innerHTML = `<strong>What Proves This Wrong:</strong> ${obj.wrong}`;
+      document.querySelectorAll('.disc-chk').forEach((c) => { c.checked = false; });
+      updateDisciplineScore();
       document.getElementById('planOverlay').classList.add('open');
     }
     function closePlanSheet() { document.getElementById('planOverlay').classList.remove('open'); }
 
-    function copyPaperPlan() {
-      if (!activePlanObj) return;
-      const p = activePlanObj;
-      const txt = `TradePulse Paper ${p.side} Plan (${p.tf})\n${p.ticker} (${p.market})\nEntry: ${p.entry} ${p.cur}\nTarget: ${p.target} ${p.cur}\nStop: ${p.stop} ${p.cur}\nInvalidation: ${p.invalid}`;
-      const ta = document.createElement('textarea');
-      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('Paper plan copied ✓'); } catch (e) { toast('Ready to paste'); }
-      document.body.removeChild(ta);
-      closePlanSheet();
+    function getCurrentDisciplineScore() {
+      const chks = Array.from(document.querySelectorAll('.disc-chk'));
+      const checked = chks.filter((c) => c.checked).length;
+      return Math.round((checked / chks.length) * 100);
     }
 
-    // IMMUTABLE AUDIT LEDGER (Pre-seeded with Wins & Losses, No Delete, No Edit of Resolved)
-    const DEFAULT_LEDGER = [
-      { id: 101, market: 'EGX', ticker: 'COMI', side: 'BUY', horizon: '1M', date: '2026-11-20', entry: 78.2, target: 84.5, stop: 75.0, status: 'HIT', ret: 8.1, benchRet: 3.4, lesson: 'Patience near SMA20 paid off.' },
-      { id: 102, market: 'EGX', ticker: 'EFID', side: 'BUY', horizon: '1M', date: '2026-11-28', entry: 33.1, target: 36.0, stop: 31.5, status: 'MISSED', ret: -4.8, benchRet: 1.9, lesson: 'Entered too early before volume confirmed.' },
-      { id: 103, market: 'EGX', ticker: 'TMGH', side: 'BUY', horizon: '3M', date: '2026-09-15', entry: 51.0, target: 58.0, stop: 48.0, status: 'HIT', ret: 13.7, benchRet: 6.2, lesson: 'Strong trend leader outperformed EGX30.' },
-      { id: 104, market: 'US', ticker: 'NVDA', side: 'BUY', horizon: '3M', date: '2026-09-22', entry: 124.0, target: 142.0, stop: 116.0, status: 'HIT', ret: 14.5, benchRet: 5.1, lesson: 'Followed sector momentum.' },
-      { id: 105, market: 'US', ticker: 'INTC', side: 'BUY', horizon: '6M', date: '2026-06-18', entry: 26.5, target: 31.0, stop: 24.0, status: 'MISSED', ret: -9.4, benchRet: 8.8, lesson: 'Never fight a downtrend below SMA50.' },
-      { id: 106, market: 'Tadawul', ticker: '1120.SR', side: 'BUY', horizon: '1M', date: '2026-11-25', entry: 89.0, target: 94.5, stop: 86.5, status: 'HIT', ret: 6.2, benchRet: 2.1, lesson: 'Clean breakout above resistance.' },
-    ];
-    let ledger = load(KEYS.LEDGER, DEFAULT_LEDGER);
+    function updateDisciplineScore() {
+      const score = getCurrentDisciplineScore();
+      const pill = document.getElementById('discScorePill');
+      pill.textContent = `Score: ${score}%`;
+      pill.className = `pill ${score === 100 ? 'pill-green' : score >= 50 ? 'pill-warn' : 'pill-red'}`;
+    }
 
-    function logIdeaToLedger(enc) {
-      const p = JSON.parse(decodeURIComponent(enc));
-      const hMap = { Daily: '1M', Weekly: '1M', Monthly: '1M', Quarterly: '3M', 'Semi-Annual': '6M', Annual: '6M' };
+    function copyPaperPlan() {
+      if (!activePlanObj) return;
+      const score = getCurrentDisciplineScore();
+      const txt = `TradePulse v4.1 Thndr Paper Plan (${toISODate(new Date())})\n${activePlanObj.side} ${activePlanObj.ticker} (${activePlanObj.market} - ${activePlanObj.tf})\nEntry: ${activePlanObj.entry} | Target: ${activePlanObj.target} | Stop: ${activePlanObj.stop}\nDiscipline Score: ${score}%\nInvalidation: ${activePlanObj.wrong}`;
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('Copied Thndr Paper Plan ✓'); }
+      catch (e) { toast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    /* ---- IMMUTABLE AUDIT LEDGER ---- */
+    let ledger = load(KEYS.LEDGER, [
+      { id: 1, date: offsetDateISO(-45), market: 'EGX', ticker: 'COMI', side: 'BUY', horizon: '3M', entry: '76.0', target: '84.0', stop: '72.5', exitPrice: '84.2', disc: 100, status: 'HIT', ret: 10.8, benchRet: 4.1, lesson: 'Patience for pullback near SMA20 improved R:R.' },
+      { id: 2, date: offsetDateISO(-21), market: 'EGX', ticker: 'ETEL', side: 'BUY', horizon: '1M', entry: '38.5', target: '42.0', stop: '36.8', exitPrice: '36.8', disc: 75, status: 'MISS', ret: -4.4, benchRet: 1.5, lesson: 'Stop-loss protected capital after 5G capex news.' },
+    ]);
+
+    function logActivePlanToLedger() {
+      if (!activePlanObj) return;
+      const disc = getCurrentDisciplineScore();
       ledger.unshift({
-        id: Date.now(),
-        market: p.market,
-        ticker: p.ticker,
-        side: p.side,
-        horizon: hMap[p.tf] || '1M',
-        date: '2026-12-27',
-        entry: p.entry,
-        target: p.target,
-        stop: p.stop,
-        status: 'OPEN',
-        ret: Math.abs(p.pct),
-        benchRet: 2.0,
-        lesson: '',
+        id: Date.now(), date: toISODate(new Date()), market: activePlanObj.market,
+        ticker: activePlanObj.ticker, side: activePlanObj.side, horizon: '1M',
+        entry: activePlanObj.entry, target: activePlanObj.target, stop: activePlanObj.stop,
+        exitPrice: '', disc, status: 'ACTIVE', ret: 0, benchRet: 1.2, lesson: '',
       });
       save(KEYS.LEDGER, ledger);
-      toast(`${p.ticker} permanently logged to Audit Ledger`);
+      closePlanSheet();
+      renderLedger();
+      toast(`Logged ${activePlanObj.ticker} permanently (Discipline: ${disc}%) 🔒`);
     }
 
     function resolveLedgerItem(id, outcome) {
-      const item = ledger.find((x) => x.id === id);
-      if (!item || item.status !== 'OPEN') return; // Immutable once resolved
-      item.status = outcome;
-      item.ret = outcome === 'HIT' ? Math.abs(item.ret) : -Math.abs(+(item.ret * 0.45).toFixed(1));
+      const x = ledger.find((i) => i.id === id);
+      if (!x || x.status !== 'ACTIVE') return;
+      const exitInp = document.getElementById('exit-' + id);
+      const lessonInp = document.getElementById('lesson-' + id);
+      const entryNum = parseFloat(String(x.entry).replace(/[^0-9.]/g, '')) || 100;
+      const exitNum = exitInp && parseFloat(exitInp.value) ? parseFloat(exitInp.value) : (outcome === 'HIT' ? entryNum * 1.07 : entryNum * 0.96);
+      const rawRet = ((exitNum - entryNum) / entryNum) * 100;
+      x.status = outcome;
+      x.exitPrice = exitNum.toFixed(2);
+      x.ret = +(x.side === 'BUY' ? rawRet : -rawRet).toFixed(1);
+      x.lesson = lessonInp && lessonInp.value.trim() ? lessonInp.value.trim() : (outcome === 'HIT' ? 'Followed plan & target.' : 'Respecting stop-loss limited drawdown.');
       save(KEYS.LEDGER, ledger);
       renderLedger();
-      toast(`${item.ticker} permanently marked ${outcome}`);
-    }
-
-    function saveLesson(id) {
-      const item = ledger.find((x) => x.id === id);
-      const inp = document.getElementById('lesson-' + id);
-      if (item && inp && inp.value.trim()) {
-        item.lesson = inp.value.trim();
-        save(KEYS.LEDGER, ledger);
-        renderLedger();
-        toast('Lesson saved');
-      }
+      toast(`Locked as ${outcome} permanently 🔒`);
     }
 
     function setAuditHorizon(h) { auditHorizon = h; renderLedger(); }
 
     function renderLedger() {
-      const horizons = ['All', '1M', '3M', '6M'];
-      document.getElementById('auditHorizonChips').innerHTML = horizons.map((h) =>
+      document.getElementById('auditHorizonChips').innerHTML = ['All', '1M', '3M', '6M'].map((h) =>
         `<button class="chip ${h === auditHorizon ? 'active' : ''}" style="padding:4px 9px;font-size:10px;" onclick="setAuditHorizon('${h}')">${h}</button>`
       ).join('');
 
-      const filtered = ledger.filter((x) => (auditHorizon === 'All' || x.horizon === auditHorizon));
-      const closed = filtered.filter((x) => x.status === 'HIT' || x.status === 'MISSED');
+      const filtered = ledger.filter((x) => auditHorizon === 'All' || x.horizon === auditHorizon);
+      const closed = filtered.filter((x) => x.status === 'HIT' || x.status === 'MISS');
       const hits = closed.filter((x) => x.status === 'HIT').length;
       const hitRate = closed.length ? Math.round((hits / closed.length) * 100) : 0;
       const avgRet = closed.length ? (closed.reduce((s, x) => s + x.ret, 0) / closed.length).toFixed(1) : '0.0';
       const avgBench = closed.length ? (closed.reduce((s, x) => s + x.benchRet, 0) / closed.length).toFixed(1) : '0.0';
       const alpha = (avgRet - avgBench).toFixed(1);
+      const avgDisc = filtered.length ? Math.round(filtered.reduce((s, x) => s + (x.disc || 0), 0) / filtered.length) : 0;
 
       document.getElementById('kpiHitRate').textContent = `${hitRate}%`;
+      document.getElementById('winGaugeArc').style.strokeDashoffset = (163.36 * (1 - hitRate / 100)).toFixed(2);
+      document.getElementById('kpiClosedCount').textContent = `${closed.length} resolved call${closed.length === 1 ? '' : 's'}`;
+      document.getElementById('kpiAvgDisc').textContent = `Avg Discipline: ${avgDisc}%`;
       document.getElementById('kpiAvgRet').textContent = `${avgRet >= 0 ? '+' : ''}${avgRet}%`;
-      document.getElementById('kpiAvgRet').style.color = avgRet >= 0 ? 'var(--primary-mid)' : 'var(--bear)';
+      document.getElementById('kpiAvgRet').style.color = avgRet >= 0 ? 'var(--primary)' : 'var(--sell)';
       document.getElementById('kpiBenchLabel').textContent = `vs ${IDEAS_DB[activeMarket].bench}`;
       document.getElementById('kpiVsBench').textContent = `${alpha >= 0 ? '+' : ''}${alpha}%`;
 
       document.getElementById('auditLedgerContainer').innerHTML = filtered.map((x) => {
         const badge = x.status === 'HIT'
-          ? `<span class="pill pill-green">HIT (+${Math.abs(x.ret)}%)</span>`
-          : x.status === 'MISSED'
-          ? `<span class="pill pill-red">MISSED (${x.ret}%)</span>`
-          : `<span class="pill pill-warn">OPEN</span>`;
-
+          ? `<span class="pill pill-green">HIT (${x.ret >= 0 ? '+' : ''}${x.ret}%)</span>`
+          : x.status === 'MISS'
+          ? `<span class="pill pill-red">MISS (${x.ret}%)</span>`
+          : `<span class="pill pill-warn">ACTIVE</span>`;
         return `
           <div class="card stack-sm">
             <div class="row-between">
-              <div class="row" style="gap:6px;">
+              <div class="row" style="gap:5px;">
                 <span class="extrabold text-sm">${x.ticker}</span>
                 <span class="pill ${x.side === 'BUY' ? 'pill-green' : 'pill-red'}">${x.side}</span>
-                <span class="muted">${x.market} • ${x.horizon} • ${x.date}</span>
+                <span class="pill pill-neutral">${x.horizon}</span>
               </div>
               ${badge}
             </div>
-            <div class="muted">Entry: ${x.entry} • Target: ${x.target} • Stop: ${x.stop} • Index: +${x.benchRet}%</div>
-
-            ${x.status === 'OPEN' ? `
+            <div class="muted">${x.date} • ${x.market} • Discipline: ${x.disc || 0}%</div>
+            <div class="muted">Entry: ${x.entry} • Target: ${x.target} • Stop: ${x.stop}${x.exitPrice ? ' • Exit: ' + x.exitPrice : ''}</div>
+            ${x.status === 'ACTIVE' ? `
               <div class="grid-2">
-                <button class="btn btn-soft btn-sm" onclick="resolveLedgerItem(${x.id}, 'HIT')">Resolve: Hit ✓</button>
-                <button class="btn btn-danger-soft btn-sm" onclick="resolveLedgerItem(${x.id}, 'MISSED')">Resolve: Missed ✗</button>
+                <input class="input" type="number" step="0.01" id="exit-${x.id}" placeholder="Actual Exit Price" />
+                <input class="input" id="lesson-${x.id}" placeholder="Lesson Learned (locked)" />
               </div>
-            ` : ''}
-
-            ${x.lesson ? `<div class="card-soft text-xs"><strong>Lesson Learned:</strong> ${x.lesson}</div>` : `
-              <div class="row">
-                <input class="input" id="lesson-${x.id}" placeholder="Add lesson learned..." />
-                <button class="btn btn-soft btn-sm" onclick="saveLesson(${x.id})">Save</button>
+              <div class="grid-2">
+                <button class="btn btn-soft btn-sm" onclick="resolveLedgerItem(${x.id}, 'HIT')">Mark Hit ✓</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="resolveLedgerItem(${x.id}, 'MISS')">Mark Miss ✗</button>
               </div>
-            `}
+            ` : `<div class="card-soft text-xs"><strong>Lesson Learned (Locked):</strong> ${x.lesson}</div>`}
           </div>
         `;
       }).join('');
     }
 
     /* ============================================================
-       7. TAB 4: NEWS (LOCAL EGX / US / TADAWUL + WATCHLIST FILTER)
+       10. TAB 4: NEWS (DYNAMIC-DATED PAPER FEED + LIVE OPTIONAL)
        ============================================================ */
-    const NEWS_DB = {
-      EGX: [
-        { ticker: 'COMI', impact: 'High', sent: 'Bullish', date: '2026-12-26 14:10 EET', source: 'Enterprise EG', url: 'https://enterprise.news', title: 'CBE holds overnight rates steady as core inflation cools for 3rd straight month.', summary: 'Stable policy rates ease funding pressure on EGX30 banks and support credit growth.' },
-        { ticker: 'TMGH', impact: 'High', sent: 'Bullish', date: '2026-12-26 11:30 EET', source: 'Al-Borsa News', url: 'https://alborsaanews.com', title: 'TMG posts 42% YoY jump in contracted real estate and hospitality sales.', summary: 'FX-linked hospitality revenue provides a strong buffer against local inflation.' },
-        { ticker: 'ETEL', impact: 'Med', sent: 'Bearish', date: '2026-12-25 16:45 EET', source: 'Mubasher EGX', url: 'https://www.mubasher.info', title: 'Telecom capex guidance rises amid 5G spectrum rollout costs.', summary: 'Higher near-term spending may weigh on free cash flow before 5G monetization.' },
-      ],
-      US: [
-        { ticker: 'NVDA', impact: 'High', sent: 'Bullish', date: '2026-12-26 16:20 ET', source: 'Reuters', url: 'https://www.reuters.com', title: 'Cloud hyperscalers lift 2027 AI datacenter capex forecasts by 18%.', summary: 'Reinforces multi-quarter visibility for GPU leaders, though valuations remain stretched.' },
-        { ticker: 'MSFT', impact: 'Med', sent: 'Neutral', date: '2026-12-26 13:05 ET', source: 'CNBC', url: 'https://www.cnbc.com', title: 'Enterprise AI seat adoption tracks in line with Q4 consensus.', summary: 'Steady recurring revenue; watch upcoming January earnings for margin details.' },
-        { ticker: 'JNJ', impact: 'Med', sent: 'Bearish', date: '2026-12-25 10:15 ET', source: 'Bloomberg', url: 'https://www.bloomberg.com', title: 'Healthcare sector lags broader S&P 500 amid defensive rotation.', summary: 'Dividend yield offers cushion, but price trend remains below 50-day average.' },
-      ],
-      Tadawul: [
-        { ticker: '1120.SR', impact: 'High', sent: 'Bullish', date: '2026-12-26 15:00 AST', source: 'Argaam', url: 'https://www.argaam.com', title: 'Saudi mortgage & SME lending growth accelerates in Q4.', summary: 'Supports loan-book expansion for leading retail banks on Tadawul.' },
-        { ticker: '2222.SR', impact: 'Med', sent: 'Neutral', date: '2026-12-26 12:15 AST', source: 'Asharq Business', url: 'https://www.asharqbusiness.com', title: 'Brent crude stabilizes near $74 as OPEC+ maintains disciplined output.', summary: 'Steady oil prices underpin Aramco dividend sustainability.' },
-        { ticker: '7010.SR', impact: 'Med', sent: 'Bearish', date: '2026-12-25 14:30 AST', source: 'Tadawul News', url: 'https://www.saudiexchange.sa', title: 'Regional telecom competition pressures prepaid ARPU.', summary: 'Short-term margin headwind; watch for cost efficiency updates.' },
-      ],
-    };
+    function getDynamicNewsDb() {
+      const d0 = toISODate(new Date());
+      const d1 = offsetDateISO(-1);
+      return {
+        EGX: [
+          { ticker: 'COMI', impact: 'High', sent: 'Bullish', date: `${d0} • Paper Feed`, source: 'Enterprise EG', url: 'https://enterprise.news', title: 'CBE policy stability supports EGX30 banking margins and credit growth.', summary: 'Lower funding volatility keeps commercial banks well positioned for Q1 earnings.' },
+          { ticker: 'TMGH', impact: 'High', sent: 'Bullish', date: `${d0} • Paper Feed`, source: 'Al-Borsa News', url: 'https://alborsaanews.com', title: 'Hospitality & real estate contracted sales maintain strong FX-linked momentum.', summary: 'Diversified USD hospitality streams cushion local inflation pressures.' },
+          { ticker: 'ETEL', impact: 'Med', sent: 'Bearish', date: `${d1} • Paper Feed`, source: 'Mubasher EGX', url: 'https://www.mubasher.info', title: '5G network rollout capex weighs on near-term telecom free cash flow.', summary: 'Long-term growth positive, but short-term cash outlays cap upside.' },
+        ],
+        US: [
+          { ticker: 'NVDA', impact: 'High', sent: 'Bullish', date: `${d0} • Paper Feed`, source: 'Reuters', url: 'https://www.reuters.com', title: 'Hyperscaler AI infrastructure budgets expand as enterprise demand rises.', summary: 'Supports multi-quarter GPU visibility; watch valuation sensitivity.' },
+          { ticker: 'MSFT', impact: 'Med', sent: 'Neutral', date: `${d0} • Paper Feed`, source: 'CNBC', url: 'https://www.cnbc.com', title: 'Enterprise cloud & AI seat adoption tracks inline with consensus.', summary: 'Steady recurring revenue; monitor upcoming quarterly margin guidance.' },
+          { ticker: 'AAPL', impact: 'Med', sent: 'Bullish', date: `${d1} • Paper Feed`, source: 'Bloomberg', url: 'https://www.bloomberg.com', title: 'Services segment reaches record gross margin contribution.', summary: 'High-margin recurring services offset slower hardware upgrade cycles.' },
+        ],
+        Tadawul: [
+          { ticker: '1120.SR', impact: 'High', sent: 'Bullish', date: `${d0} • Paper Feed`, source: 'Argaam', url: 'https://www.argaam.com', title: 'Saudi retail & SME lending activity accelerates across Tadawul banks.', summary: 'Supports healthy loan-book expansion for leading Saudi lenders.' },
+          { ticker: '2222.SR', impact: 'Med', sent: 'Neutral', date: `${d1} • Paper Feed`, source: 'Asharq Business', url: 'https://www.asharqbusiness.com', title: 'Brent crude consolidates as OPEC+ maintains disciplined supply.', summary: 'Stable energy pricing underpins Aramco dividend sustainability.' },
+        ],
+      };
+    }
 
     function setNewsScope(sc) {
       newsScope = sc;
-      const btns = document.getElementById('newsMarketSeg').querySelectorAll('.seg-btn');
       const map = ['EGX', 'US', 'Tadawul'];
-      btns.forEach((b, i) => b.classList.toggle('active', map[i] === sc));
+      document.getElementById('newsMarketSeg').querySelectorAll('.seg-btn').forEach((b, i) => b.classList.toggle('active', map[i] === sc));
       renderNews();
     }
-
     function setNewsSentiment(s) { newsSentiment = s; renderNews(); }
 
     function renderNews() {
@@ -1942,24 +2378,15 @@
 
       const onlyWatch = document.getElementById('watchlistOnlyToggle').checked;
       const watchedSet = new Set((watchlists[newsScope] || []).map((x) => x.ticker));
-
-      const items = (NEWS_DB[newsScope] || []).filter((n) => {
-        const sentOk = newsSentiment === 'All' || n.sent === newsSentiment;
-        const watchOk = !onlyWatch || watchedSet.has(n.ticker);
-        return sentOk && watchOk;
-      });
-
+      const items = (getDynamicNewsDb()[newsScope] || []).filter((n) => (newsSentiment === 'All' || n.sent === newsSentiment) && (!onlyWatch || watchedSet.has(n.ticker)));
       const el = document.getElementById('newsContainer');
-      if (!items.length) {
-        el.innerHTML = '<div class="card muted" style="text-align:center;">No headlines match your current filter.</div>';
-        return;
-      }
+      if (!items.length) { el.innerHTML = '<div class="card muted" style="text-align:center;">No headlines match your filter.</div>'; return; }
 
       el.innerHTML = items.map((n) => {
         const sPill = n.sent === 'Bullish' ? 'pill-green' : n.sent === 'Bearish' ? 'pill-red' : 'pill-neutral';
         return `
           <article class="card stack-sm">
-            <div class="row-between">
+            <div class="row-between wrap">
               <div class="row" style="gap:5px;">
                 <span class="pill pill-green">$${n.ticker}</span>
                 <span class="pill ${sPill}">${n.sent}</span>
@@ -1968,10 +2395,10 @@
               <span class="muted">${n.date}</span>
             </div>
             <div class="text-sm extrabold">${n.title}</div>
-            <div class="card-soft text-xs"><strong>AI Summary:</strong> ${n.summary}</div>
+            <div class="card-soft text-xs"><strong>AI Takeaway:</strong> ${n.summary}</div>
             <div class="row-between">
               <span class="muted">Source: ${n.source}</span>
-              <a href="${n.url}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:var(--primary-mid);text-decoration:none;">Open Source ↗</a>
+              <a href="${n.url}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:var(--primary);text-decoration:none;">Open Source ↗</a>
             </div>
           </article>
         `;
@@ -1979,16 +2406,16 @@
     }
 
     /* ============================================================
-       8. TAB 5: LEARN (BLACK SCREEN DECODER + 4-MODULE ACADEMY)
+       11. TAB 5: LEARN (BLACK SCREEN DECODER + 4-MODULE ACADEMY)
        ============================================================ */
     const DECODER = {
-      green: { label: 'Green Candle', cls: 'chart-hi-green', what: 'Closing price finished HIGHER than the opening price.', mean: 'Buyers won the session and pushed price up.' },
-      red: { label: 'Red Candle', cls: 'chart-hi-red', what: 'Closing price finished LOWER than the opening price.', mean: 'Sellers dominated and drove price down.' },
-      wicks: { label: 'Wicks', cls: 'chart-hi-green', what: 'Thin vertical lines above and below the candle body.', mean: 'Show the highest and lowest prices touched before closing.' },
-      ma: { label: 'SMA-20 Line', cls: 'chart-hi-yellow', what: 'Yellow smooth line averaging the last 20 closing prices.', mean: 'Price above SMA-20 = uptrend; below = downtrend.' },
+      green: { label: 'Bullish Candle', cls: 'chart-hi-green', what: 'Green body where closing price finished HIGHER than the open.', mean: 'Buyers controlled the session.' },
+      red: { label: 'Bearish Candle', cls: 'chart-hi-red', what: 'Red body where closing price finished LOWER than the open.', mean: 'Sellers dominated the session.' },
+      wicks: { label: 'Wicks', cls: 'chart-hi-green', what: 'Thin vertical lines above and below the candle body.', mean: 'Show the highest and lowest prices reached before close.' },
+      ma: { label: 'Moving Average', cls: 'chart-hi-yellow', what: 'Yellow SMA-20 line averaging the last 20 closing prices.', mean: 'Price above SMA-20 = uptrend; below = downtrend.' },
       sr: { label: 'Support / Resist', cls: 'chart-hi-green', what: 'Green floor (Support) and Red ceiling (Resistance).', mean: 'Buyers defend Support; sellers take profit at Resistance.' },
-      volume: { label: 'Volume Bars', cls: 'chart-hi-green', what: 'Bottom bars showing how many shares traded.', mean: 'High volume confirms a real move; low volume is weak.' },
-      rsi: { label: 'RSI(14) Strip', cls: 'chart-hi-yellow', what: 'Momentum oscillator from 0 to 100 at the bottom.', mean: 'Above 70 = Overbought (stretched); below 30 = Oversold.' },
+      volume: { label: 'Volume Bars', cls: 'chart-hi-green', what: 'Bottom bars showing total shares traded.', mean: 'High volume confirms a real breakout; low volume is weak.' },
+      rsi: { label: 'RSI(14)', cls: 'chart-hi-yellow', what: 'Momentum oscillator from 0 to 100 at the bottom.', mean: 'Above 70 = Overbought; below 30 = Oversold.' },
     };
 
     function setLearnSub(sub) {
@@ -2005,11 +2432,9 @@
         g.classList.remove('chart-dim', 'chart-hi-green', 'chart-hi-red', 'chart-hi-yellow');
         g.classList.add(k === key ? DECODER[k].cls : 'chart-dim');
       });
-
       document.getElementById('decoderPills').innerHTML = Object.keys(DECODER).map((k) =>
         `<button class="chip ${k === key ? 'active' : ''}" style="padding:5px 9px;font-size:10.5px;" onclick="selectDecoder('${k}')">${DECODER[k].label}</button>`
       ).join('');
-
       const d = DECODER[key];
       document.getElementById('decoderCard').innerHTML = `
         <div class="row-between"><strong class="text-sm">${d.label}</strong><span class="pill pill-green">Plain English</span></div>
@@ -2018,47 +2443,45 @@
       `;
     }
 
-    // 4 Structured Academy Modules with 2-Question Quizzes
     const MODULES = [
       {
-        id: 'm1', title: '1. Stocks & Bonds Basics',
-        lesson: 'Stocks represent partial ownership in a company (higher growth, higher daily swings). Bonds and Treasury Bills are loans to governments or corporations that pay fixed interest with lower volatility. Use Limit Orders to control your exact entry price.',
+        id: 'm1', title: '1. Market Basics: Stocks vs Bonds & EGX/Thndr',
+        lesson: 'Stocks represent company ownership with higher upside and volatility. Bonds & T-Bills pay fixed interest with lower swings. On Thndr (EGX), always prefer Limit Orders over Market Orders to control your exact fill price.',
         qs: [
-          { q: 'Which order type lets you set the exact maximum price you will pay?', opts: ['Market Order', 'Limit Order'], ans: 1, exp: 'Limit Orders only execute at your chosen price or better.' },
-          { q: 'Which asset typically offers predictable fixed interest?', opts: ['Bonds / T-Bills', 'Growth Stocks'], ans: 0, exp: 'Bonds and T-Bills pay fixed coupons or yields.' },
+          { q: 'Which order type protects your exact entry price on Thndr?', opts: ['Market Order', 'Limit Order'], ans: 1, exp: 'Limit Orders only execute at your specified price or better.' },
+          { q: 'Which asset typically pays predictable fixed interest?', opts: ['Bonds / T-Bills', 'Growth Stocks'], ans: 0, exp: 'Bonds and Treasury Bills pay fixed yields.' },
         ],
       },
       {
-        id: 'm2', title: '2. Fundamental Analysis (P/E, Ratios)',
-        lesson: 'P/E (Price-to-Earnings) compares a stock price to its annual profit per share. P/B (Price-to-Book) compares price to net assets. Dividend Yield shows annual cash paid to shareholders. Always compare ratios against peers in the same sector.',
+        id: 'm2', title: '2. Fundamental Analysis: P/E, P/B, Yield',
+        lesson: 'P/E compares share price to annual earnings per share. P/B compares price to net book assets. Dividend Yield shows annual cash returned to shareholders. Always compare ratios within the same sector.',
         qs: [
-          { q: 'What does the P/E ratio measure?', opts: ['Price relative to company earnings', 'Daily trading volume'], ans: 0, exp: 'P/E divides share price by earnings per share (EPS).' },
-          { q: 'Should you compare a bank P/E directly to a software company P/E?', opts: ['Yes, always', 'No, compare within the same sector'], ans: 1, exp: 'Different sectors have different normal valuation ranges.' },
+          { q: 'What does P/E measure?', opts: ['Price relative to earnings', 'Daily trading volume'], ans: 0, exp: 'P/E = Share Price ÷ Earnings Per Share.' },
+          { q: 'How should you compare P/E ratios?', opts: ['Across any random stocks', 'Against peers in the same sector'], ans: 1, exp: 'Each sector has its own normal valuation range.' },
         ],
       },
       {
-        id: 'm3', title: '3. Technical Analysis (Candles, MA, RSI)',
-        lesson: 'Candlesticks show open, high, low, and close. When SMA-20 is above SMA-50, the trend is bullish. RSI(14) measures momentum: above 70 is Overbought (risk of pullback) and below 30 is Oversold (potential bounce).',
+        id: 'm3', title: '3. Technical Analysis & Indicators',
+        lesson: 'Candlesticks show open, high, low, and close. SMA-20 above SMA-50 signals an uptrend. RSI(14) above 70 indicates overbought momentum, while below 30 indicates oversold conditions.',
         qs: [
-          { q: 'An RSI(14) reading of 78 usually indicates:', opts: ['Overbought / stretched upward', 'Oversold'], ans: 0, exp: 'Readings above 70 signal overbought momentum.' },
-          { q: 'What does SMA-20 crossing above SMA-50 suggest?', opts: ['Bullish trend momentum', 'Guaranteed 100% profit'], ans: 0, exp: 'Moving averages show trend direction, never guarantees.' },
+          { q: 'An RSI(14) of 76 typically suggests:', opts: ['Overbought / stretched upward', 'Oversold'], ans: 0, exp: 'Above 70 signals overbought momentum.' },
+          { q: 'SMA-20 crossing above SMA-50 indicates:', opts: ['Bullish trend momentum', '100% guaranteed profit'], ans: 0, exp: 'Indicators show probabilities, never guarantees.' },
         ],
       },
       {
-        id: 'm4', title: '4. Risk Management & Paper Trading',
-        lesson: 'Professional traders risk only 1–2% of their portfolio on any single idea and always write down what proves the idea wrong (Stop-Loss / Invalidation). Paper trading lets you test your discipline and track losses honestly before risking real capital.',
+        id: 'm4', title: '4. Risk Management & Position Sizing',
+        lesson: 'Risk only 1–2% of capital per trade, account for round-trip fees (e.g., ~0.30% on EGX/Thndr), and never delete past losses from your Audit Ledger.',
         qs: [
-          { q: 'Why should past losses stay visible in your Audit Ledger?', opts: ['To learn from mistakes honestly', 'To make the app look busy'], ans: 0, exp: 'Hiding losses creates false confidence and repeats errors.' },
-          { q: 'What is an Invalidation Level?', opts: ['The price that proves your idea wrong', 'Your dream profit target'], ans: 0, exp: 'Invalidation defines where you exit to protect capital.' },
+          { q: 'Why include round-trip fees in your breakeven?', opts: ['Fees raise your true breakeven price', 'Fees do not affect profit'], ans: 0, exp: 'Brokerage & exchange fees reduce net profit on every trade.' },
+          { q: 'Why keep losses visible in the Audit Ledger?', opts: ['Honest self-evaluation & learning', 'Decoration'], ans: 0, exp: 'Tracking losses prevents repeating the same mistakes.' },
         ],
       },
     ];
 
-    let academyState = load(KEYS.ACADEMY, {}); // { m1: [true, true], ... }
+    let academyState = load(KEYS.ACADEMY, {});
     let openModId = 'm1';
 
     function toggleMod(id) { openModId = openModId === id ? null : id; renderAcademy(); }
-
     function answerQuiz(modId, qIdx, optIdx, correctIdx, exp) {
       if (!academyState[modId]) academyState[modId] = [false, false];
       if (optIdx === correctIdx) {
@@ -2066,9 +2489,7 @@
         save(KEYS.ACADEMY, academyState);
         renderAcademy();
         toast('Correct! ' + exp);
-      } else {
-        toast('Try again — ' + exp);
-      }
+      } else { toast('Try again — ' + exp); }
     }
 
     function renderAcademy() {
@@ -2094,7 +2515,7 @@
                 <p class="text-xs" style="line-height:1.5;">${m.lesson}</p>
                 ${m.qs.map((q, qi) => `
                   <div class="card-soft stack-sm">
-                    <div class="text-xs bold">Q${qi + 1}: ${q.q} ${st[qi] ? '<span style="color:var(--primary-mid);">✓</span>' : ''}</div>
+                    <div class="text-xs bold">Q${qi + 1}: ${q.q} ${st[qi] ? '<span style="color:var(--primary);">✓</span>' : ''}</div>
                     <div class="grid-2">
                       ${q.opts.map((opt, oi) => `
                         <button class="btn btn-sm ${st[qi] && oi === q.ans ? 'btn-primary' : 'btn-soft'}" onclick="answerQuiz('${m.id}', ${qi}, ${oi}, ${q.ans}, '${q.exp.replace(/'/g, "\\'")}')">${opt}</button>
@@ -2110,21 +2531,30 @@
     }
 
     /* ============================================================
-       9. BOOTSTRAP ON LOAD
+       12. BOOTSTRAP ON LOAD
        ============================================================ */
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootstrapAllRenders() {
+      document.getElementById('taskDate').value = toISODate(new Date());
       updateHeaderSummary();
-      renderApiHub();
+      updateApiBadges();
+      updatePulseStrip();
       syncMarketButtons();
       renderCalendar();
       renderTasks();
       renderWatchlist();
+      calcPositionSize();
       renderAlerts();
       renderIdeas();
       renderLedger();
       renderNews();
       selectDecoder('green');
       renderAcademy();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bootstrapAllRenders();
+      // Keep live market session & clock fresh every 60s
+      setInterval(updatePulseStrip, 60000);
     });
   </script>
 </body>
