@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TradePulse v4.1 — Paper Trading &amp; Multi-API Stock Intelligence</title>
+  <title>TradePulse v4.2 — Paper Trading &amp; Multi-API Stock Intelligence</title>
   <style>
     /* ============================================================
        DESIGN TOKENS — CRISP LIGHT GREEN ANDROID MATERIAL 3
@@ -401,7 +401,7 @@
             </svg>
           </div>
           <div style="min-width:0;">
-            <div class="brand-title">TradePulse <span style="font-size:10px;opacity:0.8;">v4.1</span></div>
+            <div class="brand-title">TradePulse <span style="font-size:10px;opacity:0.8;">v4.2</span></div>
             <div class="brand-sub" id="headerProfileSummary">Beginner • EGX • Medium Risk</div>
           </div>
         </div>
@@ -1156,8 +1156,8 @@
       { id: 'twelvedata', group: 'data', name: 'Twelve Data', desc: 'EGX (.CA), Tadawul (.SR) & US quotes', key: '', on: true, status: 'idle' },
       { id: 'newsapi', group: 'data', name: 'NewsAPI', desc: 'Global & local financial headlines', key: '', on: true, status: 'idle' },
       // Group B: AI & LLM Synthesis Engines
-      { id: 'gemini', group: 'ai', name: 'Google Gemini', desc: 'Supports comma-separated keys for auto-fallback', key: '', on: true, model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro'], status: 'idle' },
-      { id: 'groq', group: 'ai', name: 'Groq', desc: 'Ultra-fast Llama 3.3 70B reasoning', key: '', on: true, model: 'llama-3.3-70b-versatile', models: ['llama-3.3-70b-versatile', 'mixtral-8x7b-32768'], status: 'idle' },
+      { id: 'gemini', group: 'ai', name: 'Google Gemini', desc: 'Supports comma-separated keys + auto model discovery', key: '', on: true, model: 'gemini-2.0-flash', models: ['gemini-2.0-flash', 'gemini-2.5-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash'], status: 'idle' },
+      { id: 'groq', group: 'ai', name: 'Groq', desc: 'Ultra-fast Llama 3.3 70B & Qwen reasoning', key: '', on: true, model: 'llama-3.3-70b-versatile', models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'qwen-qwq-32b'], status: 'idle' },
       { id: 'openrouter', group: 'ai', name: 'OpenRouter', desc: 'Multi-model router (DeepSeek, Claude, GPT)', key: '', on: false, model: 'deepseek/deepseek-r1', models: ['deepseek/deepseek-r1', 'anthropic/claude-3.5-sonnet', 'openai/gpt-4o-mini'], status: 'idle' },
       { id: 'deepseek', group: 'ai', name: 'DeepSeek', desc: 'Deep quantitative & risk-audit reasoning', key: '', on: false, model: 'deepseek-chat', models: ['deepseek-chat', 'deepseek-reasoner'], status: 'idle' },
       { id: 'openai', group: 'ai', name: 'OpenAI', desc: 'GPT-4o-mini / GPT-4o structured consensus', key: '', on: false, model: 'gpt-4o-mini', models: ['gpt-4o-mini', 'gpt-4o'], status: 'idle' },
@@ -1167,16 +1167,47 @@
     function initApisWithMigration() {
       let saved = load(KEYS.APIS, null);
       if (!saved) {
-        // Migrate any previously saved API keys from v4.0 (`tp4_apis`)
         const legacy = load('tp4_apis', null);
         saved = DEFAULT_APIS.map((d) => {
           const old = legacy ? legacy.find((x) => x.id === d.id) : null;
           return old ? { ...d, key: old.key || '', on: old.on, model: old.model || d.model, baseUrl: old.baseUrl || d.baseUrl } : { ...d };
         });
-        save(KEYS.APIS, saved);
       } else {
-        DEFAULT_APIS.forEach((d) => { if (!saved.find((x) => x.id === d.id)) saved.push({ ...d }); });
+        DEFAULT_APIS.forEach((d) => {
+          const existing = saved.find((x) => x.id === d.id);
+          if (!existing) {
+            saved.push({ ...d });
+          } else {
+            // Sync latest supported model lists & migrate deprecated Groq/Gemini models
+            if (d.models) existing.models = d.models;
+            if (existing.id === 'groq' && (!existing.model || existing.model.includes('mixtral'))) {
+              existing.model = 'llama-3.3-70b-versatile';
+            }
+            if (existing.id === 'gemini' && (!existing.model || !d.models.includes(existing.model))) {
+              existing.model = 'gemini-2.0-flash';
+            }
+          }
+        });
       }
+      save(KEYS.APIS, saved);
+      return saved;
+    }
+
+    async function parseApiError(res) {
+      try {
+        const text = await res.text();
+        if (!text) return `HTTP ${res.status}`;
+        try {
+          const j = JSON.parse(text);
+          const msg = j?.error?.message || j?.message || j?.detail || text.slice(0, 90);
+          return `HTTP ${res.status} — ${String(msg).slice(0, 90)}`;
+        } catch (e) {
+          return `HTTP ${res.status} — ${text.slice(0, 90)}`;
+        }
+      } catch (e) {
+        return `HTTP ${res.status}`;
+      }
+    }
       return saved;
     }
 
@@ -1324,19 +1355,109 @@
 
     async function callGeminiWithFallback(a, promptText) {
       const keys = a.key.split(',').map((k) => k.trim()).filter(Boolean);
+      const activeModel = a.model || 'gemini-2.0-flash';
       for (let i = 0; i < keys.length; i++) {
         const t0 = performance.now();
         try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${a.model}:generateContent?key=${encodeURIComponent(keys[i])}`, {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(keys[i])}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] }),
           });
           const ms = Math.round(performance.now() - t0);
           if (r.ok) {
             const j = await r.json();
-            logApiDebug('Gemini', `HTTP ${r.status} (Key #${i + 1})`, 'ok', ms);
+            logApiDebug('Gemini', `HTTP ${r.status} (${activeModel}, Key #${i + 1})`, 'ok', ms);
             return { ok: true, text: j?.candidates?.[0]?.content?.parts?.[0]?.text || '' };
           }
+          const errMsg = await parseApiError(r);
+          logApiDebug('Gemini', `${errMsg} (Key #${i + 1})`, 'err', ms);
+        } catch (e) {
+          logApiDebug('Gemini', `CORS/Network error on Key #${i + 1}`, 'err', Math.round(performance.now() - t0));
+        }
+      }
+      return { ok: false, text: '' };
+    }
+
+    async function testSingleApi(id) {
+      saveApiConfig();
+      const a = apiList.find((x) => x.id === id);
+      if (!a || !a.key) { toast(`Enter a ${a ? a.name : ''} key first`); return; }
+      toast(`Testing ${a.name}...`);
+      const t0 = performance.now();
+      let ok = false;
+      try {
+        if (id === 'finnhub') {
+          const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=AAPL&token=${encodeURIComponent(a.key)}`);
+          ok = r.ok;
+          logApiDebug(a.name, ok ? `HTTP ${r.status}` : await parseApiError(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'alphavantage') {
+          const r = await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${encodeURIComponent(a.key)}`);
+          ok = r.ok;
+          logApiDebug(a.name, ok ? `HTTP ${r.status}` : await parseApiError(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'massive') {
+          const r = await fetch(`https://api.polygon.io/v2/aggs/ticker/AAPL/prev?apiKey=${encodeURIComponent(a.key)}`);
+          ok = r.ok;
+          logApiDebug(a.name, ok ? `HTTP ${r.status}` : await parseApiError(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'twelvedata') {
+          const r = await fetch(`https://api.twelvedata.com/price?symbol=AAPL&apikey=${encodeURIComponent(a.key)}`);
+          ok = r.ok;
+          logApiDebug(a.name, ok ? `HTTP ${r.status}` : await parseApiError(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'newsapi') {
+          const r = await fetch(`https://newsapi.org/v2/top-headlines?category=business&pageSize=1&apiKey=${encodeURIComponent(a.key)}`);
+          ok = r.ok;
+          logApiDebug(a.name, ok ? `HTTP ${r.status}` : await parseApiError(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'gemini') {
+          // Verify auth & auto-discover best available generateContent Flash model
+          const firstKey = a.key.split(',')[0].trim();
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(firstKey)}`);
+          const ms = Math.round(performance.now() - t0);
+          if (r.ok) {
+            const j = await r.json();
+            const capable = (j.models || [])
+              .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+              .map((m) => m.name.replace(/^models\//, ''));
+            if (!capable.includes(a.model)) {
+              const bestFlash = capable.find((n) => n.includes('2.0-flash')) || capable.find((n) => n.includes('flash')) || capable[0];
+              if (bestFlash) {
+                a.model = bestFlash;
+                if (!a.models.includes(bestFlash)) a.models.unshift(bestFlash);
+              }
+            }
+            ok = true;
+            logApiDebug('Gemini', `HTTP 200 • Active model: ${a.model}`, 'ok', ms);
+          } else {
+            ok = false;
+            logApiDebug('Gemini', await parseApiError(r), 'err', ms);
+          }
+        } else if (id === 'groq') {
+          // Exact Groq models endpoint with Bearer auth
+          const r = await fetch('https://api.groq.com/openai/v1/models', {
+            method: 'GET',
+            headers: { Authorization: `Bearer ${a.key}` },
+          });
+          const ms = Math.round(performance.now() - t0);
+          ok = r.ok;
+          logApiDebug('Groq', ok ? `HTTP 200 • Verified (${a.model})` : await parseApiError(r), ok ? 'ok' : 'err', ms);
+        } else {
+          const url = getOpenAiCompatUrl(a);
+          const r = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${a.key}` },
+            body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: 'OK' }], max_tokens: 5 }),
+          });
+          const ms = Math.round(performance.now() - t0);
+          ok = r.ok;
+          logApiDebug(a.name, ok ? `HTTP ${r.status}` : await parseApiError(r), ok ? 'ok' : 'err', ms);
+        }
+      } catch (e) {
+        ok = false;
+        logApiDebug(a.name, `CORS / Network blocked (${e.message || 'fetch failed'})`, 'err', Math.round(performance.now() - t0));
+      }
+      a.status = ok ? 'ok' : 'err';
+      save(KEYS.APIS, apiList);
+      renderApiHub();
+      toast(ok ? `${a.name}: Connected ✓` : `${a.name}: Failed (check Debug Console)`);
+    }
           logApiDebug('Gemini', `HTTP ${r.status} on Key #${i + 1}`, 'err', ms);
         } catch (e) {
           logApiDebug('Gemini', `CORS/Network error on Key #${i + 1}`, 'err', Math.round(performance.now() - t0));
@@ -1975,42 +2096,234 @@
     const IDEAS_DB = {
       EGX: {
         bench: 'EGX30',
-        buy: [
-          { ticker: 'COMI', name: 'CIB Egypt', conf: 82, entry: '83.5–85.0', target: '92.0', stop: '80.5', sources: ['TwelveData', 'AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Bullish SMA20 > SMA50 structure with resilient ROE and stable CBE rates.', risks: 'FX volatility or foreign outflow.', wrong: 'Daily close below 80.5 EGP.' },
-          { ticker: 'TMGH', name: 'Talaat Moustafa', conf: 78, entry: '58.5–60.2', target: '67.5', stop: '55.8', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'OpenRouter', v: 'Hold' }], reason: 'Strong hospitality & real estate contracted sales with rising volume.', risks: 'RSI approaching 70 overbought zone.', wrong: 'Close below 55.8 EGP on high volume.' },
-          { ticker: 'FWRY', name: 'Fawry Fintech', conf: 74, entry: '8.10–8.35', target: '9.40', stop: '7.65', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Digital payments growth and clean rebound off SMA50.', risks: 'High beta during broad EGX pullbacks.', wrong: 'Close below 7.65 EGP.' },
-        ],
-        sell: [
-          { ticker: 'ETEL', name: 'Telecom Egypt', conf: 71, entry: '36.2', target: '32.8', stop: '38.0', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Hold' }], reason: '5G capex pressure weighing on near-term free cash flow; below SMA50.', risks: 'Asset monetization or dividend hike.', wrong: 'Reclaiming 38.0 EGP.' },
-          { ticker: 'SWDY', name: 'Elsewedy Electric', conf: 66, entry: '88.0', target: '81.5', stop: '91.5', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Momentum divergence near multi-month resistance.', risks: 'New regional turnkey contract.', wrong: 'Breakout above 91.5 EGP.' },
-          { ticker: 'HRHO', name: 'EFG Holding', conf: 63, entry: '22.4', target: '20.5', stop: '23.6', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Lower highs forming on daily chart with fading volume.', risks: 'Strong investment banking deal pipeline.', wrong: 'Close above 23.6 EGP.' },
-        ],
+        byTf: {
+          Daily: {
+            buy: [
+              { ticker: 'FWRY', name: 'Fawry Fintech', conf: 79, entry: '8.15–8.35', target: '8.85', stop: '7.90', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Intraday volume spike above VWAP with strong retail momentum.', risks: 'High intraday beta on EGX30 swings.', wrong: 'Break below 7.90 EGP.' },
+              { ticker: 'EFID', name: 'Edita Food', conf: 76, entry: '28.4–29.0', target: '30.8', stop: '27.6', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Clean short-term swing rebound off 20-day support.', risks: 'Thin liquidity during midday session.', wrong: 'Close below 27.6 EGP.' },
+              { ticker: 'SWDY', name: 'Elsewedy Electric', conf: 75, entry: '86.0–87.5', target: '92.0', stop: '84.0', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Export backlog catalyst lifting short-term momentum.', risks: 'Profit-taking near 92 EGP resistance.', wrong: 'Close below 84.0 EGP.' },
+            ],
+            sell: [
+              { ticker: 'ORWE', name: 'Oriental Weavers', conf: 72, entry: '23.4', target: '21.8', stop: '24.3', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Fading intraday bounce under falling SMA20.', risks: 'Sudden export subsidy headline.', wrong: 'Break above 24.3 EGP.' },
+              { ticker: 'ESRS', name: 'Ezz Steel', conf: 70, entry: '104.5', target: '98.0', stop: '108.0', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Short-term exhaustion candle after sharp rally.', risks: 'Global steel rebar price jump.', wrong: 'Close above 108.0 EGP.' },
+              { ticker: 'HELI', name: 'Heliopolis Housing', conf: 68, entry: '10.20', target: '9.55', stop: '10.65', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Lower highs on daily chart with weak bid depth.', risks: 'Land auction announcement.', wrong: 'Close above 10.65 EGP.' },
+            ],
+          },
+          Weekly: {
+            buy: [
+              { ticker: 'COMI', name: 'CIB Egypt', conf: 83, entry: '83.5–85.0', target: '91.5', stop: '80.5', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Weekly breakout above consolidation range with institutional accumulation.', risks: 'Foreign outflow on global risk-off.', wrong: 'Weekly close below 80.5 EGP.' },
+              { ticker: 'HRHO', name: 'EFG Holding', conf: 77, entry: '22.0–22.8', target: '25.2', stop: '20.9', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Brokerage & ValU growth driving weekly breakout structure.', risks: 'Lower EGX turnover.', wrong: 'Close below 20.9 EGP.' },
+              { ticker: 'EFIH', name: 'e-finance', conf: 74, entry: '20.5–21.2', target: '23.4', stop: '19.6', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Cloud & digital tax platform revenue accelerating.', risks: 'Valuation multiple compression.', wrong: 'Close below 19.6 EGP.' },
+            ],
+            sell: [
+              { ticker: 'PHDC', name: 'Palm Hills', conf: 71, entry: '6.40', target: '5.80', stop: '6.75', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Weekly rejection at resistance with bearish RSI divergence.', risks: 'New project launch sales.', wrong: 'Close above 6.75 EGP.' },
+              { ticker: 'AMOC', name: 'Alexandria Mineral Oils', conf: 69, entry: '8.90', target: '8.15', stop: '9.35', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Refining margin squeeze weighing on weekly trend.', risks: 'Crude oil spike.', wrong: 'Break above 9.35 EGP.' },
+              { ticker: 'SKPC', name: 'Sidi Kerir Petrochem', conf: 67, entry: '24.8', target: '22.6', stop: '26.1', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Weak petrochemical spreads capping upside.', risks: 'Feedstock cost relief.', wrong: 'Close above 26.1 EGP.' },
+            ],
+          },
+          Monthly: {
+            buy: [
+              { ticker: 'TMGH', name: 'Talaat Moustafa', conf: 82, entry: '58.5–60.2', target: '68.0', stop: '55.0', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Strong monthly earnings rotation & USD hospitality cash flows.', risks: 'Real estate affordability slowdown.', wrong: 'Close below 55.0 EGP.' },
+              { ticker: 'ETEL', name: 'Telecom Egypt', conf: 76, entry: '35.5–36.8', target: '41.5', stop: '33.5', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Subsea cable & data-center earnings catalyst over 1-month horizon.', risks: 'High 5G capex drag.', wrong: 'Close below 33.5 EGP.' },
+              { ticker: 'ABUK', name: 'Abu Qir Fertilizers', conf: 75, entry: '57.0–59.0', target: '66.0', stop: '53.5', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Global urea price recovery supporting monthly sector rotation.', risks: 'Gas supply interruptions.', wrong: 'Close below 53.5 EGP.' },
+            ],
+            sell: [
+              { ticker: 'JUFO', name: 'Juhayna Food', conf: 70, entry: '26.5', target: '23.5', stop: '28.2', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Input cost inflation pressuring monthly gross margins.', risks: 'Price hikes passing through cleanly.', wrong: 'Close above 28.2 EGP.' },
+              { ticker: 'ISPH', name: 'Ibnsina Pharma', conf: 68, entry: '5.10', target: '4.55', stop: '5.45', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Working-capital financing costs dragging net profit.', risks: 'Rapid CBE rate cuts.', wrong: 'Close above 5.45 EGP.' },
+              { ticker: 'GBCO', name: 'GB Corp', conf: 66, entry: '14.8', target: '13.2', stop: '15.8', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Auto demand normalization after price repricing.', risks: 'Stronger NBFI lending growth.', wrong: 'Break above 15.8 EGP.' },
+            ],
+          },
+          Quarterly: {
+            buy: [
+              { ticker: 'COMI', name: 'CIB Egypt', conf: 84, entry: '82.0–85.5', target: '98.0', stop: '77.0', sources: ['TwelveData', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Consistent quarterly ROE > 30% and superior asset quality.', risks: 'NPL uptick in SME book.', wrong: 'Quarterly close below 77.0 EGP.' },
+              { ticker: 'SWDY', name: 'Elsewedy Electric', conf: 80, entry: '84.0–88.0', target: '104.0', stop: '78.5', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Multi-billion regional turnkey & cable backlog visibility.', risks: 'Copper price volatility.', wrong: 'Close below 78.5 EGP.' },
+              { ticker: 'MFPC', name: 'MOPCO Fertilizers', conf: 77, entry: '42.0–44.5', target: '52.0', stop: '39.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'High export USD revenue share and strong quarterly free cash flow.', risks: 'Natural gas feedstock rationing.', wrong: 'Close below 39.0 EGP.' },
+            ],
+            sell: [
+              { ticker: 'EAST', name: 'Eastern Company', conf: 69, entry: '28.5', target: '25.0', stop: '30.5', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Volume elasticity pressure after excise adjustments.', risks: 'Strong dividend payout support.', wrong: 'Close above 30.5 EGP.' },
+              { ticker: 'ADIB', name: 'Abu Dhabi Islamic Bank', conf: 66, entry: '41.0', target: '36.5', stop: '43.8', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Net interest margin peaking as rate cycle turns.', risks: 'Faster loan growth.', wrong: 'Close above 43.8 EGP.' },
+              { ticker: 'CIEB', name: 'Credit Agricole Egypt', conf: 65, entry: '21.5', target: '19.2', stop: '22.9', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Slower quarterly loan expansion vs tier-1 peers.', risks: 'High cash dividend yield.', wrong: 'Close above 22.9 EGP.' },
+            ],
+          },
+          'Semi-Annual': {
+            buy: [
+              { ticker: 'TMGH', name: 'Talaat Moustafa', conf: 83, entry: '57.0–60.5', target: '75.0', stop: '52.0', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: '6-month macro & regional expansion (Saudi + North Coast) value unlock.', risks: 'Construction cost inflation.', wrong: 'Close below 52.0 EGP.' },
+              { ticker: 'ABUK', name: 'Abu Qir Fertilizers', conf: 78, entry: '56.0–59.5', target: '72.0', stop: '50.5', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Attractive 6-month dividend + USD export hedge.', risks: 'Global fertilizer oversupply.', wrong: 'Close below 50.5 EGP.' },
+              { ticker: 'ORAS', name: 'Orascom Construction', conf: 76, entry: '285–298', target: '355', stop: '262', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Deep value multiple with US & MENA infrastructure backlog.', risks: 'Project execution delays.', wrong: 'Close below 262 EGP.' },
+            ],
+            sell: [
+              { ticker: 'HRHO', name: 'EFG Holding', conf: 67, entry: '22.8', target: '19.0', stop: '24.8', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Cyclicality risk if regional IPO pipeline slows over 6 months.', risks: 'Stronger capital markets activity.', wrong: 'Close above 24.8 EGP.' },
+              { ticker: 'HELI', name: 'Heliopolis Housing', conf: 65, entry: '10.3', target: '8.8', stop: '11.2', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Slow land monetization pace vs private developers.', risks: 'Major co-development deal.', wrong: 'Close above 11.2 EGP.' },
+              { ticker: 'SKPC', name: 'Sidi Kerir Petrochem', conf: 64, entry: '25.0', target: '21.0', stop: '27.2', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Structural global ethylene oversupply.', risks: 'Merger/acquisition catalyst.', wrong: 'Close above 27.2 EGP.' },
+            ],
+          },
+          Annual: {
+            buy: [
+              { ticker: 'COMI', name: 'CIB Egypt', conf: 86, entry: '80.0–86.0', target: '115.0', stop: '72.0', sources: ['TwelveData', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Core EGX30 blue-chip compounder with proven multi-cycle resilience.', risks: 'Macro sovereign downgrade.', wrong: 'Annual break below 72.0 EGP.' },
+              { ticker: 'ETEL', name: 'Telecom Egypt', conf: 80, entry: '34.5–37.0', target: '50.0', stop: '30.5', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Irreplaceable national fiber + subsea infrastructure & Vodafone Egypt stake.', risks: 'Sustained high debt service.', wrong: 'Break below 30.5 EGP.' },
+              { ticker: 'EAST', name: 'Eastern Company', conf: 77, entry: '27.0–29.0', target: '38.0', stop: '24.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Defensive cash-cow & consistent annual dividend payer.', risks: 'Regulatory excise hikes.', wrong: 'Break below 24.0 EGP.' },
+            ],
+            sell: [
+              { ticker: 'PHDC', name: 'Palm Hills', conf: 68, entry: '6.40', target: '5.10', stop: '7.20', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Higher leverage sensitivity over a 12-month cycle.', risks: 'Aggressive rate easing.', wrong: 'Close above 7.20 EGP.' },
+              { ticker: 'ESRS', name: 'Ezz Steel', conf: 66, entry: '105.0', target: '86.0', stop: '116.0', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Peak-cycle steel margins vulnerable over 12 months.', risks: 'Regional reconstruction boom.', wrong: 'Close above 116.0 EGP.' },
+              { ticker: 'AMOC', name: 'Alexandria Mineral Oils', conf: 65, entry: '8.90', target: '7.40', stop: '9.80', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Long-term energy transition & refining margin headwinds.', risks: 'Sustained high diesel cracks.', wrong: 'Close above 9.80 EGP.' },
+            ],
+          },
+        },
       },
       US: {
         bench: 'S&P 500',
-        buy: [
-          { ticker: 'NVDA', name: 'NVIDIA Corp', conf: 84, entry: '136–139', target: '154', stop: '129', sources: ['Finnhub', 'Massive', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'OpenAI', v: 'Buy' }], reason: 'Hyperscaler AI capex upgrades with strong institutional flow.', risks: 'Rich valuation; export headlines.', wrong: 'Close below 129 USD.' },
-          { ticker: 'MSFT', name: 'Microsoft', conf: 79, entry: '428–434', target: '465', stop: '414', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Steady enterprise AI cloud growth and healthy RSI(14).', risks: 'Cloud margin compression.', wrong: 'Weekly close below 414 USD.' },
-          { ticker: 'AAPL', name: 'Apple Inc', conf: 75, entry: '245–249', target: '268', stop: '236', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }, { m: 'OpenAI', v: 'Buy' }], reason: 'Services margin expansion and steady uptrend above SMA20.', risks: 'Hardware replacement cycle softness.', wrong: 'Close below 236 USD.' },
-        ],
-        sell: [
-          { ticker: 'INTC', name: 'Intel Corp', conf: 73, entry: '20.4', target: '17.8', stop: '22.0', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Foundry execution headwinds and persistent downtrend.', risks: 'Strategic M&A or grant catalyst.', wrong: 'Close above 22.0 USD.' },
-          { ticker: 'JNJ', name: 'Johnson & Johnson', conf: 70, entry: '147.2', target: '138.0', stop: '152.5', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'OpenAI', v: 'Hold' }], reason: 'Lagging S&P 500 below SMA20 and SMA50.', risks: 'Defensive rotation if yields fall.', wrong: 'Reclaiming 152.5 USD.' },
-          { ticker: 'PFE', name: 'Pfizer', conf: 65, entry: '26.1', target: '23.8', stop: '27.5', sources: ['AlphaV', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }, { m: 'OpenAI', v: 'Sell' }], reason: 'Price capped under resistance during revenue transition.', risks: 'High dividend yield attracting value buyers.', wrong: 'Break above 27.5 USD.' },
-        ],
+        byTf: {
+          Daily: {
+            buy: [
+              { ticker: 'NVDA', name: 'NVIDIA Corp', conf: 84, entry: '136–139', target: '146', stop: '133', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'High-volume AI momentum continuation above VWAP.', risks: 'Intraday semiconductor volatility.', wrong: 'Close below 133 USD.' },
+              { ticker: 'AMD', name: 'Advanced Micro Devices', conf: 78, entry: '124–127', target: '134', stop: '121', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Oversold intraday bounce off key support.', risks: 'Sympathy drag if NVDA stalls.', wrong: 'Close below 121 USD.' },
+              { ticker: 'PLTR', name: 'Palantir Tech', conf: 76, entry: '76–79', target: '85', stop: '73', sources: ['Finnhub', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Strong retail & momentum breakout flow.', risks: 'Extended valuation multiple.', wrong: 'Close below 73 USD.' },
+            ],
+            sell: [
+              { ticker: 'INTC', name: 'Intel Corp', conf: 74, entry: '20.4', target: '18.8', stop: '21.3', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Persistent downtrend under SMA20.', risks: 'Short-covering bounce.', wrong: 'Close above 21.3 USD.' },
+              { ticker: 'BA', name: 'Boeing Co', conf: 71, entry: '172', target: '162', stop: '178', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Delivery headline risk capping daily rallies.', risks: 'FAA production clearance.', wrong: 'Close above 178 USD.' },
+              { ticker: 'NKE', name: 'Nike Inc', conf: 69, entry: '75.5', target: '71.0', stop: '78.2', sources: ['Finnhub'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Weak consumer discretionary relative strength.', risks: 'China stimulus news.', wrong: 'Close above 78.2 USD.' },
+            ],
+          },
+          Weekly: {
+            buy: [
+              { ticker: 'META', name: 'Meta Platforms', conf: 82, entry: '595–608', target: '645', stop: '575', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'AI ad-targeting efficiency driving weekly breakout.', risks: 'Capex guidance concerns.', wrong: 'Close below 575 USD.' },
+              { ticker: 'AVGO', name: 'Broadcom Inc', conf: 80, entry: '232–238', target: '258', stop: '222', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Custom AI ASIC demand fueling weekly uptrend.', risks: 'Post-earnings consolidation.', wrong: 'Close below 222 USD.' },
+              { ticker: 'NFLX', name: 'Netflix Inc', conf: 76, entry: '895–912', target: '965', stop: '865', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Ad-tier & live sports subscriber momentum.', risks: 'Rich forward P/E.', wrong: 'Close below 865 USD.' },
+            ],
+            sell: [
+              { ticker: 'TSLA', name: 'Tesla Inc', conf: 70, entry: '425', target: '385', stop: '448', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Overbought weekly RSI(14) > 75.', risks: 'Robotaxi headline spike.', wrong: 'Close above 448 USD.' },
+              { ticker: 'PFE', name: 'Pfizer Inc', conf: 69, entry: '26.2', target: '24.2', stop: '27.4', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Capped below weekly resistance.', risks: 'Dividend yield buyers.', wrong: 'Close above 27.4 USD.' },
+              { ticker: 'WBA', name: 'Walgreens Boots', conf: 73, entry: '9.40', target: '8.10', stop: '10.15', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Structural pharmacy reimbursement pressure.', risks: 'Buyout rumor.', wrong: 'Close above 10.15 USD.' },
+            ],
+          },
+          Monthly: {
+            buy: [
+              { ticker: 'MSFT', name: 'Microsoft', conf: 83, entry: '428–436', target: '468', stop: '412', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Azure AI cloud acceleration into monthly earnings window.', risks: 'Cloud margin pressure.', wrong: 'Close below 412 USD.' },
+              { ticker: 'AMZN', name: 'Amazon.com', conf: 81, entry: '220–226', target: '246', stop: '210', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'AWS + retail margin expansion.', risks: 'Consumer spending slowdown.', wrong: 'Close below 210 USD.' },
+              { ticker: 'GOOGL', name: 'Alphabet Inc', conf: 78, entry: '190–196', target: '214', stop: '181', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Attractive valuation vs Mega-Cap peers with Cloud growth.', risks: 'Antitrust headlines.', wrong: 'Close below 181 USD.' },
+            ],
+            sell: [
+              { ticker: 'DIS', name: 'Walt Disney', conf: 68, entry: '112', target: '102', stop: '118', sources: ['Finnhub'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Linear TV decline offsetting streaming gains.', risks: 'Parks attendance beat.', wrong: 'Close above 118 USD.' },
+              { ticker: 'PYPL', name: 'PayPal Holdings', conf: 67, entry: '86', target: '78', stop: '91', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Branded checkout competition.', risks: 'Buyback support.', wrong: 'Close above 91 USD.' },
+              { ticker: 'F', name: 'Ford Motor', conf: 70, entry: '10.1', target: '9.0', stop: '10.8', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'EV division losses & warranty costs.', risks: 'Strong truck incentives.', wrong: 'Close above 10.8 USD.' },
+            ],
+          },
+          Quarterly: {
+            buy: [
+              { ticker: 'AAPL', name: 'Apple Inc', conf: 81, entry: '244–250', target: '275', stop: '232', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Services gross margin & Apple Intelligence upgrade cycle.', risks: 'China iPhone share.', wrong: 'Close below 232 USD.' },
+              { ticker: 'LLY', name: 'Eli Lilly', conf: 80, entry: '780–805', target: '910', stop: '735', sources: ['Finnhub', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'GLP-1 supply expansion driving quarterly revenue beat.', risks: 'Pricing policy noise.', wrong: 'Close below 735 USD.' },
+              { ticker: 'JPM', name: 'JPMorgan Chase', conf: 78, entry: '236–242', target: '268', stop: '222', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Fortress balance sheet & investment banking rebound.', risks: 'Credit card delinquency rise.', wrong: 'Close below 222 USD.' },
+            ],
+            sell: [
+              { ticker: 'MRNA', name: 'Moderna Inc', conf: 73, entry: '41', target: '33', stop: '46', sources: ['Finnhub'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Post-COVID revenue cliff and cash burn.', risks: 'Positive oncology trial.', wrong: 'Close above 46 USD.' },
+              { ticker: 'SBUX', name: 'Starbucks Corp', conf: 68, entry: '92', target: '82', stop: '98', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Same-store traffic turnaround still early.', risks: 'Faster US store recovery.', wrong: 'Close above 98 USD.' },
+              { ticker: 'CVS', name: 'CVS Health', conf: 71, entry: '46', target: '39', stop: '50', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Medicare Advantage medical cost pressure.', risks: 'Restructuring plan.', wrong: 'Close above 50 USD.' },
+            ],
+          },
+          'Semi-Annual': {
+            buy: [
+              { ticker: 'BRK.B', name: 'Berkshire Hathaway', conf: 84, entry: '452–462', target: '515', stop: '428', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Record T-bill cash pile & defensive insurance earnings.', risks: 'Lower short-term yields.', wrong: 'Close below 428 USD.' },
+              { ticker: 'UNH', name: 'UnitedHealth Group', conf: 78, entry: '505–520', target: '590', stop: '475', sources: ['Finnhub'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Optum compounding & attractive 6-month mean reversion.', risks: 'Regulatory PBM scrutiny.', wrong: 'Close below 475 USD.' },
+              { ticker: 'V', name: 'Visa Inc', conf: 81, entry: '310–318', target: '355', stop: '292', sources: ['Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Cross-border payment volume & 65%+ operating margins.', risks: 'DOJ debit suit.', wrong: 'Close below 292 USD.' },
+            ],
+            sell: [
+              { ticker: 'AAL', name: 'American Airlines', conf: 70, entry: '17.2', target: '14.0', stop: '19.0', sources: ['Finnhub'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'High debt load & fuel/labor cost sensitivity.', risks: 'Sustained low jet fuel.', wrong: 'Close above 19.0 USD.' },
+              { ticker: 'PARA', name: 'Paramount Global', conf: 69, entry: '10.6', target: '8.8', stop: '11.8', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Cable cord-cutting headwinds.', risks: 'M&A closing premium.', wrong: 'Close above 11.8 USD.' },
+              { ticker: 'WBD', name: 'Warner Bros Discovery', conf: 68, entry: '10.5', target: '8.5', stop: '11.6', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Heavy balance-sheet leverage.', risks: 'Box office blockbusters.', wrong: 'Close above 11.6 USD.' },
+            ],
+          },
+          Annual: {
+            buy: [
+              { ticker: 'MSFT', name: 'Microsoft', conf: 86, entry: '420–440', target: '520', stop: '385', sources: ['Finnhub', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Premier 12-month enterprise AI & cloud compounder.', risks: 'Valuation multiple compression.', wrong: 'Break below 385 USD.' },
+              { ticker: 'V', name: 'Visa Inc', conf: 84, entry: '305–320', target: '380', stop: '280', sources: ['Finnhub', 'Massive'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Secular global cash-to-digital tollbooth.', risks: 'Global recession.', wrong: 'Break below 280 USD.' },
+              { ticker: 'COST', name: 'Costco Wholesale', conf: 80, entry: '920–950', target: '1090', stop: '850', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: '93% membership renewal & pricing power.', risks: 'High P/E sensitivity.', wrong: 'Break below 850 USD.' },
+            ],
+            sell: [
+              { ticker: 'INTC', name: 'Intel Corp', conf: 74, entry: '20.5', target: '15.5', stop: '24.0', sources: ['Finnhub'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Multi-year foundry turnaround execution risk.', risks: 'Major foundry customer win.', wrong: 'Close above 24.0 USD.' },
+              { ticker: 'WBA', name: 'Walgreens Boots', conf: 75, entry: '9.4', target: '6.8', stop: '11.2', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Ongoing store closures & margin erosion.', risks: 'Private equity buyout.', wrong: 'Close above 11.2 USD.' },
+              { ticker: 'F', name: 'Ford Motor', conf: 69, entry: '10.1', target: '8.0', stop: '11.5', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Capital-intensive auto cycle.', risks: 'Pro commercial fleet growth.', wrong: 'Close above 11.5 USD.' },
+            ],
+          },
+        },
       },
       Tadawul: {
         bench: 'TASI',
-        buy: [
-          { ticker: '1120.SR', name: 'Al Rajhi Bank', conf: 81, entry: '93.5–94.8', target: '102.0', stop: '90.0', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'DeepSeek', v: 'Buy' }], reason: 'Accelerating Saudi mortgage & SME loan growth.', risks: 'Regional rate shifts.', wrong: 'Close below 90.0 SAR.' },
-          { ticker: '2222.SR', name: 'Saudi Aramco', conf: 74, entry: '28.1–28.6', target: '30.8', stop: '27.2', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Buy' }], reason: '6.4% dividend yield cushion with stable Brent.', risks: 'Sharp crude oil pullback.', wrong: 'Break below 27.2 SAR.' },
-          { ticker: '2010.SR', name: 'SABIC', conf: 72, entry: '71.0–72.5', target: '79.0', stop: '68.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }, { m: 'OpenRouter', v: 'Hold' }], reason: 'Early cyclical petrochemical recovery off support.', risks: 'Global industrial demand softness.', wrong: 'Close below 68.0 SAR.' },
-        ],
-        sell: [
-          { ticker: '7010.SR', name: 'stc Telecom', conf: 68, entry: '40.6', target: '37.8', stop: '42.2', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Hold' }], reason: 'Prepaid ARPU competition; trading below SMA50.', risks: 'Special dividend announcement.', wrong: 'Reclaiming 42.2 SAR.' },
-          { ticker: '1180.SR', name: 'SNB', conf: 64, entry: '34.2', target: '31.9', stop: '35.6', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Relative underperformance vs Al Rajhi on TASI.', risks: 'Stronger Q4 net interest margin.', wrong: 'Break above 35.6 SAR.' },
-          { ticker: '4030.SR', name: 'Bahri', conf: 62, entry: '29.5', target: '27.2', stop: '30.9', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }, { m: 'DeepSeek', v: 'Sell' }], reason: 'Freight rate normalization creating resistance.', risks: 'Shipping route disruptions.', wrong: 'Close above 30.9 SAR.' },
-        ],
+        byTf: {
+          Daily: {
+            buy: [
+              { ticker: '1120.SR', name: 'Al Rajhi Bank', conf: 81, entry: '93.5–94.8', target: '97.5', stop: '92.0', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Strong daily institutional inflow on TASI.', risks: 'Intraday pullback.', wrong: 'Close below 92.0 SAR.' },
+              { ticker: '2010.SR', name: 'SABIC', conf: 75, entry: '71.0–72.2', target: '75.0', stop: '69.8', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Short-term bounce off oversold RSI.', risks: 'Petrochemical spread dip.', wrong: 'Close below 69.8 SAR.' },
+              { ticker: '7010.SR', name: 'stc Telecom', conf: 74, entry: '40.2–40.9', target: '42.4', stop: '39.5', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Steady intraday bid & defensive yield.', risks: 'Low beta cap.', wrong: 'Close below 39.5 SAR.' },
+            ],
+            sell: [
+              { ticker: '2350.SR', name: 'Saudi Kayan', conf: 72, entry: '7.40', target: '6.90', stop: '7.75', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Weak daily trend below SMA20.', risks: 'Feedstock rally.', wrong: 'Close above 7.75 SAR.' },
+              { ticker: '4030.SR', name: 'Bahri', conf: 68, entry: '29.5', target: '27.8', stop: '30.6', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Freight rate softness.', risks: 'Tanker rate spike.', wrong: 'Close above 30.6 SAR.' },
+              { ticker: '2050.SR', name: 'Savola Group', conf: 67, entry: '36.2', target: '34.2', stop: '37.4', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Post-restructuring consolidation.', risks: 'Almarai stake value.', wrong: 'Close above 37.4 SAR.' },
+            ],
+          },
+          Weekly: {
+            buy: [
+              { ticker: '2222.SR', name: 'Saudi Aramco', conf: 79, entry: '28.1–28.6', target: '30.2', stop: '27.4', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: '6.4% dividend yield floor & stable Brent.', risks: 'Crude oil drop.', wrong: 'Close below 27.4 SAR.' },
+              { ticker: '1180.SR', name: 'SNB', conf: 77, entry: '34.0–34.8', target: '37.2', stop: '32.9', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Weekly breakout in corporate lending.', risks: 'Rate margin compression.', wrong: 'Close below 32.9 SAR.' },
+              { ticker: '7203.SR', name: 'Elm Co', conf: 76, entry: '1080–1105', target: '1180', stop: '1040', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Vision 2030 digital government growth.', risks: 'High valuation.', wrong: 'Close below 1040 SAR.' },
+            ],
+            sell: [
+              { ticker: '2310.SR', name: 'Sipchem', conf: 70, entry: '25.8', target: '23.6', stop: '27.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Methanol margin headwinds.', risks: 'China demand rebound.', wrong: 'Close above 27.0 SAR.' },
+              { ticker: '4200.SR', name: 'Aldrees', conf: 67, entry: '124', target: '114', stop: '130', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Overextended weekly RSI.', risks: 'Station count beat.', wrong: 'Close above 130 SAR.' },
+              { ticker: '1010.SR', name: 'Riyad Bank', conf: 66, entry: '27.8', target: '25.8', stop: '29.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Lagging tier-1 Saudi peers.', risks: 'Dividend support.', wrong: 'Close above 29.0 SAR.' },
+            ],
+          },
+          Monthly: {
+            buy: [
+              { ticker: '2082.SR', name: 'ACWA Power', conf: 81, entry: '390–405', target: '450', stop: '370', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Renewable & desalination contract pipeline.', risks: 'High valuation multiple.', wrong: 'Close below 370 SAR.' },
+              { ticker: '1120.SR', name: 'Al Rajhi Bank', conf: 82, entry: '93.0–95.0', target: '103.0', stop: '89.5', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Strong monthly mortgage & SME loan growth.', risks: 'SAIBOR shifts.', wrong: 'Close below 89.5 SAR.' },
+              { ticker: '4001.SR', name: 'Al Othaim Markets', conf: 74, entry: '11.2–11.6', target: '12.9', stop: '10.6', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Defensive grocery expansion.', risks: 'Promo competition.', wrong: 'Close below 10.6 SAR.' },
+            ],
+            sell: [
+              { ticker: '2020.SR', name: 'SABIC Agri-Nutrients', conf: 69, entry: '114', target: '104', stop: '120', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Seasonal urea softness.', risks: 'Crop price spike.', wrong: 'Close above 120 SAR.' },
+              { ticker: '2380.SR', name: 'Petro Rabigh', conf: 73, entry: '8.20', target: '7.20', stop: '8.80', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Accumulated losses & refining pressure.', risks: 'Parent support.', wrong: 'Close above 8.80 SAR.' },
+              { ticker: '4030.SR', name: 'Bahri', conf: 66, entry: '29.5', target: '26.8', stop: '31.2', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Monthly resistance cap.', risks: 'VLCC rate surge.', wrong: 'Close above 31.2 SAR.' },
+            ],
+          },
+          Quarterly: {
+            buy: [
+              { ticker: '7010.SR', name: 'stc Telecom', conf: 80, entry: '40.0–41.2', target: '46.0', stop: '38.0', sources: ['TwelveData', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Steady quarterly dividend & digital infrastructure growth.', risks: 'Prepaid ARPU pressure.', wrong: 'Close below 38.0 SAR.' },
+              { ticker: '1180.SR', name: 'SNB', conf: 79, entry: '33.8–35.0', target: '40.0', stop: '31.8', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Attractive P/B vs Saudi banking sector.', risks: 'Cost of risk rise.', wrong: 'Close below 31.8 SAR.' },
+              { ticker: '2082.SR', name: 'ACWA Power', conf: 78, entry: '385–405', target: '475', stop: '355', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Quarterly project financial closes.', risks: 'Rate sensitivity.', wrong: 'Close below 355 SAR.' },
+            ],
+            sell: [
+              { ticker: '2350.SR', name: 'Saudi Kayan', conf: 72, entry: '7.40', target: '6.30', stop: '8.10', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Negative quarterly earnings trend.', risks: 'Margin recovery.', wrong: 'Close above 8.10 SAR.' },
+              { ticker: '2050.SR', name: 'Savola Group', conf: 67, entry: '36.2', target: '32.5', stop: '38.5', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Regional FX headwinds.', risks: 'Asset monetization.', wrong: 'Close above 38.5 SAR.' },
+              { ticker: '4200.SR', name: 'Aldrees', conf: 66, entry: '124', target: '110', stop: '133', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Valuation stretch.', risks: 'Fleet growth.', wrong: 'Close above 133 SAR.' },
+            ],
+          },
+          'Semi-Annual': {
+            buy: [
+              { ticker: '2222.SR', name: 'Saudi Aramco', conf: 82, entry: '27.8–28.6', target: '32.0', stop: '26.2', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Reliable semi-annual income anchor.', risks: 'Prolonged sub-$65 oil.', wrong: 'Close below 26.2 SAR.' },
+              { ticker: '1120.SR', name: 'Al Rajhi Bank', conf: 83, entry: '92.0–95.0', target: '110.0', stop: '86.0', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Leading retail franchise benefiting from rate cuts.', risks: 'Credit slowdown.', wrong: 'Close below 86.0 SAR.' },
+              { ticker: '1211.SR', name: 'Maaden', conf: 77, entry: '49.0–51.5', target: '60.0', stop: '45.5', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Gold, phosphate & aluminum Vision 2030 mining pillar.', risks: 'Commodity downturn.', wrong: 'Close below 45.5 SAR.' },
+            ],
+            sell: [
+              { ticker: '2310.SR', name: 'Sipchem', conf: 70, entry: '25.8', target: '22.0', stop: '28.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Slow petrochemical cycle recovery.', risks: 'Global industrial rebound.', wrong: 'Close above 28.0 SAR.' },
+              { ticker: '2380.SR', name: 'Petro Rabigh', conf: 74, entry: '8.20', target: '6.60', stop: '9.10', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'High debt & weak refining margins.', risks: 'Capital restructuring.', wrong: 'Close above 9.10 SAR.' },
+              { ticker: '1010.SR', name: 'Riyad Bank', conf: 66, entry: '27.8', target: '24.5', stop: '29.8', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Lower ROE vs Al Rajhi.', risks: 'Stronger corporate fees.', wrong: 'Close above 29.8 SAR.' },
+            ],
+          },
+          Annual: {
+            buy: [
+              { ticker: '2222.SR', name: 'Saudi Aramco', conf: 84, entry: '27.5–28.8', target: '34.0', stop: '25.0', sources: ['TwelveData', 'NewsAPI'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Global energy leader & core annual dividend compounder.', risks: 'Global oil demand shock.', wrong: 'Break below 25.0 SAR.' },
+              { ticker: '7010.SR', name: 'stc Telecom', conf: 81, entry: '39.5–41.5', target: '49.0', stop: '36.0', sources: ['TwelveData', 'AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Buy' }], reason: 'Blue-chip telecom + fintech (stc pay) & data centers.', risks: 'Regulatory fees.', wrong: 'Break below 36.0 SAR.' },
+              { ticker: '1180.SR', name: 'SNB', conf: 80, entry: '33.5–35.5', target: '44.0', stop: '30.0', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Buy' }, { m: 'Groq', v: 'Hold' }], reason: 'Largest Saudi bank financing Vision 2030 giga-projects.', risks: 'Macro slowdown.', wrong: 'Break below 30.0 SAR.' },
+            ],
+            sell: [
+              { ticker: '2350.SR', name: 'Saudi Kayan', conf: 73, entry: '7.40', target: '5.80', stop: '8.40', sources: ['AlphaV'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Sell' }], reason: 'Structural margin & leverage challenges.', risks: 'Feedstock reform.', wrong: 'Close above 8.40 SAR.' },
+              { ticker: '4030.SR', name: 'Bahri', conf: 68, entry: '29.5', target: '25.0', stop: '32.5', sources: ['NewsAPI'], votes: [{ m: 'Gemini', v: 'Sell' }, { m: 'Groq', v: 'Hold' }], reason: 'Cyclical shipping normalization.', risks: 'Fleet expansion.', wrong: 'Close above 32.5 SAR.' },
+              { ticker: '2310.SR', name: 'Sipchem', conf: 69, entry: '25.8', target: '21.0', stop: '28.5', sources: ['TwelveData'], votes: [{ m: 'Gemini', v: 'Hold' }, { m: 'Groq', v: 'Sell' }], reason: 'Global chemical overcapacity.', risks: 'Methanol rally.', wrong: 'Close above 28.5 SAR.' },
+            ],
+          },
+        },
       },
     };
 
@@ -2154,9 +2467,9 @@
       document.getElementById('tfHorizonLabel').textContent = `Horizon: ${tfObj.horizon}`;
 
       const db = IDEAS_DB[activeMarket];
-      const buyList = liveFusionResult ? liveFusionResult.buy : db.buy;
-      const sellList = liveFusionResult ? liveFusionResult.sell : db.sell;
-
+      const tfPool = (db.byTf && db.byTf[signalTf]) || db.byTf.Daily;
+      const buyList = liveFusionResult ? liveFusionResult.buy : tfPool.buy;
+      const sellList = liveFusionResult ? liveFusionResult.sell : tfPool.sell;
       const badge = document.getElementById('consensusSourceBadge');
       badge.textContent = liveFusionResult ? `Live AI Consensus (${liveFusionResult.modelsCount})` : 'Paper Consensus Engine';
       badge.className = liveFusionResult ? 'pill pill-green' : 'pill pill-info';
