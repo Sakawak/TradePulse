@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TradePulse v4.7 — Stock Intelligence &amp; Paper Trading</title>
+  <title>TradePulse v4.8 — Stock Intelligence &amp; Paper Trading</title>
   <style>
     :root {
       --bg: #F4FAF6;
@@ -60,7 +60,7 @@
       }
     }
     /* Hidden Global Error Recovery Banner */
-    #errBanner {
+    #errorBanner {
       display: none;
       background: #991B1B;
       color: #FFFFFF;
@@ -106,7 +106,7 @@
     .guard {
       margin-top: 7px; background: var(--surface-soft); border: 1px solid #C5E5CF;
       border-radius: 10px; padding: 4px 9px; display: flex; justify-content: space-between;
-      align-items: center; font-size: 9.5px; font-weight: 800; color: var(--primary);
+      align-items: center; gap: 6px; font-size: 9.2px; font-weight: 800; color: var(--primary);
     }
     .p-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 5px; }
     .pulse {
@@ -114,7 +114,7 @@
       border-radius: 12px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px;
     }
     .p-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 700; flex-wrap: wrap; }
-    .p-meta { display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 4px; }
+    .p-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 4px; }
     .s-tag { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; }
     .s-open { background: #DCFCE7; color: #166534; }
     .s-closed { background: #F1F5F9; color: #64748B; }
@@ -143,6 +143,8 @@
     .mut { font-size: 10.5px; color: var(--muted); }
     .b { font-weight: 700; }
     .xb { font-weight: 800; }
+    a.news-link { color: var(--text); text-decoration: none; }
+    a.news-link:hover { color: var(--primary); text-decoration: underline; }
     /* Pills & Chips */
     .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap; }
     .pg { background: var(--surface-soft); color: var(--primary); border: 1px solid #B7E1C4; }
@@ -165,7 +167,6 @@
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-p { background: linear-gradient(135deg, var(--accent), var(--primary)); color: #fff; box-shadow: var(--sh-sm); }
     .btn-s { background: var(--surface-soft); color: var(--primary); border: 1px solid #C5E5CF; }
-    .btn-d { background: var(--sell-bg); color: var(--sell); border: 1px solid #FECACA; }
     .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
     .btn-f { width: 100%; }
     .inp, .sel { width: 100%; border: 1px solid var(--border); background: #F9FCF9; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--text); outline: none; font-family: inherit; }
@@ -183,7 +184,7 @@
     .vchip { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; }
     .vchip.buy { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
     .vchip.sell { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
-    .console { background: var(--dark); color: #CBD5E1; border-radius: 12px; padding: 9px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; max-height: 165px; overflow-y: auto; line-height: 1.45; word-break: break-word; }
+    .console { background: var(--dark); color: #CBD5E1; border-radius: 12px; padding: 9px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; max-height: 175px; overflow-y: auto; line-height: 1.45; word-break: break-word; }
     .lok { color: #4ADE80; } .lerr { color: #F87171; } .lwrn { color: #FBBF24; }
     /* Bottom Nav */
     .bnav { position: sticky; bottom: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px 10px; }
@@ -206,13 +207,13 @@
 </head>
 <body>
   <div class="phone">
-    <!-- Global Error Recovery Banner (Hidden unless an uncaught error occurs) -->
-    <div id="errBanner">
-      <div id="errMsg" style="margin-bottom:8px;font-weight:700;">Runtime error detected.</div>
-      <button class="btn btn-s btn-sm" onclick="window.hardResetStorage()">Reset App Storage &amp; Reload</button>
+    <!-- Hidden Global Error Recovery Banner -->
+    <div id="errorBanner">
+      <div id="errorMsg" style="margin-bottom:8px;font-weight:700;">Runtime error detected.</div>
+      <button class="btn btn-s btn-sm" onclick="window.hardResetStorage()">Reset Storage &amp; Reload</button>
     </div>
 
-    <!-- Header & Status Bar -->
+    <!-- Top Header -->
     <header class="header">
       <div class="h-top">
         <div class="brand">
@@ -222,12 +223,12 @@
             </svg>
           </div>
           <div style="min-width:0;">
-            <div class="brand-t">TradePulse <span style="font-size:10.5px;opacity:0.85;">v4.7</span></div>
+            <div class="brand-t">TradePulse <span style="font-size:10.5px;opacity:0.85;">v4.8</span></div>
             <div class="brand-s" id="hdrProfile">Intermediate • EGX • Medium Risk</div>
           </div>
         </div>
         <div class="h-acts">
-          <button class="ic-btn" id="refreshBtn" onclick="window.refreshAll()" aria-label="Refresh" title="Refresh &amp; Sync">
+          <button class="ic-btn" id="refreshBtn" onclick="window.globalRefresh()" aria-label="Refresh" title="Sync Live Data">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -237,14 +238,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <span class="b-cnt" id="apiCntBadge">0</span>
+            <span class="b-cnt" id="apiCntBadge">1</span>
           </button>
         </div>
       </div>
 
       <div class="guard">
         <span><span class="p-dot"></span>PAPER TRADING ONLY — NO REAL ORDERS</span>
-        <span id="dataModeBadge">FREE DATA</span>
+        <span id="runtimeModeBadge" class="pill pn" style="padding:1px 6px;font-size:8.5px;">Web Mode</span>
       </div>
 
       <div class="pulse">
@@ -262,21 +263,29 @@
       <!-- TAB 1: PLAN -->
       <section id="tab-plan" class="tab">
         <div class="stk">
+          <div class="card-s row-b">
+            <div>
+              <div class="txs xb" style="color:var(--primary);">INVESTOR PROFILE</div>
+              <div class="mut" id="planProfSummary">Intermediate • EGX (Thndr) • Medium Risk</div>
+            </div>
+            <button class="btn btn-s btn-sm" onclick="window.openSettings()">Edit</button>
+          </div>
+
           <div class="card stk-s">
             <div class="row-b">
               <div>
                 <div class="st">Thndr Position Sizer &amp; Fee/R:R</div>
-                <div class="mut">Includes round-trip fees &amp; net breakeven</div>
+                <div class="mut" id="sizerTickerLbl">Includes round-trip fees &amp; net breakeven</div>
               </div>
               <span class="pill pg" id="posCur">EGP</span>
             </div>
             <div class="g2">
-              <div><label class="mut">Capital</label><input class="inp" type="number" id="pCap" value="25000" oninput="window.calcPositionSizer()" /></div>
-              <div><label class="mut">Risk % per Trade</label><input class="inp" type="number" step="0.5" id="pRisk" value="2" oninput="window.calcPositionSizer()" /></div>
-              <div><label class="mut">Entry Price</label><input class="inp" type="number" step="0.05" id="pEntry" value="84.50" oninput="window.calcPositionSizer()" /></div>
-              <div><label class="mut">Stop-Loss Price</label><input class="inp" type="number" step="0.05" id="pStop" value="80.50" oninput="window.calcPositionSizer()" /></div>
-              <div><label class="mut">Target Price</label><input class="inp" type="number" step="0.05" id="pTgt" value="93.50" oninput="window.calcPositionSizer()" /></div>
-              <div><label class="mut">Round-Trip Fee %</label><input class="inp" type="number" step="0.05" id="pFee" value="0.30" oninput="window.calcPositionSizer()" /></div>
+              <div><label class="mut">Capital</label><input class="inp" type="number" id="pCap" value="25000" oninput="window.calcSizer()" /></div>
+              <div><label class="mut">Risk % per Trade</label><input class="inp" type="number" step="0.5" id="pRisk" value="2" oninput="window.calcSizer()" /></div>
+              <div><label class="mut">Entry Price</label><input class="inp" type="number" step="0.05" id="pEntry" value="84.50" oninput="window.calcSizer()" /></div>
+              <div><label class="mut">Stop-Loss Price</label><input class="inp" type="number" step="0.05" id="pStop" value="80.50" oninput="window.calcSizer()" /></div>
+              <div><label class="mut">Target Price</label><input class="inp" type="number" step="0.05" id="pTgt" value="93.50" oninput="window.calcSizer()" /></div>
+              <div><label class="mut">Round-Trip Fee %</label><input class="inp" type="number" step="0.05" id="pFee" value="0.30" oninput="window.calcSizer()" /></div>
             </div>
             <div class="g3 card-s" style="text-align:center;">
               <div><div class="mut">Exact Shares</div><div class="xb tsm" id="oShares">0</div></div>
@@ -292,11 +301,10 @@
           </div>
 
           <div class="card stk-s">
-            <div class="row-b"><span class="st">Risk Guardrails Summary</span><span class="pill pg">Active</span></div>
-            <div class="txs">• <strong>Max Risk Rule:</strong> Never risk more than 1%–2% of total portfolio capital on a single setup.</div>
-            <div class="txs">• <strong>Fee-Adjusted Breakeven:</strong> Always factor in Thndr + EGX/MCDR round-trip fees (~0.30%) before taking partial profits.</div>
-            <div class="txs">• <strong>Limit Orders Only:</strong> Avoid market orders during the first 15 minutes of EGX or US open to prevent slippage.</div>
-            <div class="txs">• <strong>Audit Integrity:</strong> Every paper trade logged in TradePulse is immutable so you can measure true win-rate.</div>
+            <div class="row-b"><span class="st">Risk Guardrails</span><span class="pill pg">Active</span></div>
+            <div class="txs">• <strong>Max Risk Rule:</strong> Keep risk per trade at 1%–2% of total portfolio capital.</div>
+            <div class="txs">• <strong>Fee-Adjusted Breakeven:</strong> Account for ~0.30% EGX/Thndr round-trip costs before taking partial profits.</div>
+            <div class="txs">• <strong>Limit Orders:</strong> Use Limit Orders to avoid opening-bell slippage on EGX &amp; US sessions.</div>
           </div>
         </div>
       </section>
@@ -310,14 +318,17 @@
             <button class="seg-b" onclick="window.setMarket('Tadawul')">Tadawul</button>
           </div>
           <div class="row-b">
-            <span class="st">Watchlist &amp; Technicals</span>
-            <button class="btn btn-s btn-sm" onclick="window.refreshAll()">↻ Sync Live</button>
+            <div>
+              <span class="st">Watchlist &amp; Live Technicals</span>
+              <div class="mut" id="monStatusLbl">Tap Sync Live to fetch real Yahoo Native quotes</div>
+            </div>
+            <button class="btn btn-s btn-sm" onclick="window.globalRefresh()">↻ Sync Live</button>
           </div>
           <div id="watchList" class="stk"></div>
         </div>
       </section>
 
-      <!-- TAB 3: SIGNALS (DEFAULT ACTIVE TAB) -->
+      <!-- TAB 3: SIGNALS (DEFAULT ACTIVE) -->
       <section id="tab-signals" class="tab active">
         <div class="stk">
           <div class="seg">
@@ -325,22 +336,21 @@
             <button class="seg-b" id="subAudBtn" onclick="window.setSignalsSubtab('audit')">Audit Ledger</button>
           </div>
 
-          <!-- AI SIGNALS SUB-TAB -->
           <div id="paneIdeas" class="stk">
             <div class="card stk-s" style="background:linear-gradient(145deg,#FFFFFF,#EAF6EE);">
               <div class="row-b">
                 <div>
                   <div class="st">Multi-API Fusion Engine</div>
-                  <div class="mut" id="fusionSub">Parallel Consensus • 0 Data + 0 AI APIs</div>
+                  <div class="mut" id="fusionSub">Parallel Consensus • 1 Data + 0 AI APIs</div>
                 </div>
                 <button class="pill pg" style="cursor:pointer;" onclick="window.openSettings()">⚙ APIs</button>
               </div>
               <button class="btn btn-p btn-f" id="fusionBtn" onclick="window.runFusion()">⚡ Run Multi-API Fusion</button>
               <div class="stk-s">
-                <div class="stg"><span><strong>1. Market Data</strong> (Finnhub • AlphaV • Massive • Twelve • Yahoo)</span><span class="pill pn" id="st1">Idle</span></div>
+                <div class="stg"><span><strong>1. Market Data</strong> (Yahoo Native • Finnhub • AlphaV • Massive • Twelve)</span><span class="pill pn" id="st1">Idle</span></div>
                 <div class="stg"><span><strong>2. News &amp; Catalysts</strong> (NewsAPI • GNews)</span><span class="pill pn" id="st2">Idle</span></div>
                 <div class="stg"><span><strong>3. Multi-AI Synthesis</strong> (Gemini • Groq • OpenRouter • Others)</span><span class="pill pn" id="st3">Idle</span></div>
-                <div class="mut" id="pipeLog" style="font-size:10px;">Tap "Run Multi-API Fusion" to query live APIs or Paper Consensus.</div>
+                <div class="mut" id="pipeLog" style="font-size:10px;">Tap "Run Multi-API Fusion" to fetch live quotes, news, and AI consensus.</div>
               </div>
             </div>
 
@@ -365,7 +375,6 @@
             <div id="sellCards" class="stk"></div>
           </div>
 
-          <!-- AUDIT LEDGER SUB-TAB -->
           <div id="paneAudit" class="stk" style="display:none;">
             <div class="err-b"><strong>🔒 Immutable Audit Ledger:</strong> Logged paper trades cannot be edited or deleted so losses stay visible.</div>
             <div class="row-b">
@@ -396,23 +405,19 @@
         <div class="stk">
           <div class="card stk-s">
             <div class="row-b"><span class="st">1. Position Sizing Formula</span><span class="pill pg">Core Rule</span></div>
-            <div class="txs">Shares = (Capital × Risk%) ÷ (|Entry − Stop| + Fees). Sizing by stop distance keeps every loss identical regardless of stock price.</div>
+            <div class="txs">Shares = (Capital × Risk%) ÷ (|Entry − Stop| + Round-Trip Fees). Sizing by stop distance caps every loss at your exact risk budget.</div>
           </div>
           <div class="card stk-s">
             <div class="row-b"><span class="st">2. Net Risk-to-Reward (R:R)</span><span class="pill pg">Expectancy</span></div>
-            <div class="txs">Targeting at least <strong>1 : 2.0 Net R:R</strong> means you can be wrong 50% of the time and still grow your portfolio steadily.</div>
+            <div class="txs">Targeting <strong>1 : 2.0+ Net R:R</strong> lets you remain profitable even with a 45%–50% win rate.</div>
           </div>
           <div class="card stk-s">
-            <div class="row-b"><span class="st">3. RSI(14) &amp; SMA Confluence</span><span class="pill pi">Technicals</span></div>
-            <div class="txs">Price above SMA20 &amp; SMA50 confirms an uptrend. RSI between 45–65 shows healthy momentum; above 70 warns of overbought pullbacks.</div>
+            <div class="row-b"><span class="st">3. RSI(14) &amp; SMA20 / SMA50</span><span class="pill pi">Technicals</span></div>
+            <div class="txs">SMA20 above SMA50 confirms an uptrend. RSI(14) between 45–65 indicates healthy momentum; &gt;70 warns of overbought pullbacks.</div>
           </div>
           <div class="card stk-s">
-            <div class="row-b"><span class="st">4. EGX Thndr Fees &amp; Breakeven</span><span class="pill pw">Local Market</span></div>
-            <div class="txs">Factor in ~0.30% round-trip costs (brokerage + EGX + MCDR + FRA). A stock bought at 84.50 EGP needs 84.75 EGP just to break even.</div>
-          </div>
-          <div class="card stk-s">
-            <div class="row-b"><span class="st">5. Paper Trading Discipline</span><span class="pill pg">Mindset</span></div>
-            <div class="txs">Log every paper setup in the Audit Ledger before execution. Reviewing losing trades builds far more edge than chasing hot tickers.</div>
+            <div class="row-b"><span class="st">4. Thndr EGX Fees &amp; Breakeven</span><span class="pill pw">EGX Rules</span></div>
+            <div class="txs">Include ~0.30% round-trip costs (brokerage + EGX + MCDR + FRA). A buy at 84.50 EGP requires 84.75 EGP just to break even.</div>
           </div>
         </div>
       </section>
@@ -496,7 +501,7 @@
 
           <div class="card stk-s">
             <div class="st">Data Management &amp; APK Backup</div>
-            <button class="btn btn-s btn-f" onclick="window.forceResetCache()">🔄 Force Reset Cache (Keep Keys &amp; Ledger)</button>
+            <button class="btn btn-s btn-f" onclick="window.resetCache()">🔄 Force Reset Cache (Keep Keys &amp; Ledger)</button>
             <div class="g2">
               <button class="btn btn-s btn-sm" onclick="window.exportBackup()">💾 Export Backup (JSON)</button>
               <button class="btn btn-s btn-sm" onclick="document.getElementById('impFile').click()">📂 Import Backup (JSON)</button>
@@ -515,12 +520,12 @@
       'use strict';
 
       /* ============================================================
-         1. GLOBAL ERROR RECOVERY & SAFE STORAGE HELPERS
+         1. GLOBAL ERROR RECOVERY & SAFE STORAGE
          ============================================================ */
       function showFatalError(msg) {
         try {
-          var b = document.getElementById('errBanner');
-          var m = document.getElementById('errMsg');
+          var b = document.getElementById('errorBanner');
+          var m = document.getElementById('errorMsg');
           if (m) m.textContent = 'Runtime Error: ' + String(msg || 'Unknown error');
           if (b) b.style.display = 'block';
         } catch (e) {}
@@ -541,20 +546,18 @@
       };
 
       var KEYS = {
-        PROF: 'tp47_prof',
-        APIS: 'tp47_apis',
-        ORCH: 'tp47_orch',
-        LEDGER: 'tp47_ledger',
-        WL: 'tp47_wl'
+        PROF: 'tp48_prof',
+        APIS: 'tp48_apis',
+        ORCH: 'tp48_orch',
+        LEDGER: 'tp48_ledger',
+        WL: 'tp48_wl'
       };
 
       function safeLoad(k, fb) {
         try {
           var raw = localStorage.getItem(k);
           return raw ? JSON.parse(raw) : fb;
-        } catch (e) {
-          return fb;
-        }
+        } catch (e) { return fb; }
       }
 
       function safeSave(k, v) {
@@ -585,14 +588,43 @@
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       }
 
+      function isNativeCapHttp() {
+        return !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp && typeof window.Capacitor.Plugins.CapacitorHttp.get === 'function');
+      }
+
       /* ============================================================
-         2. API DEBUG CONSOLE
+         2. NATIVE CAPACITORHTTP HELPER (BYPASSES WEBVIEW CORS)
+         ============================================================ */
+      async function nativeFetchJson(url, headers) {
+        var reqHeaders = Object.assign({
+          'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
+          'Accept': 'application/json'
+        }, headers || {});
+
+        if (isNativeCapHttp()) {
+          var res = await window.Capacitor.Plugins.CapacitorHttp.get({ url: url, headers: reqHeaders });
+          var ok = res && res.status >= 200 && res.status < 300;
+          var data = res ? res.data : null;
+          if (typeof data === 'string') {
+            try { data = JSON.parse(data); } catch (e) {}
+          }
+          return { ok: ok, status: (res && res.status) || 0, data: data, native: true };
+        }
+
+        var r = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        var j = null;
+        try { j = await r.json(); } catch (e) {}
+        return { ok: r.ok, status: r.status, data: j, native: false };
+      }
+
+      /* ============================================================
+         3. API DEBUG CONSOLE
          ============================================================ */
       var debugLogs = [];
       function logDbg(prov, msg, lvl, ms) {
         var lat = typeof ms === 'number' ? ' (' + ms + 'ms)' : '';
         debugLogs.unshift({ ts: nowTime(), prov: prov, txt: String(msg) + lat, lvl: lvl || 'info' });
-        if (debugLogs.length > 50) debugLogs.pop();
+        if (debugLogs.length > 60) debugLogs.pop();
         renderDebug();
       }
 
@@ -619,23 +651,20 @@
             var j = JSON.parse(t);
             var m = (j && j.error && j.error.message) || j.message || j.detail || t.slice(0, 100);
             return 'HTTP ' + res.status + ' — ' + String(m).slice(0, 100);
-          } catch (e) {
-            return 'HTTP ' + res.status + ' — ' + t.slice(0, 100);
-          }
-        } catch (e) {
-          return 'HTTP ' + (res ? res.status : 'ERR');
-        }
+          } catch (e) { return 'HTTP ' + res.status + ' — ' + t.slice(0, 100); }
+        } catch (e) { return 'HTTP ' + (res ? res.status : 'ERR'); }
       }
 
       /* ============================================================
-         3. SAFE SCHEMA MIGRATION & DEFAULT STATE
+         4. SEAMLESS MIGRATION & DEFAULT STATE
          ============================================================ */
       var DEF_PROFILE = { exp: 'Intermediate', market: 'EGX', risk: 'Medium', budget: 'Free Only' };
       var DEF_APIS = [
+        { id: 'yahoo', grp: 'data', name: 'Yahoo Finance Native', desc: 'Free live EGX (.CA), Tadawul (.SR) & US via CapacitorHttp (no key)', key: '', noKey: true, on: true, st: 'idle' },
         { id: 'finnhub', grp: 'data', name: 'Finnhub', desc: 'US quotes & financials', key: '', on: true, st: 'idle' },
         { id: 'alphavantage', grp: 'data', name: 'Alpha Vantage', desc: 'Global quotes & indicators', key: '', on: true, st: 'idle' },
         { id: 'massive', grp: 'data', name: 'Massive (Polygon.io)', desc: 'Aggregates & prev-close bars', key: '', on: true, st: 'idle' },
-        { id: 'twelvedata', grp: 'data', name: 'Twelve Data', desc: 'EGX (.CA / exchange=EGX), Tadawul (.SR) & US', key: '', on: true, st: 'idle' },
+        { id: 'twelvedata', grp: 'data', name: 'Twelve Data', desc: 'EGX, Tadawul & US quotes', key: '', on: true, st: 'idle' },
         { id: 'newsapi', grp: 'data', name: 'NewsAPI', desc: 'Global & local business headlines', key: '', on: true, st: 'idle' },
         { id: 'gnews', grp: 'data', name: 'GNews (gnews.io)', desc: 'Live EGX, Tadawul & US stock headlines', key: '', on: true, st: 'idle' },
         { id: 'gemini', grp: 'ai', name: 'Google Gemini', desc: 'Comma-separated keys + auto-probe text models', key: '', on: true, model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro'], st: 'idle' },
@@ -646,8 +675,16 @@
         { id: 'custom_ai', grp: 'ai', name: 'Custom AI Provider', desc: 'OpenAI-compatible Base URL + Model + Key', key: '', on: false, baseUrl: 'https://api.example.com/v1/chat/completions', model: 'custom-model', models: [], st: 'idle' }
       ];
 
+      function firstSaved(keys, fb) {
+        for (var i = 0; i < keys.length; i++) {
+          var v = safeLoad(keys[i], null);
+          if (v !== null && v !== undefined) return v;
+        }
+        return fb;
+      }
+
       function migrateProfile() {
-        var raw = safeLoad(KEYS.PROF, null) || safeLoad('tp43_prof', null) || safeLoad('tp_v41_profile', null) || {};
+        var raw = firstSaved([KEYS.PROF, 'tp47_prof', 'tp46_prof', 'tp45_prof', 'tp43_prof', 'tp_v41_profile'], {}) || {};
         var merged = {
           exp: raw.exp || DEF_PROFILE.exp,
           market: (raw.market === 'EGX' || raw.market === 'US' || raw.market === 'Tadawul') ? raw.market : DEF_PROFILE.market,
@@ -659,7 +696,7 @@
       }
 
       function migrateApis() {
-        var saved = safeLoad(KEYS.APIS, null) || safeLoad('tp43_apis', null) || safeLoad('tp_v41_apis', null) || [];
+        var saved = firstSaved([KEYS.APIS, 'tp47_apis', 'tp46_apis', 'tp45_apis', 'tp43_apis', 'tp_v41_apis'], []);
         if (!Array.isArray(saved)) saved = [];
         var merged = DEF_APIS.map(function (def) {
           var ex = saved.find(function (x) { return x && x.id === def.id; });
@@ -693,24 +730,28 @@
             { sym: 'NVDA', disp: 'NVDA', name: 'NVIDIA Corp.', price: 138.40, chg: 2.15, vol: '198.4M', s20: 132.10, s50: 126.40, rsi: 65, src: 'Paper' },
             { sym: 'MSFT', disp: 'MSFT', name: 'Microsoft Corp.', price: 432.50, chg: 0.72, vol: '19.3M', s20: 425.00, s50: 418.20, rsi: 57, src: 'Paper' },
             { sym: 'AMZN', disp: 'AMZN', name: 'Amazon.com', price: 223.80, chg: 1.18, vol: '33.6M', s20: 217.40, s50: 208.90, rsi: 63, src: 'Paper' },
-            { sym: 'TSLA', disp: 'TSLA', name: 'Tesla Inc.', price: 421.20, chg: -1.40, vol: '78.5M', s20: 409.00, s50: 368.50, rsi: 68, src: 'Paper' },
-            { sym: 'META', disp: 'META', name: 'Meta Platforms', price: 602.40, chg: 1.05, vol: '12.1M', s20: 589.20, s50: 571.60, rsi: 60, src: 'Paper' }
+            { sym: 'META', disp: 'META', name: 'Meta Platforms', price: 602.40, chg: 1.05, vol: '12.1M', s20: 589.20, s50: 571.60, rsi: 60, src: 'Paper' },
+            { sym: 'TSLA', disp: 'TSLA', name: 'Tesla Inc.', price: 421.20, chg: -1.40, vol: '78.5M', s20: 409.00, s50: 368.50, rsi: 68, src: 'Paper' }
           ],
           Tadawul: [
             { sym: '2222.SR', disp: '2222.SR', name: 'Saudi Aramco', price: 28.40, chg: 0.35, vol: '14.5M', s20: 28.10, s50: 27.95, rsi: 52, src: 'Paper' },
             { sym: '1120.SR', disp: '1120.SR', name: 'Al Rajhi Bank', price: 94.20, chg: 1.50, vol: '4.8M', s20: 91.60, s50: 89.10, rsi: 63, src: 'Paper' },
             { sym: '2010.SR', disp: '2010.SR', name: 'SABIC', price: 71.80, chg: -0.60, vol: '1.7M', s20: 72.90, s50: 74.10, rsi: 44, src: 'Paper' },
-            { sym: '7010.SR', disp: '7010.SR', name: 'stc Telecom', price: 40.60, chg: 0.50, vol: '3.1M', s20: 40.10, s50: 39.40, rsi: 56, src: 'Paper' }
+            { sym: '7010.SR', disp: '7010.SR', name: 'stc Telecom', price: 40.60, chg: 0.50, vol: '3.1M', s20: 40.10, s50: 39.40, rsi: 56, src: 'Paper' },
+            { sym: '1180.SR', disp: '1180.SR', name: 'SNB Bank', price: 34.50, chg: 0.90, vol: '6.2M', s20: 33.80, s50: 33.10, rsi: 58, src: 'Paper' },
+            { sym: '2082.SR', disp: '2082.SR', name: 'ACWA Power', price: 398.00, chg: 1.30, vol: '0.5M', s20: 389.00, s50: 376.00, rsi: 61, src: 'Paper' }
           ]
         };
       }
 
       var profile = migrateProfile();
       var apiList = migrateApis();
-      var orchMode = safeLoad(KEYS.ORCH, safeLoad('tp43_orch', 'parallel'));
+      var orchMode = firstSaved([KEYS.ORCH, 'tp47_orch', 'tp46_orch', 'tp45_orch', 'tp43_orch'], 'parallel');
       if (orchMode !== 'parallel' && orchMode !== 'sequential') orchMode = 'parallel';
-      var ledger = safeLoad(KEYS.LEDGER, safeLoad('tp43_ledger', []));
+      safeSave(KEYS.ORCH, orchMode);
+      var ledger = firstSaved([KEYS.LEDGER, 'tp47_ledger', 'tp46_ledger', 'tp45_ledger', 'tp43_ledger'], []);
       if (!Array.isArray(ledger)) ledger = [];
+      safeSave(KEYS.LEDGER, ledger);
       var watchlists = safeLoad(KEYS.WL, defWatchlists());
       if (!watchlists || !watchlists.EGX || !watchlists.US || !watchlists.Tadawul) watchlists = defWatchlists();
 
@@ -720,7 +761,7 @@
       var liveNewsCache = null;
 
       /* ============================================================
-         4. CURATED DISTINCT STOCK POOLS PER MARKET & TIMEFRAME
+         5. DISTINCT STOCK POOLS PER MARKET & TIMEFRAME
          ============================================================ */
       var TFS = [
         { id: 'Daily', h: '1–2 Days' },
@@ -753,7 +794,7 @@
             buy: [
               mk('SWDY', 'Elsewedy Electric', 80, '85.50–87.50', '94.00', '82.00', 'Weekly breakout supported by export cable backlog.'),
               mk('EFID', 'Edita Food', 76, '28.20–29.00', '31.50', '27.00', 'Clean weekly swing rebound off 20-day support.'),
-              mk('EFIH', 'e-finance', 75, '20.50–21.20', '23.40', '19.60', 'Digital tax & cloud revenue momentum on weekly chart.')
+              mk('ORAS', 'Orascom Constr.', 75, '285–295', '320', '272', 'USD-linked regional EPC backlog supporting weekly trend.')
             ],
             sell: [
               mk('ORWE', 'Oriental Weavers', 71, '23.40', '21.50', '24.50', 'Fading weekly bounce under SMA20 resistance.'),
@@ -769,27 +810,27 @@
             ],
             sell: [
               mk('JUFO', 'Juhayna Food', 70, '26.50', '23.50', '28.20', 'Input inflation pressuring monthly gross margins.'),
-              mk('ISPH', 'Ibnsina Pharma', 68, '5.10', '4.55', '5.45', 'Financing costs weighing on near-term net income.'),
-              mk('GBCO', 'GB Corp', 67, '14.80', '13.20', '15.80', 'Auto demand normalization following repricing.')
+              mk('CLHO', 'Cleopatra Hosp.', 68, '7.40', '6.60', '7.85', 'Short-term valuation stretch after earnings run.'),
+              mk('EAST', 'Eastern Company', 67, '28.50', '25.50', '30.20', 'Volume normalization following excise adjustments.')
             ]
           },
           Quarterly: {
             buy: [
-              mk('EKHOA', 'Egypt Kuwait Holding', 78, '0.78–0.82', '0.94', '0.73', 'USD-denominated earnings hedge over a 3-month horizon.'),
+              mk('MFPC', 'MOPCO Fertilizers', 80, '42.00–44.50', '52.00', '38.50', 'USD export revenue & strong quarterly cash flow.'),
               mk('SWDY', 'Elsewedy Electric', 81, '84.00–88.00', '104.00', '78.50', 'Multi-billion regional turnkey backlog visibility.'),
-              mk('ORWE', 'Oriental Weavers', 75, '22.50–23.80', '27.50', '20.80', 'Quarterly export volume recovery & cash dividend support.')
+              mk('ORAS', 'Orascom Constr.', 77, '280–295', '345', '260', 'Quarterly dividend yield & USD infrastructure pipeline.')
             ],
             sell: [
-              mk('EAST', 'Eastern Company', 69, '28.50', '25.00', '30.50', 'Volume elasticity pressure after excise adjustments.'),
-              mk('ADIB', 'ADIB Egypt', 66, '41.00', '36.50', '43.80', 'Net interest margin peaking into rate-cut cycle.'),
-              mk('CIEB', 'Credit Agricole EG', 65, '21.50', '19.20', '22.90', 'Slower quarterly loan growth vs tier-1 peers.')
+              mk('AMOC', 'Alex Mineral Oils', 69, '8.90', '7.80', '9.60', 'Refining crack-spread compression risk.'),
+              mk('PHDC', 'Palm Hills', 67, '6.40', '5.50', '6.95', 'Higher financing costs over 3-month window.'),
+              mk('ESRS', 'Ezz Steel', 66, '104.50', '92.00', '112.00', 'Steel margin normalization risk.')
             ]
           },
           'Semi-Annual': {
             buy: [
               mk('MFPC', 'MOPCO Fertilizers', 80, '42.00–44.50', '54.00', '38.50', '6M USD export revenue & strong free cash flow.'),
-              mk('CIEB', 'Credit Agricole EG', 78, '20.50–21.80', '26.50', '18.80', 'High ROE + attractive 6M cash dividend yield.'),
-              mk('ADIB', 'ADIB Egypt', 77, '39.50–41.50', '49.50', '36.00', 'Fastest Islamic retail & SME balance-sheet growth.')
+              mk('ABUK', 'Abu Qir Fertilizers', 78, '56.50–59.00', '71.00', '51.50', 'High cash dividend yield over 6M horizon.'),
+              mk('CLHO', 'Cleopatra Hosp.', 76, '7.10–7.45', '9.00', '6.50', 'Defensive healthcare bed-expansion growth.')
             ],
             sell: [
               mk('HRHO', 'EFG Holding', 67, '22.80', '19.00', '24.80', 'Cyclicality risk if regional IPO pipeline slows.'),
@@ -961,7 +1002,76 @@
       };
 
       /* ============================================================
-         5. HEADER, SESSIONS & NAVIGATION
+         6. YAHOO FINANCE NATIVE CHART & TECHNICALS ENGINE
+         ============================================================ */
+      function normalizeYahooSymbol(symbol, market) {
+        var s = String(symbol || '').trim().toUpperCase();
+        if (!s) return '';
+        if (market === 'EGX') return s.endsWith('.CA') ? s : (s + '.CA');
+        if (market === 'Tadawul') return s.endsWith('.SR') ? s : (s + '.SR');
+        return s.replace(/\.(CA|SR)$/i, '');
+      }
+
+      function calcSma(arr, n) {
+        if (!arr || !arr.length) return 0;
+        var sl = arr.slice(-Math.min(n, arr.length));
+        return +(sl.reduce(function (s, v) { return s + v; }, 0) / sl.length).toFixed(2);
+      }
+
+      function calcRsi14(arr) {
+        if (!arr || arr.length < 15) return 50;
+        var g = 0, l = 0;
+        for (var i = arr.length - 14; i < arr.length; i++) {
+          var d = arr[i] - arr[i - 1];
+          if (d >= 0) g += d; else l -= d;
+        }
+        if (l === 0) return 100;
+        return Math.round(100 - (100 / (1 + (g / 14) / (l / 14))));
+      }
+
+      function fmtVol(v) {
+        if (!v || isNaN(v)) return '--';
+        if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+        if (v >= 1e3) return (v / 1e3).toFixed(0) + 'K';
+        return String(v);
+      }
+
+      async function fetchYahooChart(symbol, market) {
+        var enc = encodeURIComponent(normalizeYahooSymbol(symbol, market));
+        var hosts = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
+        for (var hi = 0; hi < hosts.length; hi++) {
+          try {
+            var url = hosts[hi] + '/v8/finance/chart/' + enc + '?range=3mo&interval=1d';
+            var r = await nativeFetchJson(url);
+            if (!r.ok || !r.data || !r.data.chart || !r.data.chart.result || !r.data.chart.result[0]) continue;
+            var res = r.data.chart.result[0];
+            var q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
+            var closes = (q.close || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
+            var vols = (q.volume || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
+            var meta = res.meta || {};
+            var price = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : (closes.length ? closes[closes.length - 1] : 0);
+            var prev = typeof meta.chartPreviousClose === 'number' ? meta.chartPreviousClose : (closes.length > 1 ? closes[closes.length - 2] : price);
+            if (!price || price <= 0) continue;
+            var chg = prev > 0 ? ((price - prev) / prev) * 100 : 0;
+            var vol = typeof meta.regularMarketVolume === 'number' ? meta.regularMarketVolume : (vols.length ? vols[vols.length - 1] : 0);
+            return {
+              symbol: normalizeYahooSymbol(symbol, market),
+              price: +price.toFixed(2),
+              prevClose: +prev.toFixed(2),
+              changePct: +chg.toFixed(2),
+              volume: fmtVol(vol),
+              sma20: calcSma(closes, 20),
+              sma50: calcSma(closes, 50),
+              rsi14: calcRsi14(closes),
+              native: r.native
+            };
+          } catch (e) {}
+        }
+        return null;
+      }
+
+      /* ============================================================
+         7. HEADER, SESSIONS & NAVIGATION
          ============================================================ */
       function getSessions() {
         var now = new Date();
@@ -972,9 +1082,9 @@
           return days.indexOf(loc.getDay()) !== -1 && m >= startMin && m < endMin;
         }
         return {
-          EGX: isOpen(2, [0, 1, 2, 3, 4], 600, 870),       // Sun-Thu 10:00-14:30 Cairo (UTC+2)
-          US: isOpen(0, [1, 2, 3, 4, 5], 870, 1260),       // Mon-Fri 14:30-21:00 UTC
-          Tadawul: isOpen(0, [0, 1, 2, 3, 4], 420, 720)    // Sun-Thu 07:00-12:00 UTC
+          EGX: isOpen(2, [0, 1, 2, 3, 4], 600, 870),
+          US: isOpen(0, [1, 2, 3, 4, 5], 870, 1260),
+          Tadawul: isOpen(3, [0, 1, 2, 3, 4], 600, 900)
         };
       }
 
@@ -985,6 +1095,13 @@
         if (pi) pi.innerHTML = '<span>EGX30 ' + tag(s.EGX) + '</span><span>US ' + tag(s.US) + '</span><span>Tadawul ' + tag(s.Tadawul) + '</span>';
         var ls = $('lastSynced');
         if (ls) ls.textContent = 'Last synced: ' + nowTime();
+
+        var rbMode = $('runtimeModeBadge');
+        if (rbMode) {
+          var nat = isNativeCapHttp();
+          rbMode.textContent = nat ? 'CapacitorHttp Ready' : 'Web Mode';
+          rbMode.className = 'pill ' + (nat ? 'pg' : 'pn');
+        }
 
         var list = watchlists[activeMkt] || [];
         var avg = list.length ? Math.round(list.reduce(function (a, b) { return a + (Number(b.rsi) || 50); }, 0) / list.length) : 50;
@@ -997,12 +1114,16 @@
       }
 
       function getActiveApis(grp) {
-        return apiList.filter(function (a) { return a.grp === grp && a.on && a.key && a.key.trim().length > 3; });
+        return apiList.filter(function (a) {
+          return a.grp === grp && a.on && (a.noKey || (a.key && a.key.trim().length > 3));
+        });
       }
 
       function updateHeaderBadges() {
         var hp = $('hdrProfile');
         if (hp) hp.textContent = profile.exp + ' • ' + activeMkt + ' • ' + profile.risk + ' Risk';
+        var pps = $('planProfSummary');
+        if (pps) pps.textContent = profile.exp + ' • ' + (activeMkt === 'EGX' ? 'EGX (Thndr)' : activeMkt) + ' • ' + profile.risk + ' Risk';
         var d = getActiveApis('data').length;
         var ai = getActiveApis('ai').length;
         var bc = $('apiCntBadge');
@@ -1041,7 +1162,7 @@
         if (pc) pc.textContent = m === 'EGX' ? 'EGP' : m === 'US' ? 'USD' : 'SAR';
         var pf = $('pFee');
         if (pf) pf.value = m === 'EGX' ? '0.30' : '0.10';
-        window.calcPositionSizer();
+        window.calcSizer();
         updateHeaderBadges();
         updatePulse();
         renderWatchlist();
@@ -1065,9 +1186,9 @@
       };
 
       /* ============================================================
-         6. PLAN TAB: THNDR POSITION SIZER
+         8. PLAN TAB: THNDR POSITION SIZER
          ============================================================ */
-      window.calcPositionSizer = function () {
+      window.calcSizer = function () {
         var cap = parseFloat(($('pCap') && $('pCap').value) || '0') || 0;
         var rp = parseFloat(($('pRisk') && $('pRisk').value) || '0') || 0;
         var en = parseFloat(($('pEntry') && $('pEntry').value) || '0') || 0;
@@ -1091,49 +1212,29 @@
         if ($('oRRWarn')) $('oRRWarn').style.display = (netRR > 0 && netRR < 1.5) ? 'block' : 'none';
       };
 
+      window.loadIntoSizer = function (idx) {
+        var list = watchlists[activeMkt] || [];
+        var s = list[idx];
+        if (!s) return;
+        var p = Number(s.price) || 0;
+        if ($('pEntry')) $('pEntry').value = p.toFixed(2);
+        if ($('pStop')) $('pStop').value = (p * 0.95).toFixed(2);
+        if ($('pTgt')) $('pTgt').value = (p * 1.11).toFixed(2);
+        if ($('sizerTickerLbl')) $('sizerTickerLbl').textContent = 'Loaded ' + s.disp + ' (' + p.toFixed(2) + ') • Round-trip fees included';
+        window.calcSizer();
+        window.switchTab('plan');
+        toast('Loaded ' + s.disp + ' into Position Sizer ✓');
+      };
+
       /* ============================================================
-         7. MONITOR TAB & LIVE MARKET DATA FETCHER
+         9. MONITOR TAB & GLOBAL REFRESH
          ============================================================ */
-      function calcSma(arr, n) {
-        if (!arr || !arr.length) return 0;
-        var sl = arr.slice(-Math.min(n, arr.length));
-        return +(sl.reduce(function (s, v) { return s + v; }, 0) / sl.length).toFixed(2);
-      }
-
-      function calcRsi14(arr) {
-        if (!arr || arr.length < 15) return 50;
-        var g = 0, l = 0;
-        for (var i = arr.length - 14; i < arr.length; i++) {
-          var d = arr[i] - arr[i - 1];
-          if (d >= 0) g += d; else l -= d;
-        }
-        if (l === 0) return 100;
-        return Math.round(100 - (100 / (1 + (g / 14) / (l / 14))));
-      }
-
-      async function fetchYahooChart(sym) {
-        var t0 = performance.now();
-        var r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=3mo&interval=1d');
-        var ms = Math.round(performance.now() - t0);
-        if (!r.ok) { logDbg('Yahoo', sym + ': ' + (await parseErr(r)), 'err', ms); return null; }
-        var j = await r.json();
-        var res = j && j.chart && j.chart.result && j.chart.result[0];
-        if (!res) return null;
-        var closes = ((res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
-        var meta = res.meta || {};
-        var price = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : (closes.length ? closes[closes.length - 1] : 0);
-        var prev = typeof meta.chartPreviousClose === 'number' ? meta.chartPreviousClose : (closes.length > 1 ? closes[closes.length - 2] : price);
-        var chg = prev > 0 ? ((price - prev) / prev) * 100 : 0;
-        logDbg('Yahoo', sym + ' = ' + price.toFixed(2) + ' (' + closes.length + 'd)', 'ok', ms);
-        return { price: +price.toFixed(2), chg: +chg.toFixed(2), s20: calcSma(closes, 20), s50: calcSma(closes, 50), rsi: calcRsi14(closes) };
-      }
-
       function renderWatchlist() {
         var el = $('watchList');
         if (!el) return;
         var list = watchlists[activeMkt] || [];
         var cur = activeMkt === 'EGX' ? 'EGP' : activeMkt === 'US' ? 'USD' : 'SAR';
-        el.innerHTML = list.map(function (s) {
+        el.innerHTML = list.map(function (s, idx) {
           var bull = s.s20 >= s.s50;
           var rl = s.rsi >= 70 ? 'Overbought' : s.rsi <= 30 ? 'Oversold' : 'Neutral';
           return '<div class="card stk-s">' +
@@ -1149,68 +1250,95 @@
               '<div><div class="mut">RSI(14)</div><div class="txs xb">' + s.rsi + ' (' + rl + ')</div></div>' +
             '</div>' +
             '<div class="ptrack"><div class="pfill" style="width:' + Math.min(100, Math.max(5, s.rsi)) + '%;background:' + (s.rsi >= 70 ? 'var(--sell)' : s.rsi <= 30 ? 'var(--info)' : 'var(--accent)') + ';"></div></div>' +
+            '<button class="btn btn-s btn-sm btn-f" onclick="window.loadIntoSizer(' + idx + ')">📐 Load into Sizer</button>' +
           '</div>';
         }).join('');
       }
 
-      window.refreshAll = async function () {
-        var btn = $('refreshBtn');
-        if (btn && btn.classList.contains('spin')) return;
-        if (btn) btn.classList.add('spin');
-        var list = watchlists[activeMkt] || [];
-        var liveCnt = 0;
+      async function syncMarketWatchlist(mkt) {
+        var list = watchlists[mkt] || [];
+        var yahooOn = apiList.some(function (a) { return a.id === 'yahoo' && a.on; });
         var fh = apiList.find(function (a) { return a.id === 'finnhub' && a.on && a.key; });
         var td = apiList.find(function (a) { return a.id === 'twelvedata' && a.on && a.key; });
+        var cur = mkt === 'EGX' ? 'EGP' : mkt === 'US' ? 'USD' : 'SAR';
+        var liveQuotes = [];
+        var t0 = performance.now();
 
-        if (navigator.onLine && list.length) {
-          for (var i = 0; i < Math.min(3, list.length); i++) {
-            var item = list[i];
-            var got = false;
-            try {
-              var y = await fetchYahooChart(item.sym);
-              if (y && y.price > 0) {
-                item.price = y.price; item.chg = y.chg; item.s20 = y.s20; item.s50 = y.s50; item.rsi = y.rsi; item.src = 'Yahoo Live';
-                liveCnt++; got = true;
-              }
-            } catch (e) {}
+        if (!navigator.onLine || !list.length) return { count: 0, quotes: [], yahooCount: 0 };
 
-            if (!got && activeMkt === 'US' && fh) {
-              try {
-                var r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(item.sym) + '&token=' + encodeURIComponent(fh.key));
-                if (r.ok) {
-                  var q = await r.json();
-                  if (q && q.c > 0) { item.price = +q.c.toFixed(2); item.chg = +(q.dp || 0).toFixed(2); item.src = 'Finnhub Live'; liveCnt++; got = true; }
-                }
-              } catch (e) {}
-            }
-
-            if (!got && td) {
-              try {
-                var u = activeMkt === 'EGX'
-                  ? 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.disp) + '&exchange=EGX&apikey=' + encodeURIComponent(td.key)
-                  : 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.sym) + '&apikey=' + encodeURIComponent(td.key);
-                var r2 = await fetch(u);
-                if (r2.ok) {
-                  var q2 = await r2.json();
-                  if (q2 && q2.price) { item.price = +parseFloat(q2.price).toFixed(2); item.src = 'TwelveData Live'; liveCnt++; got = true; }
-                }
-              } catch (e) {}
+        var yahooCount = 0;
+        var tasks = list.map(async function (item) {
+          var got = false;
+          if (yahooOn) {
+            var y = await fetchYahooChart(item.sym, mkt);
+            if (y && y.price > 0) {
+              item.price = y.price; item.chg = y.changePct; item.vol = y.volume;
+              item.s20 = y.sma20; item.s50 = y.sma50; item.rsi = y.rsi14;
+              item.src = y.native ? 'Yahoo Native' : 'Yahoo Live';
+              yahooCount++; got = true;
+              liveQuotes.push({ ticker: item.disp, price: y.price, chgPct: y.changePct, sma20: y.sma20, sma50: y.sma50, rsi14: y.rsi14, src: 'Yahoo' });
             }
           }
+          if (!got && mkt === 'US' && fh) {
+            try {
+              var r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(item.sym) + '&token=' + encodeURIComponent(fh.key));
+              if (r.ok) {
+                var q = await r.json();
+                if (q && q.c > 0) {
+                  item.price = +q.c.toFixed(2); item.chg = +(q.dp || 0).toFixed(2); item.src = 'Finnhub Live'; got = true;
+                  liveQuotes.push({ ticker: item.disp, price: item.price, chgPct: item.chg, src: 'Finnhub' });
+                }
+              }
+            } catch (e) {}
+          }
+          if (!got && td) {
+            try {
+              var u = mkt === 'EGX'
+                ? 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.disp) + '&exchange=EGX&apikey=' + encodeURIComponent(td.key)
+                : 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.sym) + '&apikey=' + encodeURIComponent(td.key);
+              var r2 = await fetch(u);
+              if (r2.ok) {
+                var q2 = await r2.json();
+                if (q2 && q2.price) {
+                  item.price = +parseFloat(q2.price).toFixed(2); item.src = 'TwelveData Live'; got = true;
+                  liveQuotes.push({ ticker: item.disp, price: item.price, src: 'TwelveData' });
+                }
+              }
+            } catch (e) {}
+          }
+        });
+
+        await Promise.all(tasks);
+        var ms = Math.round(performance.now() - t0);
+        if (yahooCount > 0) {
+          var first = list[0];
+          logDbg('Yahoo ' + (isNativeCapHttp() ? 'Native' : 'Web') + ' (' + mkt + ')', 'Live ' + yahooCount + '/' + list.length + ' tickers • ' + first.sym + ' ' + first.price.toFixed(2) + ' ' + cur, 'ok', ms);
+        } else if (yahooOn) {
+          logDbg('Yahoo (' + mkt + ')', isNativeCapHttp() ? 'No live response from Yahoo' : 'Blocked by browser CORS (build APK for CapacitorHttp)', 'warn', ms);
         }
+
         safeSave(KEYS.WL, watchlists);
         renderWatchlist();
         updatePulse();
-        var dm = $('dataModeBadge');
-        if (dm) dm.textContent = liveCnt ? 'LIVE DATA (' + liveCnt + ')' : 'FREE DATA';
+        return { count: liveQuotes.length, quotes: liveQuotes, yahooCount: yahooCount };
+      }
+
+      window.globalRefresh = async function () {
+        var btn = $('refreshBtn');
+        if (btn && btn.classList.contains('spin')) return;
+        if (btn) btn.classList.add('spin');
+        var res = await syncMarketWatchlist(activeMkt);
+        if ($('monStatusLbl')) {
+          $('monStatusLbl').textContent = res.count ? ('Live ' + res.count + ' quotes synced at ' + nowTime()) : 'Paper Snapshot (build APK for CapacitorHttp EGX)';
+        }
         setTimeout(function () {
           if (btn) btn.classList.remove('spin');
-          toast(liveCnt ? 'Synced ' + liveCnt + ' live quotes ✓' : 'Synced Paper Snapshot (' + nowTime() + ')');
-        }, 300);
+          toast(res.count ? ('Synced ' + res.count + ' live ' + activeMkt + ' quotes ✓') : 'Synced Paper Snapshot (' + nowTime() + ')');
+        }, 250);
       };
 
       /* ============================================================
-         8. SETTINGS MODAL & MULTI-API HUB
+         10. SETTINGS MODAL & MULTI-API HUB
          ============================================================ */
       window.openSettings = function () {
         if ($('prExp')) $('prExp').value = profile.exp;
@@ -1265,6 +1393,10 @@
       function renderApiHub() {
         function card(a) {
           var dc = a.st === 'ok' ? 'dg' : a.st === 'err' ? 'da' : 'dgr';
+          var keyRow = a.noKey
+            ? '<div class="row-b"><span class="pill ' + (isNativeCapHttp() ? 'pg' : 'pi') + '">' + (isNativeCapHttp() ? 'Native CapacitorHttp Active' : 'Web Fetch Fallback') + '</span><button type="button" class="btn btn-s btn-sm" onclick="window.testApi(\'yahoo\')">Test EGX</button></div>'
+            : '<div class="row" style="gap:6px;"><input class="inp" type="password" id="k-' + a.id + '" value="' + (a.key || '') + '" placeholder="Paste API Key..." /><button type="button" class="btn btn-s btn-sm" onclick="window.visKey(\'' + a.id + '\')">👁</button><button type="button" class="btn btn-s btn-sm" onclick="window.testApi(\'' + a.id + '\')">Test</button></div>';
+
           var modelSection = '';
           if (a.grp === 'ai' && a.id !== 'custom_ai') {
             var chips = (a.models || []).slice(0, 10).map(function (m) {
@@ -1288,12 +1420,7 @@
               '<div class="row" style="gap:6px;min-width:0;"><span class="sdot ' + dc + '"></span><div style="min-width:0;"><div class="txs xb">' + a.name + '</div><div class="mut" style="font-size:9.5px;">' + a.desc + '</div></div></div>' +
               '<label class="sw"><input type="checkbox"' + (a.on ? ' checked' : '') + ' onchange="window.togApi(\'' + a.id + '\',this.checked)" /><span class="sl"></span></label>' +
             '</div>' +
-            '<div class="row" style="gap:6px;">' +
-              '<input class="inp" type="password" id="k-' + a.id + '" value="' + (a.key || '') + '" placeholder="Paste API Key..." />' +
-              '<button type="button" class="btn btn-s btn-sm" onclick="window.visKey(\'' + a.id + '\')">👁</button>' +
-              '<button type="button" class="btn btn-s btn-sm" onclick="window.testApi(\'' + a.id + '\')">Test</button>' +
-            '</div>' +
-            modelSection + customSection +
+            keyRow + modelSection + customSection +
           '</div>';
         }
         if ($('apiDataBox')) $('apiDataBox').innerHTML = apiList.filter(function (a) { return a.grp === 'data'; }).map(card).join('');
@@ -1338,7 +1465,7 @@
       };
 
       /* ============================================================
-         9. AI ENGINE CALLERS, AUTO-PROBE & JSON EXTRACTOR
+         11. AI ENGINE CALLERS, AUTO-PROBE & JSON EXTRACTOR
          ============================================================ */
       function chatUrl(a) {
         if (a.id === 'groq') return 'https://api.groq.com/openai/v1/chat/completions';
@@ -1389,9 +1516,7 @@
               }
               logDbg('Gemini', res.err + ' [' + mods[mi] + ', Key #' + (ki + 1) + ']', 'err', res.ms);
               if (res.status !== 404 && res.status !== 429) break;
-            } catch (e) {
-              logDbg('Gemini', 'Network/CORS error (' + mods[mi] + ')', 'err');
-            }
+            } catch (e) { logDbg('Gemini', 'Network/CORS error (' + mods[mi] + ')', 'err'); }
           }
         }
         return { ok: false, text: '' };
@@ -1420,9 +1545,7 @@
           }
           if (end === -1) return null;
           return JSON.parse(clean.slice(start, end + 1));
-        } catch (e) {
-          return null;
-        }
+        } catch (e) { return null; }
       }
 
       window.fetchModels = async function (id) {
@@ -1446,7 +1569,6 @@
               var nm = (m.name || '').replace(/^models\//, '').toLowerCase();
               return !bad.some(function (b) { return nm.indexOf(b) !== -1; });
             }).map(function (m) { return m.name.replace(/^models\//, ''); });
-
             a.models = list;
             logDbg('Gemini', 'Found ' + list.length + ' text models. Probing top 6...', 'ok', ms);
             var okMod = null;
@@ -1517,13 +1639,18 @@
       window.testApi = async function (id) {
         window.saveApis(true);
         var a = apiList.find(function (x) { return x.id === id; });
-        if (!a || !a.key) { toast('Enter API key first'); return; }
+        if (!a || (!a.noKey && !a.key)) { toast('Enter API key first'); return; }
         toast('Testing ' + a.name + '...');
         var t0 = performance.now();
         var ok = false;
         try {
           var r, ms;
-          if (id === 'finnhub') {
+          if (id === 'yahoo') {
+            var y = await fetchYahooChart('COMI', 'EGX');
+            ms = Math.round(performance.now() - t0);
+            ok = !!(y && y.price > 0);
+            logDbg('Yahoo Native (EGX)', ok ? ('Live COMI.CA = ' + y.price.toFixed(2) + ' EGP • RSI ' + y.rsi14) : 'Failed (build APK for CapacitorHttp)', ok ? 'ok' : 'err', ms);
+          } else if (id === 'finnhub') {
             r = await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token=' + encodeURIComponent(a.key));
             ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
           } else if (id === 'alphavantage') {
@@ -1564,7 +1691,7 @@
       };
 
       /* ============================================================
-         10. SIGNALS FUSION ENGINE & AUDIT LEDGER
+         12. MULTI-API FUSION ENGINE & AUDIT LEDGER
          ============================================================ */
       function setStage(id, txt, cls) {
         var el = $(id);
@@ -1588,36 +1715,17 @@
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Running 3-Stage Fusion...'; }
         var dataApis = getActiveApis('data');
         var aiApis = getActiveApis('ai');
-        var quotes = [], heads = [], srcs = [];
+        var heads = [], srcs = [];
 
-        /* Stage 1: Market Data */
+        /* Stage 1: Live Market Data (Yahoo Native + Enabled Data APIs) */
         setStage('st1', 'Running...', 'pw');
-        if (navigator.onLine) {
-          var sample = (watchlists[activeMkt] && watchlists[activeMkt][0]) || { sym: 'AAPL', disp: 'AAPL' };
-          var jobs = [];
-          jobs.push(fetchYahooChart(sample.sym).then(function (y) {
-            if (y && y.price > 0) { quotes.push({ s: 'Yahoo', t: sample.disp, p: y.price, rsi: y.rsi }); srcs.push('Yahoo'); }
-          }).catch(function () {}));
+        var mktRes = await syncMarketWatchlist(activeMkt);
+        if (mktRes.yahooCount > 0) srcs.push('Yahoo ' + activeMkt);
+        else if (mktRes.count > 0) srcs.push('Live Quotes');
 
-          var fh = dataApis.find(function (a) { return a.id === 'finnhub'; });
-          if (fh && activeMkt === 'US') {
-            jobs.push(fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(sample.sym) + '&token=' + encodeURIComponent(fh.key))
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (d) { if (d && d.c) { quotes.push({ s: 'Finnhub', t: sample.disp, p: d.c }); srcs.push('Finnhub'); } })
-              .catch(function () {}));
-          }
-          var td = dataApis.find(function (a) { return a.id === 'twelvedata'; });
-          if (td) {
-            var tdU = activeMkt === 'EGX'
-              ? 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(sample.disp) + '&exchange=EGX&apikey=' + encodeURIComponent(td.key)
-              : 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(sample.sym) + '&apikey=' + encodeURIComponent(td.key);
-            jobs.push(fetch(tdU).then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (d) { if (d && d.price) { quotes.push({ s: 'TwelveData', t: sample.disp, p: +d.price }); srcs.push('TwelveData'); } })
-              .catch(function () {}));
-          }
-          await Promise.all(jobs);
-        }
-        setStage('st1', quotes.length ? 'Live (' + quotes.length + ')' : 'Paper Fallback', quotes.length ? 'pg' : 'pw');
+        if (mktRes.yahooCount > 0) setStage('st1', 'Live (Yahoo ' + activeMkt + ')', 'pg');
+        else if (mktRes.count > 0) setStage('st1', 'Live (' + mktRes.count + ')', 'pg');
+        else setStage('st1', 'Paper Fallback', 'pw');
 
         /* Stage 2: News & Catalysts */
         setStage('st2', 'Running...', 'pw');
@@ -1648,11 +1756,12 @@
         }
         setStage('st2', heads.length ? 'Live (' + heads.length + ')' : 'Paper Feed', heads.length ? 'pg' : 'pw');
 
-        /* Stage 3: Multi-AI Synthesis */
+        /* Stage 3: Multi-AI Synthesis anchored to Live Prices & Technicals */
         setStage('st3', aiApis.length ? 'Running (' + aiApis.length + ')...' : 'Paper Fallback', 'pw');
         var prompt = 'You are a paper-trading educator. Market: ' + activeMkt + ', Timeframe: ' + activeTf + ', Risk: ' + profile.risk +
-          '. Live Quotes: ' + JSON.stringify(quotes) + '. Headlines: ' + JSON.stringify(heads.slice(0, 5)) +
-          '. Return ONLY a valid JSON object (no markdown, no explanation) with exact keys: {"buy":[{"ticker":"","name":"","conf":78,"entry":"","target":"","stop":"","reason":""}],"sell":[{"ticker":"","name":"","conf":70,"entry":"","target":"","stop":"","reason":""}]} with 3 distinct BUY and 3 distinct SELL stocks suited for ' + activeTf + '.';
+          '. Live Market Prices & Technicals: ' + JSON.stringify(mktRes.quotes) +
+          '. Latest Headlines: ' + JSON.stringify(heads.slice(0, 5)) +
+          '. Anchor Entry, Target, and Stop-Loss realistically to the live prices above when available. Return ONLY a valid JSON object (no markdown, no explanation) with exact keys: {"buy":[{"ticker":"","name":"","conf":78,"entry":"","target":"","stop":"","reason":""}],"sell":[{"ticker":"","name":"","conf":70,"entry":"","target":"","stop":"","reason":""}]} with 3 distinct BUY and 3 distinct SELL stocks suited for ' + activeTf + '.';
 
         var aiRes = [];
         if (navigator.onLine && aiApis.length) {
@@ -1676,9 +1785,7 @@
                   var j = await r.json();
                   txt = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
                   logDbg(a.name, 'HTTP 200 (' + a.model + ')', 'ok', ms);
-                } else {
-                  logDbg(a.name, await parseErr(r), 'err', ms);
-                }
+                } else { logDbg(a.name, await parseErr(r), 'err', ms); }
               }
               var parsed = extractJsonObject(txt);
               if (parsed && Array.isArray(parsed.buy) && parsed.buy.length && Array.isArray(parsed.sell) && parsed.sell.length) {
@@ -1686,9 +1793,7 @@
               } else if (txt) {
                 logDbg(a.name, 'Invalid JSON in AI output', 'warn');
               }
-            } catch (e) {
-              logDbg(a.name, 'Fusion network/parse error', 'err');
-            }
+            } catch (e) { logDbg(a.name, 'Fusion network/parse error', 'err'); }
           };
 
           if (orchMode === 'parallel') await Promise.all(aiApis.map(callOne));
@@ -1808,22 +1913,22 @@
       }
 
       /* ============================================================
-         11. NEWS TAB (NEWSAPI + GNEWS COMBINED)
+         13. NEWS TAB (NEWSAPI + GNEWS WITH CLICKABLE LINKS)
          ============================================================ */
       function fallbackNews(mkt) {
         var dt = isoDate();
         if (mkt === 'EGX') return [
-          { title: 'EGX30 banking & real estate leaders attract institutional turnover', src: 'Paper Feed', dt: dt, s: 'Bullish' },
-          { title: 'Central Bank of Egypt liquidity outlook keeps focus on dividend yields', src: 'Paper Feed', dt: dt, s: 'Neutral' },
-          { title: 'Petrochemical exporters watch global feedstock spreads closely', src: 'Paper Feed', dt: dt, s: 'Bearish' }
+          { title: 'EGX30 banking & real estate leaders attract institutional turnover', src: 'Paper Feed', dt: dt, s: 'Bullish', url: '' },
+          { title: 'Central Bank of Egypt liquidity outlook keeps focus on dividend yields', src: 'Paper Feed', dt: dt, s: 'Neutral', url: '' },
+          { title: 'Petrochemical exporters watch global feedstock spreads closely', src: 'Paper Feed', dt: dt, s: 'Bearish', url: '' }
         ];
         if (mkt === 'Tadawul') return [
-          { title: 'TASI banking & energy blue chips steady amid Vision 2030 capex', src: 'Paper Feed', dt: dt, s: 'Bullish' },
-          { title: 'Saudi Aramco dividend framework anchors regional institutional flows', src: 'Paper Feed', dt: dt, s: 'Neutral' }
+          { title: 'TASI banking & energy blue chips steady amid Vision 2030 capex', src: 'Paper Feed', dt: dt, s: 'Bullish', url: '' },
+          { title: 'Saudi Aramco dividend framework anchors regional institutional flows', src: 'Paper Feed', dt: dt, s: 'Neutral', url: '' }
         ];
         return [
-          { title: 'US semiconductor & cloud AI leaders drive Nasdaq session volume', src: 'Paper Feed', dt: dt, s: 'Bullish' },
-          { title: 'Treasury yields steady as markets weigh upcoming inflation prints', src: 'Paper Feed', dt: dt, s: 'Neutral' }
+          { title: 'US semiconductor & cloud AI leaders drive Nasdaq session volume', src: 'Paper Feed', dt: dt, s: 'Bullish', url: '' },
+          { title: 'Treasury yields steady as markets weigh upcoming inflation prints', src: 'Paper Feed', dt: dt, s: 'Neutral', url: '' }
         ];
       }
 
@@ -1843,7 +1948,7 @@
               ((d && d.articles) || []).forEach(function (a) {
                 if (a.title && !seen[a.title]) {
                   seen[a.title] = true;
-                  items.push({ title: a.title, src: 'GNews • ' + ((a.source && a.source.name) || 'Web'), dt: (a.publishedAt || isoDate()).slice(0, 10), s: 'Neutral' });
+                  items.push({ title: a.title, src: 'GNews • ' + ((a.source && a.source.name) || 'Web'), dt: (a.publishedAt || isoDate()).slice(0, 10), s: 'Neutral', url: a.url || '' });
                 }
               });
               logDbg('GNews', 'Loaded ' + items.length + ' articles', 'ok');
@@ -1859,7 +1964,7 @@
               ((nd && nd.articles) || []).forEach(function (a) {
                 if (a.title && !seen[a.title]) {
                   seen[a.title] = true;
-                  items.push({ title: a.title, src: 'NewsAPI • ' + ((a.source && a.source.name) || 'Web'), dt: (a.publishedAt || isoDate()).slice(0, 10), s: 'Neutral' });
+                  items.push({ title: a.title, src: 'NewsAPI • ' + ((a.source && a.source.name) || 'Web'), dt: (a.publishedAt || isoDate()).slice(0, 10), s: 'Neutral', url: a.url || '' });
                 }
               });
               logDbg('NewsAPI', 'Merged live articles', 'ok');
@@ -1885,18 +1990,21 @@
         var list = (liveNewsCache && liveNewsCache.mkt === activeMkt) ? liveNewsCache.items : fallbackNews(activeMkt);
         el.innerHTML = list.map(function (n) {
           var pc = n.s === 'Bullish' ? 'pg' : n.s === 'Bearish' ? 'pr' : 'pn';
+          var titleHtml = n.url
+            ? '<a class="news-link tsm xb" href="' + n.url + '" target="_blank" rel="noopener noreferrer">' + n.title + ' ↗</a>'
+            : '<div class="tsm xb">' + n.title + '</div>';
           return '<article class="card stk-s" style="padding:11px 13px;">' +
             '<div class="row-b"><span class="pill ' + pc + '">' + n.s + '</span><span class="mut">' + n.dt + '</span></div>' +
-            '<div class="tsm xb">' + n.title + '</div>' +
+            titleHtml +
             '<div class="mut">Source: ' + n.src + '</div>' +
           '</article>';
         }).join('');
       }
 
       /* ============================================================
-         12. DATA MANAGEMENT & BACKUP
+         14. DATA MANAGEMENT & BACKUP
          ============================================================ */
-      window.forceResetCache = function () {
+      window.resetCache = function () {
         try { localStorage.removeItem(KEYS.WL); } catch (e) {}
         watchlists = defWatchlists();
         liveFusion = null;
@@ -1909,12 +2017,12 @@
       };
 
       window.exportBackup = function () {
-        var data = { v: '4.7', profile: profile, orchMode: orchMode, apiList: apiList, ledger: ledger };
+        var data = { v: '4.8', profile: profile, orchMode: orchMode, apiList: apiList, ledger: ledger };
         var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'tradepulse-v47-backup.json';
+        a.download = 'tradepulse-v48-backup.json';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1931,28 +2039,23 @@
             var d = JSON.parse(rd.result);
             if (d.profile) { profile = Object.assign({}, DEF_PROFILE, d.profile); safeSave(KEYS.PROF, profile); }
             if (d.orchMode) { orchMode = d.orchMode; safeSave(KEYS.ORCH, orchMode); }
-            if (Array.isArray(d.apiList)) {
-              safeSave(KEYS.APIS, d.apiList);
-              apiList = migrateApis();
-            }
+            if (Array.isArray(d.apiList)) { safeSave(KEYS.APIS, d.apiList); apiList = migrateApis(); }
             if (Array.isArray(d.ledger)) { ledger = d.ledger; safeSave(KEYS.LEDGER, ledger); }
             initUI();
             window.closeSettings();
             toast('Backup imported ✓');
-          } catch (e) {
-            toast('Invalid JSON backup file');
-          }
+          } catch (e) { toast('Invalid JSON backup file'); }
         };
         rd.readAsText(f);
         ev.target.value = '';
       };
 
       /* ============================================================
-         13. INITIALIZATION
+         15. INITIALIZATION
          ============================================================ */
       function initUI() {
         window.setMarket(profile.market || 'EGX');
-        window.calcPositionSizer();
+        window.calcSizer();
         updateHeaderBadges();
         updatePulse();
         renderWatchlist();
