@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TradePulse v4.5 — Paper Trading &amp; Stock Intelligence</title>
+  <title>TradePulse v4.6 — Paper Trading &amp; Stock Intelligence</title>
   <style>
     :root {
       --bg: #F4FAF6;
@@ -241,7 +241,7 @@
             </svg>
           </div>
           <div style="min-width:0;">
-            <div class="brand-t">TradePulse <span style="font-size:10px;opacity:0.8;">v4.5</span></div>
+            <div class="brand-t">TradePulse <span style="font-size:10px;opacity:0.8;">v4.6</span></div>
             <div class="brand-s" id="hdrProfile">Intermediate • EGX • Medium Risk</div>
           </div>
         </div>
@@ -403,9 +403,9 @@
               </div>
               <button class="btn btn-p btn-f" id="fusionBtn" onclick="runFusion()">⚡ Run Multi-API Fusion</button>
               <div class="stk-s">
-                <div class="stg"><span><strong>1. Market Data</strong> (Finnhub • AlphaV • Massive • Twelve)</span><span class="pill pn" id="st1">Idle</span></div>
-                <div class="stg"><span><strong>2. News &amp; Catalysts</strong> (NewsAPI)</span><span class="pill pn" id="st2">Idle</span></div>
-                <div class="stg"><span><strong>3. Multi-AI Synthesis</strong> (Gemini • Groq • Others)</span><span class="pill pn" id="st3">Idle</span></div>
+                <div class="stg"><span><strong>1. Market Data</strong> (Yahoo • Twelve • Finnhub • AlphaV • Massive)</span><span class="pill pn" id="st1">Idle</span></div>
+                <div class="stg"><span><strong>2. News &amp; Catalysts</strong> (GNews • NewsAPI)</span><span class="pill pn" id="st2">Idle</span></div>
+                <div class="stg"><span><strong>3. Multi-AI Synthesis</strong> (Gemini • Groq • OpenRouter • Others)</span><span class="pill pn" id="st3">Idle</span></div>
                 <div class="mut" id="pipeLog" style="font-size:10px;">Tap "Run Multi-API Fusion" to query active APIs or Paper Consensus.</div>
               </div>
             </div>
@@ -461,7 +461,7 @@
       <!-- TAB 4: NEWS -->
       <section id="tab-news" class="tab">
         <div class="stk">
-          <div class="banner"><span>ℹ️</span><div id="newsBanner"><strong>Curated News:</strong> Dynamic-date Paper Feed. Configure NewsAPI in Settings for live headlines.</div></div>
+          <div class="banner"><span>ℹ️</span><div id="newsBanner"><strong>Curated News:</strong> Dynamic-date Paper Feed. Configure GNews or NewsAPI in Settings for live headlines.</div></div>
           <div class="seg seg3" id="newsMktSeg">
             <button class="seg-b active" onclick="setNewsScope('EGX')">Local (EGX)</button>
             <button class="seg-b" onclick="setNewsScope('US')">Global (US)</button>
@@ -469,9 +469,12 @@
           </div>
           <div class="row-b wrap">
             <div class="rail" id="sentRail"></div>
-            <label class="row" style="font-size:11px;font-weight:700;color:var(--primary);cursor:pointer;">
-              <input type="checkbox" id="wlOnlyChk" onchange="renderNews()" /> Watchlist Only
-            </label>
+            <div class="row" style="gap:8px;">
+              <button class="btn btn-s btn-sm" id="liveNewsBtn" onclick="fetchLiveNews()">↻ Live News</button>
+              <label class="row" style="font-size:11px;font-weight:700;color:var(--primary);cursor:pointer;">
+                <input type="checkbox" id="wlOnlyChk" onchange="renderNews()" /> Watchlist Only
+              </label>
+            </div>
           </div>
           <div id="newsList" class="stk"></div>
         </div>
@@ -802,14 +805,16 @@
        MULTI-API HUB + MIGRATION FROM OLDER VERSIONS
        ============================================================ */
     var DEF_APIS = [
+      { id: 'yahoo', grp: 'data', name: 'Yahoo Finance Free Feed', desc: 'No Key Needed • EGX (.CA), Tadawul (.SR) & US + Real RSI/SMA', key: 'FREE_NO_KEY', noKey: true, on: true, st: 'idle' },
       { id: 'finnhub', grp: 'data', name: 'Finnhub', desc: 'US quotes & financials', key: '', on: true, st: 'idle' },
       { id: 'alphavantage', grp: 'data', name: 'Alpha Vantage', desc: 'Global quotes & indicators', key: '', on: true, st: 'idle' },
       { id: 'massive', grp: 'data', name: 'Massive (Polygon.io)', desc: 'Aggregates & prev-close bars', key: '', on: true, st: 'idle' },
-      { id: 'twelvedata', grp: 'data', name: 'Twelve Data', desc: 'EGX (.CA), Tadawul (.SR) & US', key: '', on: true, st: 'idle' },
+      { id: 'twelvedata', grp: 'data', name: 'Twelve Data', desc: 'EGX (.CA / exchange=EGX), Tadawul (.SR) & US', key: '', on: true, st: 'idle' },
+      { id: 'gnews', grp: 'data', name: 'GNews API (gnews.io)', desc: 'Live local (EG/SA) & global (US) stock news', key: '', on: true, st: 'idle' },
       { id: 'newsapi', grp: 'data', name: 'NewsAPI', desc: 'Global & local headlines', key: '', on: true, st: 'idle' },
-      { id: 'gemini', grp: 'ai', name: 'Google Gemini', desc: 'Comma-separated keys + live text model discovery', key: '', on: true, model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'], st: 'idle' },
-      { id: 'groq', grp: 'ai', name: 'Groq', desc: 'Ultra-fast Llama reasoning + live model discovery', key: '', on: true, model: 'llama-3.1-8b-instant', models: ['llama-3.1-8b-instant', 'llama-3.3-70b-versatile', 'meta-llama/llama-4-scout-17b-16e-instruct'], st: 'idle' },
-      { id: 'openrouter', grp: 'ai', name: 'OpenRouter', desc: 'Multi-model router (Free & Paid)', key: '', on: false, model: 'openai/gpt-4o-mini', models: ['openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet', 'google/gemini-2.5-flash', 'deepseek/deepseek-chat'], st: 'idle' },
+      { id: 'gemini', grp: 'ai', name: 'Google Gemini', desc: 'Comma-separated keys + auto-probe text models', key: '', on: true, model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'], st: 'idle' },
+      { id: 'groq', grp: 'ai', name: 'Groq', desc: 'Ultra-fast reasoning + auto-probe chat models', key: '', on: true, model: 'openai/gpt-oss-120b', models: ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'], st: 'idle' },
+      { id: 'openrouter', grp: 'ai', name: 'OpenRouter', desc: 'Multi-model router (:free prioritized, max_tokens safe)', key: '', on: false, model: 'meta-llama/llama-3.3-70b-instruct:free', models: ['meta-llama/llama-3.3-70b-instruct:free', 'google/gemini-2.0-flash-exp:free', 'deepseek/deepseek-r1:free'], st: 'idle' },
       { id: 'deepseek', grp: 'ai', name: 'DeepSeek', desc: 'Quantitative reasoning', key: '', on: false, model: 'deepseek-chat', models: ['deepseek-chat', 'deepseek-reasoner'], st: 'idle' },
       { id: 'openai', grp: 'ai', name: 'OpenAI', desc: 'GPT-4o-mini / GPT-4o', key: '', on: false, model: 'gpt-4o-mini', models: ['gpt-4o-mini', 'gpt-4o'], st: 'idle' },
       { id: 'custom_ai', grp: 'ai', name: 'Custom AI Provider', desc: 'OpenAI-compatible Base URL + Model + Key', key: '', on: false, baseUrl: 'https://api.example.com/v1/chat/completions', model: 'custom-model', st: 'idle' }
@@ -818,12 +823,12 @@
     function initApis() {
       var cur = load(KEYS.APIS, null);
       if (!cur) {
-        var old = load('tp_v41_apis', null) || load('tp4_apis', null);
+        var old = load('tp_v41_apis', null) || load('tp_v4_apis', null) || load('tp4_apis', null) || load('tp_apis', null);
         cur = DEF_APIS.map(function (d) {
           var o = Array.isArray(old) ? old.find(function (x) { return x && x.id === d.id; }) : null;
           var copy = Object.assign({}, d);
           if (o) {
-            copy.key = o.key || '';
+            copy.key = d.noKey ? 'FREE_NO_KEY' : (o.key || '');
             copy.on = typeof o.on === 'boolean' ? o.on : d.on;
             if (o.baseUrl) copy.baseUrl = o.baseUrl;
             if (o.model) copy.model = o.model;
@@ -835,9 +840,16 @@
           var ex = cur.find(function (x) { return x && x.id === d.id; });
           if (!ex) cur.push(Object.assign({}, d));
           else {
+            if (d.noKey) { ex.noKey = true; ex.key = 'FREE_NO_KEY'; }
             if (d.models && (!Array.isArray(ex.models) || !ex.models.length)) ex.models = d.models;
-            if (ex.id === 'groq' && (!ex.model || ex.model.indexOf('mixtral') !== -1 || ex.model.indexOf('qwen-qwq') !== -1)) ex.model = 'llama-3.1-8b-instant';
+            if (ex.id === 'groq' && (!ex.model || ex.model.indexOf('mixtral') !== -1 || ex.model.indexOf('qwen-qwq') !== -1)) ex.model = 'openai/gpt-oss-120b';
           }
+        });
+        // Keep Yahoo first and GNews right before NewsAPI
+        var order = DEF_APIS.map(function (d) { return d.id; });
+        cur.sort(function (a, b) {
+          var ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
         });
       }
       save(KEYS.APIS, cur);
@@ -845,21 +857,12 @@
     }
 
     var apiList = initApis();
-    var profile = load(KEYS.PROF, load('tp_v41_profile', { exp: 'Intermediate', market: 'EGX', risk: 'Medium' }));
-    var orchMode = load(KEYS.ORCH, 'parallel');
-    var activeMkt = profile.market || 'EGX';
-    var newsScope = activeMkt;
-    var newsSent = 'All';
-    var sigTf = 'Daily';
-    var audHor = 'All';
-    var expChart = null;
-    var activeAlert = null;
-    var activePlan = null;
+    var profile = load(KEYS.PROF, load('tp_v41_profile', load('tp_profile', { exp: 'Intermediate', market: 'EGX', risk: 'Medium' })));
     var liveFusion = null;
     var liveNewsCache = null;
 
     function getActive(grp) {
-      return apiList.filter(function (a) { return a.grp === grp && a.on && a.key && a.key.trim().length > 3; });
+      return apiList.filter(function (a) { return a.grp === grp && a.on && (a.noKey || (a.key && a.key.trim().length > 3)); });
     }
     function updBadges() {
       var d = getActive('data').length;
@@ -902,32 +905,59 @@
     function renderApiHub() {
       function card(a) {
         var dc = a.st === 'ok' ? 'dg' : a.st === 'err' ? 'da' : 'dgr';
+        var keyRow = a.noKey
+          ? '<div class="row-b" style="background:#F8FCF9;border:1px solid var(--border);border-radius:10px;padding:6px 10px;">' +
+            '<span class="txs b" style="color:var(--primary);">✓ Free Public Feed (No API Key Required)</span>' +
+            '<button class="btn btn-s btn-sm" onclick="testApi(\'' + a.id + '\')">Test</button></div>'
+          : '<div class="row" style="gap:6px;"><input class="inp" type="password" id="k-' + a.id + '" value="' + (a.key || '') + '" placeholder="Paste API Key..." />' +
+            '<button class="btn btn-s btn-sm" onclick="visKey(\'' + a.id + '\')">👁</button>' +
+            '<button class="btn btn-s btn-sm" onclick="testApi(\'' + a.id + '\')">Test</button></div>';
         var aiModelRow = '';
         if (a.grp === 'ai' && a.id !== 'custom_ai') {
           var dlId = 'dl-' + a.id;
           var opts = (a.models || []).map(function (m) { return '<option value="' + m + '"></option>'; }).join('');
+          var chips = (a.models || []).slice(0, 12).map(function (m) {
+            var act = m === a.model ? ' active' : '';
+            var safeM = m.replace(/'/g, "\\'");
+            return '<button type="button" class="chip' + act + '" style="padding:3px 8px;font-size:9.5px;" onclick="pickModel(\'' + a.id + '\',\'' + safeM + '\')">' + m + '</button>';
+          }).join('');
           aiModelRow = '<div class="row" style="gap:6px;">' +
             '<input class="inp" id="m-' + a.id + '" list="' + dlId + '" value="' + (a.model || '') + '" placeholder="Type or pick model..." style="font-size:11px;padding:6px 8px;" />' +
             '<datalist id="' + dlId + '">' + opts + '</datalist>' +
-            '<button class="btn btn-s btn-sm" style="white-space:nowrap;" onclick="fetchModels(\'' + a.id + '\')" title="Fetch live models">↻ Models</button></div>';
+            '<button class="btn btn-s btn-sm" style="white-space:nowrap;" onclick="fetchModels(\'' + a.id + '\')" title="Fetch &amp; auto-probe live models">↻ Models</button></div>' +
+            (chips ? '<div class="rail" style="margin-top:2px;">' + chips + '</div>' : '');
         }
         var cust = a.id === 'custom_ai' ? '<div class="g2"><input class="inp" id="u-custom_ai" value="' + (a.baseUrl || '') + '" placeholder="Base URL" style="font-size:10.5px;" /><input class="inp" id="m-custom_ai" value="' + (a.model || '') + '" placeholder="Model" style="font-size:10.5px;" /></div>' : '';
         return '<div class="card stk-s" style="padding:10px 12px;">' +
           '<div class="row-b"><div class="row" style="gap:6px;min-width:0;"><span class="sdot ' + dc + '"></span><div style="min-width:0;"><div class="txs xb">' + a.name + '</div><div class="mut" style="font-size:9.5px;">' + a.desc + '</div></div></div>' +
           '<label class="sw"><input type="checkbox"' + (a.on ? ' checked' : '') + ' onchange="togApi(\'' + a.id + '\',this.checked)" /><span class="sl"></span></label></div>' +
-          '<div class="row" style="gap:6px;"><input class="inp" type="password" id="k-' + a.id + '" value="' + (a.key || '') + '" placeholder="Paste API Key..." />' +
-          '<button class="btn btn-s btn-sm" onclick="visKey(\'' + a.id + '\')">👁</button>' +
-          '<button class="btn btn-s btn-sm" onclick="testApi(\'' + a.id + '\')">Test</button></div>' + aiModelRow + cust + '</div>';
+          keyRow + aiModelRow + cust + '</div>';
       }
       document.getElementById('apiDataBox').innerHTML = apiList.filter(function (a) { return a.grp === 'data'; }).map(card).join('');
       document.getElementById('apiAiBox').innerHTML = apiList.filter(function (a) { return a.grp === 'ai'; }).map(card).join('');
     }
 
+    function pickModel(id, model) {
+      try {
+        var a = apiList.find(function (x) { return x.id === id; });
+        if (!a) return;
+        a.model = model;
+        var el = document.getElementById('m-' + id);
+        if (el) el.value = model;
+        saveApis(true);
+        renderApiHub();
+        toast(a.name + ' model: ' + model);
+      } catch (e) { logDbg('Model', e.message, 'err'); }
+    }
+    window.pickModel = pickModel;
+
     function saveApis(silent) {
       try {
         apiList.forEach(function (a) {
-          var kEl = document.getElementById('k-' + a.id);
-          if (kEl) a.key = kEl.value.trim();
+          if (!a.noKey) {
+            var kEl = document.getElementById('k-' + a.id);
+            if (kEl) a.key = kEl.value.trim();
+          }
           var mEl = document.getElementById('m-' + a.id);
           if (mEl && mEl.value.trim()) a.model = mEl.value.trim();
           if (a.id === 'custom_ai') {
@@ -973,38 +1003,100 @@
       return a.baseUrl || '';
     }
 
-    async function callGemini(a, promptTxt, maxTok) {
-      var keys = a.key.split(',').map(function (k) { return k.trim(); }).filter(Boolean);
-      var mod = a.model || 'gemini-2.5-flash';
+    function chatHeaders(a) {
+      var h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.key };
+      if (a.id === 'openrouter') {
+        h['HTTP-Referer'] = 'https://tradepulse.app';
+        h['X-Title'] = 'TradePulse';
+      }
+      return h;
+    }
+
+    async function callGeminiOnce(key, mod, promptTxt, maxTok) {
       var body = { contents: [{ parts: [{ text: promptTxt }] }] };
       if (maxTok) body.generationConfig = { maxOutputTokens: maxTok };
-      for (var i = 0; i < keys.length; i++) {
-        var t0 = performance.now();
-        try {
-          var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mod) + ':generateContent?key=' + encodeURIComponent(keys[i]), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
-          });
-          var ms = Math.round(performance.now() - t0);
-          if (r.ok) {
-            var j = await r.json();
-            logDbg('Gemini', 'HTTP 200 (' + mod + ', Key #' + (i + 1) + ')', 'ok', ms);
-            var txt = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text) || '';
-            return { ok: true, text: txt };
+      var t0 = performance.now();
+      var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mod) + ':generateContent?key=' + encodeURIComponent(key), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      var ms = Math.round(performance.now() - t0);
+      if (r.ok) {
+        var j = await r.json();
+        var txt = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text) || '';
+        return { ok: true, status: 200, text: txt, ms: ms };
+      }
+      return { ok: false, status: r.status, err: await parseErr(r), ms: ms };
+    }
+
+    async function callGemini(a, promptTxt, maxTok) {
+      var keys = a.key.split(',').map(function (k) { return k.trim(); }).filter(Boolean);
+      var candidates = [a.model || 'gemini-2.5-flash'].concat((a.models || []).filter(function (m) { return m !== a.model; })).slice(0, 4);
+      for (var mi = 0; mi < candidates.length; mi++) {
+        var mod = candidates[mi];
+        for (var ki = 0; ki < keys.length; ki++) {
+          try {
+            var res = await callGeminiOnce(keys[ki], mod, promptTxt, maxTok);
+            if (res.ok) {
+              if (mod !== a.model) { a.model = mod; save(KEYS.APIS, apiList); }
+              logDbg('Gemini', 'HTTP 200 (' + mod + ', Key #' + (ki + 1) + ')', 'ok', res.ms);
+              return { ok: true, text: res.text, model: mod };
+            }
+            logDbg('Gemini', res.err + ' [' + mod + ', Key #' + (ki + 1) + ']', 'err', res.ms);
+            if (res.status !== 404 && res.status !== 429) break;
+          } catch (e) {
+            logDbg('Gemini', 'CORS/Network error (' + mod + ', Key #' + (ki + 1) + ')', 'err');
           }
-          logDbg('Gemini', (await parseErr(r)) + ' (Key #' + (i + 1) + ')', 'err', ms);
-        } catch (e) {
-          logDbg('Gemini', 'CORS/Network error (Key #' + (i + 1) + ')', 'err', Math.round(performance.now() - t0));
         }
       }
       return { ok: false, text: '' };
+    }
+
+    function extractJsonObject(text) {
+      if (!text) return null;
+      try {
+        var clean = String(text)
+          .replace(/<think>[\s\S]*?<\/think>/gi, '')
+          .replace(/```json\s*/gi, '')
+          .replace(/```\s*/g, '')
+          .trim();
+        var start = clean.indexOf('{');
+        if (start === -1) return null;
+        var depth = 0, inStr = false, esc = false, end = -1;
+        for (var i = start; i < clean.length; i++) {
+          var ch = clean[i];
+          if (esc) { esc = false; continue; }
+          if (ch === '\\') { esc = true; continue; }
+          if (ch === '"') { inStr = !inStr; continue; }
+          if (!inStr) {
+            if (ch === '{') depth++;
+            else if (ch === '}') { depth--; if (depth === 0) { end = i; break; } }
+          }
+        }
+        if (end === -1) return null;
+        return JSON.parse(clean.slice(start, end + 1));
+      } catch (e) { return null; }
+    }
+
+    function normalizePick(x) {
+      return {
+        t: String(x.ticker || x.t || 'N/A').toUpperCase().slice(0, 12),
+        n: String(x.name || x.n || x.ticker || x.t || 'Stock'),
+        c: Math.min(95, Math.max(50, parseInt(x.conf || x.c || 75, 10) || 75)),
+        en: String(x.entry || x.en || '--'),
+        tg: String(x.target || x.tg || '--'),
+        st: String(x.stop || x.st || '--'),
+        r: String(x.reason || x.r || 'AI consensus setup.'),
+        rk: String(x.risks || x.rk || 'Market volatility.'),
+        w: String(x.invalidate || x.w || 'Stop-loss breach.')
+      };
     }
 
     async function fetchModels(id) {
       saveApis(true);
       var a = apiList.find(function (x) { return x.id === id; });
       if (!a || !a.key) { toast('Enter API key first'); return; }
-      toast('Fetching ' + a.name + ' models...');
+      toast('Fetching & probing ' + a.name + ' models...');
       var t0 = performance.now();
       try {
         var r, ms, list = [];
@@ -1014,69 +1106,141 @@
           ms = Math.round(performance.now() - t0);
           if (!r.ok) { logDbg('Gemini Models', await parseErr(r), 'err', ms); toast('Failed to fetch Gemini models'); return; }
           var j = await r.json();
-          var bad = ['embedding', 'imagen', 'veo', 'tts', 'audio', 'aqa', 'vision', '1.0', '1.5', '2.0-flash-exp', 'computer-use'];
+          var bad = ['embedding', 'imagen', 'veo', 'tts', 'audio', 'video', 'image', 'aqa', 'robotics', 'learnlm', 'vision', 'computer-use'];
           list = (j.models || []).filter(function (m) {
             var meth = m.supportedGenerationMethods || [];
             if (meth.indexOf('generateContent') === -1) return false;
             var nm = (m.name || '').replace(/^models\//, '').toLowerCase();
             return !bad.some(function (b) { return nm.indexOf(b) !== -1; });
           }).map(function (m) { return m.name.replace(/^models\//, ''); });
-          if (list.length) {
-            a.models = list;
-            var best = list.find(function (n) { return n.indexOf('2.5-flash') !== -1; }) || list.find(function (n) { return n.indexOf('flash') !== -1; }) || list[0];
-            a.model = best;
-            logDbg('Gemini', 'Loaded ' + list.length + ' text models • Selected: ' + best, 'ok', ms);
-          } else { logDbg('Gemini', 'No compatible text models returned', 'warn', ms); }
+          function gScore(nm) {
+            var s = 0, l = nm.toLowerCase();
+            if (l.indexOf('gemini-3') !== -1) s += 50;
+            else if (l.indexOf('gemini-2.5') !== -1) s += 40;
+            else if (l.indexOf('gemini-2.0') !== -1) s += 30;
+            if (l.indexOf('flash') !== -1) s += 12;
+            if (l.indexOf('pro') !== -1) s += 8;
+            if (l.indexOf('lite') !== -1) s -= 2;
+            return s;
+          }
+          list.sort(function (x, y) { return gScore(y) - gScore(x); });
+          a.models = list;
+          logDbg('Gemini', 'Discovered ' + list.length + ' text models. Auto-probing top 6...', 'ok', ms);
+          var verified = null;
+          for (var i = 0; i < Math.min(6, list.length); i++) {
+            var pr = await callGeminiOnce(fk, list[i], 'Reply OK', 8);
+            if (pr.ok) { verified = list[i]; logDbg('Gemini', 'Auto-verified working model ' + verified + ' (HTTP 200)', 'ok', pr.ms); break; }
+            else { logDbg('Gemini Probe', list[i] + ': ' + pr.err, 'warn', pr.ms); }
+          }
+          if (verified) { a.model = verified; a.st = 'ok'; }
+          else if (list.length) { a.model = list[0]; a.st = 'err'; }
         } else if (id === 'groq') {
           r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + a.key } });
           ms = Math.round(performance.now() - t0);
           if (!r.ok) { logDbg('Groq Models', await parseErr(r), 'err', ms); toast('Failed to fetch Groq models'); return; }
           var jg = await r.json();
-          var badG = ['whisper', 'guard', 'tts', 'playai', 'distil'];
+          var badG = ['whisper', 'guard', 'tts', 'playai', 'vision', 'distil'];
           list = (jg.data || []).map(function (m) { return m.id; }).filter(function (nm) {
             var low = (nm || '').toLowerCase();
             return !badG.some(function (b) { return low.indexOf(b) !== -1; });
           });
-          if (list.length) {
-            a.models = list;
-            a.model = list.indexOf('llama-3.1-8b-instant') !== -1 ? 'llama-3.1-8b-instant' : list[0];
-            logDbg('Groq', 'Loaded ' + list.length + ' chat models • Selected: ' + a.model, 'ok', ms);
-          } else { logDbg('Groq', 'No chat models returned', 'warn', ms); }
+          a.models = list;
+          var verG = null;
+          for (var gi = 0; gi < Math.min(4, list.length); gi++) {
+            var gr = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST', headers: chatHeaders(a),
+              body: JSON.stringify({ model: list[gi], messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 20 })
+            });
+            if (gr.ok) { verG = list[gi]; logDbg('Groq', 'Auto-verified working model ' + verG + ' (HTTP 200)', 'ok'); break; }
+          }
+          if (verG) { a.model = verG; a.st = 'ok'; } else if (list.length) a.model = list[0];
+        } else if (id === 'openrouter') {
+          r = await fetch('https://openrouter.ai/api/v1/models', { headers: { Authorization: 'Bearer ' + a.key } });
+          ms = Math.round(performance.now() - t0);
+          if (!r.ok) { logDbg('OpenRouter Models', await parseErr(r), 'err', ms); toast('Failed to fetch OpenRouter models'); return; }
+          var jo = await r.json();
+          var allIds = (jo.data || []).map(function (m) { return m.id; });
+          var freeIds = allIds.filter(function (m) { return m.indexOf(':free') !== -1; });
+          list = freeIds.concat(allIds.filter(function (m) { return m.indexOf(':free') === -1; })).slice(0, 50);
+          a.models = list;
+          logDbg('OpenRouter', 'Loaded ' + freeIds.length + ' :free models. Auto-probing...', 'ok', ms);
+          var verO = null;
+          for (var oi = 0; oi < Math.min(5, freeIds.length); oi++) {
+            var orr = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST', headers: chatHeaders(a),
+              body: JSON.stringify({ model: freeIds[oi], messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 20 })
+            });
+            if (orr.ok) { verO = freeIds[oi]; logDbg('OpenRouter', 'Auto-verified :free model ' + verO + ' (HTTP 200)', 'ok'); break; }
+          }
+          if (verO) { a.model = verO; a.st = 'ok'; } else if (list.length) a.model = list[0];
         } else {
-          var mUrl = id === 'openrouter' ? 'https://openrouter.ai/api/v1/models'
-            : id === 'deepseek' ? 'https://api.deepseek.com/models'
-            : 'https://api.openai.com/v1/models';
+          var mUrl = id === 'deepseek' ? 'https://api.deepseek.com/models' : 'https://api.openai.com/v1/models';
           r = await fetch(mUrl, { headers: { Authorization: 'Bearer ' + a.key } });
           ms = Math.round(performance.now() - t0);
           if (!r.ok) { logDbg(a.name + ' Models', await parseErr(r), 'err', ms); toast('Failed to fetch models'); return; }
-          var jo = await r.json();
-          list = (jo.data || []).map(function (m) { return m.id; }).slice(0, 60);
-          if (list.length) {
-            a.models = list;
-            if (list.indexOf(a.model) === -1) a.model = list[0];
-            logDbg(a.name, 'Loaded ' + list.length + ' models • Selected: ' + a.model, 'ok', ms);
-          }
+          var jd = await r.json();
+          list = (jd.data || []).map(function (m) { return m.id; }).slice(0, 40);
+          if (list.length) { a.models = list; if (list.indexOf(a.model) === -1) a.model = list[0]; logDbg(a.name, 'Loaded ' + list.length + ' models', 'ok', ms); }
         }
         save(KEYS.APIS, apiList);
         renderApiHub();
-        toast(list.length ? a.name + ': ' + list.length + ' models loaded ✓' : 'No models found');
+        toast(a.st === 'ok' ? a.name + ': Verified ' + a.model + ' ✓' : a.name + ': Loaded ' + list.length + ' models');
       } catch (e) {
         logDbg(a.name + ' Models', 'CORS/Network error', 'err', Math.round(performance.now() - t0));
         toast('Network error fetching models');
       }
     }
     window.fetchModels = fetchModels;
+    window.loadModels = fetchModels;
+
+    function calcSma(arr, n) {
+      if (!arr || arr.length < n) return arr && arr.length ? arr[arr.length - 1] : 0;
+      var sl = arr.slice(-n);
+      return +(sl.reduce(function (s, v) { return s + v; }, 0) / n).toFixed(2);
+    }
+    function calcRsi14(arr) {
+      if (!arr || arr.length < 15) return 50;
+      var gains = 0, losses = 0;
+      for (var i = arr.length - 14; i < arr.length; i++) {
+        var diff = arr[i] - arr[i - 1];
+        if (diff >= 0) gains += diff; else losses -= diff;
+      }
+      if (losses === 0) return 100;
+      var rs = (gains / 14) / (losses / 14);
+      return Math.round(100 - (100 / (1 + rs)));
+    }
+
+    async function fetchYahooChart(sym) {
+      var t0 = performance.now();
+      var r = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=3mo');
+      var ms = Math.round(performance.now() - t0);
+      if (!r.ok) { logDbg('Yahoo', sym + ': ' + (await parseErr(r)), 'err', ms); return null; }
+      var j = await r.json();
+      var res = j && j.chart && j.chart.result && j.chart.result[0];
+      if (!res) return null;
+      var closes = ((res.indicators && res.indicators.quote && res.indicators.quote[0] && res.indicators.quote[0].close) || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
+      var meta = res.meta || {};
+      var price = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : (closes.length ? closes[closes.length - 1] : 0);
+      var prev = typeof meta.chartPreviousClose === 'number' ? meta.chartPreviousClose : (closes.length > 1 ? closes[closes.length - 2] : price);
+      var chg = prev > 0 ? ((price - prev) / prev) * 100 : 0;
+      logDbg('Yahoo', sym + ' = ' + price.toFixed(2) + ' (' + closes.length + ' bars)', 'ok', ms);
+      return { price: +price.toFixed(2), chg: +chg.toFixed(2), s20: calcSma(closes, 20), s50: calcSma(closes, 50), rsi: calcRsi14(closes), ser: closes.slice(-7).map(function (v) { return +v.toFixed(2); }) };
+    }
 
     async function testApi(id) {
       saveApis(true);
       var a = apiList.find(function (x) { return x.id === id; });
-      if (!a || !a.key) { toast('Enter API key first'); return; }
+      if (!a || (!a.noKey && !a.key)) { toast('Enter API key first'); return; }
       toast('Testing ' + a.name + '...');
       var t0 = performance.now();
       var ok = false;
       try {
         var r, ms;
-        if (id === 'finnhub') {
+        if (id === 'yahoo') {
+          var testSym = activeMkt === 'EGX' ? 'COMI.CA' : activeMkt === 'Tadawul' ? '2222.SR' : 'AAPL';
+          var y = await fetchYahooChart(testSym);
+          ok = !!y;
+        } else if (id === 'finnhub') {
           r = await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token=' + encodeURIComponent(a.key));
           ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
         } else if (id === 'alphavantage') {
@@ -1088,17 +1252,20 @@
         } else if (id === 'twelvedata') {
           r = await fetch('https://api.twelvedata.com/price?symbol=AAPL&apikey=' + encodeURIComponent(a.key));
           ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
+        } else if (id === 'gnews') {
+          r = await fetch('https://gnews.io/api/v4/search?q=stock+market&lang=en&max=2&apikey=' + encodeURIComponent(a.key));
+          ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
         } else if (id === 'newsapi') {
           r = await fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=1&apiKey=' + encodeURIComponent(a.key));
           ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
         } else if (id === 'gemini') {
-          var gRes = await callGemini(a, 'Reply OK', 5);
+          var gRes = await callGemini(a, 'Reply OK', 8);
           ok = gRes.ok;
         } else {
           r = await fetch(chatUrl(a), {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.key },
-            body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 5 })
+            headers: chatHeaders(a),
+            body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 20 })
           });
           ms = Math.round(performance.now() - t0);
           ok = r.ok;
@@ -1127,10 +1294,10 @@
       toast('Cache reset to today (Keys & Ledger kept) ✓');
     }
     function exportJson() {
-      var data = { v: '4.5', profile: profile, orchMode: orchMode, apiList: apiList, tasks: tasks, watchlists: watchlists, alerts: alerts, ledger: ledger, acadState: acadState };
+      var data = { v: '4.6', profile: profile, orchMode: orchMode, apiList: apiList, tasks: tasks, watchlists: watchlists, alerts: alerts, ledger: ledger, acadState: acadState };
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
-      var a = document.createElement('a'); a.href = url; a.download = 'tradepulse-v45-backup.json';
+      var a = document.createElement('a'); a.href = url; a.download = 'tradepulse-v46-backup.json';
       document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
       toast('Backup exported ✓');
     }
@@ -1205,52 +1372,52 @@
       btn.classList.add('spin');
       var list = watchlists[activeMkt] || [];
       var liveCnt = 0;
+      var yh = apiList.find(function (a) { return a.id === 'yahoo' && a.on; });
       var fh = apiList.find(function (a) { return a.id === 'finnhub' && a.on && a.key; });
       var td = apiList.find(function (a) { return a.id === 'twelvedata' && a.on && a.key; });
-      if (navigator.onLine && list[0]) {
-        try {
-          if (activeMkt === 'US' && fh) {
-            var r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(list[0].apiSym) + '&token=' + encodeURIComponent(fh.key));
-            if (r.ok) { var q = await r.json(); if (q && q.c > 0) { list[0].price = +q.c.toFixed(2); list[0].chg = +(q.dp || 0).toFixed(2); list[0].src = 'Finnhub Live'; list[0].upd = isoDate(new Date()) + ' ' + nowTime(); liveCnt++; } }
-          } else if (td) {
-            var r2 = await fetch('https://api.twelvedata.com/price?symbol=' + encodeURIComponent(list[0].apiSym) + '&apikey=' + encodeURIComponent(td.key));
-            if (r2.ok) { var q2 = await r2.json(); if (q2 && q2.price) { list[0].price = +parseFloat(q2.price).toFixed(2); list[0].src = 'TwelveData Live'; list[0].upd = isoDate(new Date()) + ' ' + nowTime(); liveCnt++; } }
+      var stamp = isoDate(new Date()) + ' ' + nowTime();
+      if (navigator.onLine && list.length) {
+        for (var i = 0; i < Math.min(3, list.length); i++) {
+          var item = list[i];
+          var got = false;
+          if (yh) {
+            try {
+              var y = await fetchYahooChart(item.apiSym);
+              if (y && y.price > 0) {
+                item.price = y.price; item.chg = y.chg; item.s20 = y.s20; item.s50 = y.s50; item.rsi = y.rsi;
+                if (y.ser.length >= 2) item.ser = y.ser;
+                item.src = 'Yahoo Live'; item.upd = stamp; liveCnt++; got = true;
+              }
+            } catch (e) { logDbg('Yahoo', item.apiSym + ' CORS/Network fallback', 'warn'); }
           }
-        } catch (e) {}
-      }
-      if (!liveCnt) {
-        var stamp = isoDate(new Date()) + ' ' + nowTime();
-        list.forEach(function (s) { s.upd = stamp; });
+          if (!got && activeMkt === 'US' && fh) {
+            try {
+              var r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(item.apiSym) + '&token=' + encodeURIComponent(fh.key));
+              if (r.ok) { var q = await r.json(); if (q && q.c > 0) { item.price = +q.c.toFixed(2); item.chg = +(q.dp || 0).toFixed(2); item.src = 'Finnhub Live'; item.upd = stamp; liveCnt++; got = true; } }
+            } catch (e) {}
+          }
+          if (!got && td) {
+            try {
+              var tdUrl = activeMkt === 'EGX'
+                ? 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.t) + '&exchange=EGX&apikey=' + encodeURIComponent(td.key)
+                : 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.apiSym) + '&apikey=' + encodeURIComponent(td.key);
+              var r2 = await fetch(tdUrl);
+              if (r2.ok) { var q2 = await r2.json(); if (q2 && q2.price) { item.price = +parseFloat(q2.price).toFixed(2); item.src = 'TwelveData Live'; item.upd = stamp; liveCnt++; got = true; } }
+            } catch (e) {}
+          }
+          if (!got) item.upd = stamp;
+        }
       }
       save(KEYS.WL, watchlists);
       renderWL(); updPulse();
-      document.getElementById('dataModeBadge').textContent = liveCnt ? 'LIVE API' : 'FREE DATA';
+      document.getElementById('dataModeBadge').textContent = liveCnt ? 'LIVE API (' + liveCnt + ')' : 'FREE DATA';
       setTimeout(function () {
         btn.classList.remove('spin');
-        toast(liveCnt ? 'Synced ' + liveCnt + ' live quote ✓' : 'Synced Paper Snapshot (' + nowTime() + ')');
+        toast(liveCnt ? 'Synced ' + liveCnt + ' live quotes ✓' : 'Synced Paper Snapshot (' + nowTime() + ')');
       }, 350);
     }
-
-    /* ============================================================
-       TAB 1: PLAN (DYNAMIC CALENDAR, TO-DO, SNOOZE)
-       ============================================================ */
-    var calY = new Date().getFullYear();
-    var calM = new Date().getMonth();
-    var selDate = isoDate(new Date());
-    var tFilter = false;
-    function defTasks() {
-      return [
-        { id: 1, title: 'Run Multi-API Fusion before EGX open', date: offsetISO(0), time: '09:45', tag: 'Routine', done: false },
-        { id: 2, title: 'Review COMI & FWRY levels for Thndr', date: offsetISO(0), time: '10:15', tag: 'Thndr', done: false },
-        { id: 3, title: 'Complete Academy Module 3', date: offsetISO(1), time: '19:00', tag: 'Study', done: false }
-      ];
-    }
-    var tasks = load(KEYS.TASKS, defTasks());
-
-    function chgMonth(d) { calM += d; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCal(); }
-    function jumpToday() { var n = new Date(); calY = n.getFullYear(); calM = n.getMonth(); selDate = isoDate(n); document.getElementById('tDate').value = selDate; renderCal(); renderTasks(); }
-    function selCal(iso) { selDate = iso; document.getElementById('tDate').value = iso; renderCal(); if (tFilter) renderTasks(); }
-    function renderCal() {
+    window.triggerRefresh = triggerRefresh;
+    window.globalRefresh = triggerRefresh;
       var today = isoDate(new Date());
       var mNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
       document.getElementById('calMonthLbl').textContent = mNames[calM] + ' ' + calY;
@@ -1674,9 +1841,15 @@
       setStg('st1', 'Running...', 'pw');
       if (navigator.onLine && dataApis.length) {
         var pr = (watchlists[activeMkt] && watchlists[activeMkt][0]) || { t: 'AAPL', apiSym: 'AAPL' };
+        var yh = dataApis.find(function (a) { return a.id === 'yahoo'; });
         var fh = dataApis.find(function (a) { return a.id === 'finnhub'; });
         var td = dataApis.find(function (a) { return a.id === 'twelvedata'; });
         var jobs = [];
+        if (yh) {
+          jobs.push(fetchYahooChart(pr.apiSym).then(function (y) {
+            if (y && y.price > 0) { quotes.push({ s: 'Yahoo', t: pr.t, p: y.price, rsi: y.rsi, s20: y.s20 }); srcs.push('Yahoo Live'); }
+          }).catch(function () { logDbg('Yahoo', 'Fusion CORS fallback', 'warn'); }));
+        }
         if (fh && activeMkt === 'US') {
           jobs.push(fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(pr.apiSym) + '&token=' + encodeURIComponent(fh.key))
             .then(function (r) { return r.ok ? r.json() : null; })
@@ -1684,9 +1857,12 @@
             .catch(function () { logDbg('Finnhub', 'Fusion fallback', 'err'); }));
         }
         if (td) {
-          jobs.push(fetch('https://api.twelvedata.com/price?symbol=' + encodeURIComponent(pr.apiSym) + '&apikey=' + encodeURIComponent(td.key))
+          var tdU = activeMkt === 'EGX'
+            ? 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(pr.t) + '&exchange=EGX&apikey=' + encodeURIComponent(td.key)
+            : 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(pr.apiSym) + '&apikey=' + encodeURIComponent(td.key);
+          jobs.push(fetch(tdU)
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) { if (d && d.price) { quotes.push({ s: 'TwelveData', t: pr.t, p: +d.price }); srcs.push('TwelveData'); logDbg('TwelveData', 'Fusion ' + pr.apiSym + '=' + d.price, 'ok'); } })
+            .then(function (d) { if (d && d.price) { quotes.push({ s: 'TwelveData', t: pr.t, p: +d.price }); srcs.push('TwelveData'); logDbg('TwelveData', 'Fusion ' + pr.t + '=' + d.price, 'ok'); } })
             .catch(function () { logDbg('TwelveData', 'Fusion fallback', 'err'); }));
         }
         await Promise.all(jobs);
@@ -1694,23 +1870,36 @@
       setStg('st1', quotes.length ? 'Live (' + quotes.length + ')' : 'Paper Fallback', quotes.length ? 'pg' : 'pw');
 
       setStg('st2', 'Running...', 'pw');
+      var gn = dataApis.find(function (a) { return a.id === 'gnews'; });
       var na = dataApis.find(function (a) { return a.id === 'newsapi'; });
-      if (navigator.onLine && na) {
-        try {
-          var nr = await fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=3&apiKey=' + encodeURIComponent(na.key));
-          if (nr.ok) {
-            var nd = await nr.json();
-            (nd.articles || []).forEach(function (art) { heads.push(art.title); });
-            if (heads.length) { srcs.push('NewsAPI'); logDbg('NewsAPI', 'Fetched ' + heads.length + ' headlines', 'ok'); }
-          } else { logDbg('NewsAPI', await parseErr(nr), 'err'); }
-        } catch (e) { logDbg('NewsAPI', 'CORS fallback', 'err'); }
+      var newsJobs = [];
+      if (navigator.onLine && gn) {
+        var gq = activeMkt === 'EGX' ? 'Egypt stock market OR EGX' : activeMkt === 'Tadawul' ? 'Saudi stock market OR Tadawul' : 'US stock market';
+        var gc = activeMkt === 'EGX' ? 'eg' : activeMkt === 'Tadawul' ? 'sa' : 'us';
+        newsJobs.push(fetch('https://gnews.io/api/v4/search?q=' + encodeURIComponent(gq) + '&lang=en&country=' + gc + '&max=4&apikey=' + encodeURIComponent(gn.key))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var arts = (d && d.articles) || [];
+            arts.forEach(function (art) { if (art.title && heads.indexOf(art.title) === -1) heads.push(art.title); });
+            if (arts.length) { srcs.push('GNews'); logDbg('GNews', 'Fetched ' + arts.length + ' headlines', 'ok'); }
+          }).catch(function () { logDbg('GNews', 'CORS/Network fallback', 'err'); }));
       }
+      if (navigator.onLine && na) {
+        newsJobs.push(fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=3&apiKey=' + encodeURIComponent(na.key))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (nd) {
+            var arts = (nd && nd.articles) || [];
+            arts.forEach(function (art) { if (art.title && heads.indexOf(art.title) === -1) heads.push(art.title); });
+            if (arts.length) { srcs.push('NewsAPI'); logDbg('NewsAPI', 'Fetched ' + arts.length + ' headlines', 'ok'); }
+          }).catch(function () { logDbg('NewsAPI', 'CORS fallback', 'err'); }));
+      }
+      await Promise.all(newsJobs);
       setStg('st2', heads.length ? 'Live (' + heads.length + ')' : 'Paper Feed', heads.length ? 'pg' : 'pw');
 
       setStg('st3', aiApis.length ? 'Running (' + aiApis.length + ')...' : 'Paper Consensus', 'pw');
-      var prompt = 'Paper-trading educator. Market:' + activeMkt + ', Timeframe:' + sigTf + ', Risk:' + profile.risk +
-        '. Quotes:' + JSON.stringify(quotes) + '. News:' + JSON.stringify(heads) +
-        '. Return STRICT JSON only: {"buy":[{"t":"","n":"","c":78,"en":"","tg":"","st":"","r":"","rk":"","w":""}],"sell":[{"t":"","n":"","c":70,"en":"","tg":"","st":"","r":"","rk":"","w":""}]} with 3 buy and 3 sell distinct tickers suited for ' + sigTf + '.';
+      var prompt = 'You are a paper-trading stock educator. Market: ' + activeMkt + ', Timeframe: ' + sigTf + ', Risk: ' + profile.risk +
+        '. Live Quotes: ' + JSON.stringify(quotes) + '. Headlines: ' + JSON.stringify(heads.slice(0, 5)) +
+        '. Return ONLY a valid JSON object (no markdown, no explanation) with exact keys: {"buy":[{"ticker":"","name":"","conf":78,"entry":"","target":"","stop":"","reason":"","risks":"","invalidate":""}],"sell":[{"ticker":"","name":"","conf":70,"entry":"","target":"","stop":"","reason":"","risks":"","invalidate":""}]} containing 3 distinct buy and 3 distinct sell stocks suited for ' + sigTf + '.';
 
       var aiRes = [];
       if (navigator.onLine && aiApis.length) {
@@ -1718,28 +1907,29 @@
           try {
             var txt = '';
             if (a.id === 'gemini') {
-              var g = await callGemini(a, prompt); txt = g.text;
+              var g = await callGemini(a, prompt, 1500); txt = g.text;
             } else {
               var u = chatUrl(a); if (!u) return;
               var t0 = performance.now();
               var r = await fetch(u, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.key },
-                body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: prompt }], temperature: 0.3 })
+                headers: chatHeaders(a),
+                body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: prompt }], temperature: 0.3, max_tokens: 1500 })
               });
               var ms = Math.round(performance.now() - t0);
               if (r.ok) {
                 var j = await r.json();
                 txt = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-                logDbg(a.name, 'HTTP 200', 'ok', ms);
+                logDbg(a.name, 'HTTP 200 (' + a.model + ')', 'ok', ms);
               } else { logDbg(a.name, await parseErr(r), 'err', ms); }
             }
-            var m = txt.match(/\{[\s\S]*\}/);
-            if (m) {
-              var p = JSON.parse(m[0]);
-              if (Array.isArray(p.buy) && Array.isArray(p.sell)) aiRes.push({ prov: a.name, data: p });
+            var parsed = extractJsonObject(txt);
+            if (parsed && Array.isArray(parsed.buy) && parsed.buy.length && Array.isArray(parsed.sell) && parsed.sell.length) {
+              aiRes.push({ prov: a.name, data: parsed });
+            } else if (txt) {
+              logDbg(a.name, 'JSON parse failed on AI output', 'warn');
             }
-          } catch (e) { logDbg(a.name, 'Parse/CORS fallback', 'err'); }
+          } catch (e) { logDbg(a.name, 'Network/Parse error: ' + e.message, 'err'); }
         };
         if (orchMode === 'parallel') await Promise.all(aiApis.map(callOne));
         else { for (var i = 0; i < aiApis.length; i++) await callOne(aiApis[i]); }
@@ -1750,12 +1940,13 @@
         var stags = srcs.length ? srcs : ['Paper Snapshot'];
         liveFusion = {
           cnt: aiRes.length,
-          buy: aiRes[0].data.buy.slice(0, 3).map(function (x) { return Object.assign({}, x, { src: stags, votes: provs.map(function (p) { return { m: p, v: 'Buy' }; }) }); }),
-          sell: aiRes[0].data.sell.slice(0, 3).map(function (x) { return Object.assign({}, x, { src: stags, votes: provs.map(function (p) { return { m: p, v: 'Sell' }; }) }); })
+          provs: provs,
+          buy: aiRes[0].data.buy.slice(0, 3).map(function (x) { return Object.assign(normalizePick(x), { src: stags, votes: provs.map(function (p) { return { m: p, v: 'Buy' }; }) }); }),
+          sell: aiRes[0].data.sell.slice(0, 3).map(function (x) { return Object.assign(normalizePick(x), { src: stags, votes: provs.map(function (p) { return { m: p, v: 'Sell' }; }) }); })
         };
-        setStg('st3', 'Live AI (' + aiRes.length + ')', 'pg');
+        setStg('st3', 'Live (' + aiRes.length + ' AI: ' + provs.join(', ') + ')', 'pg');
         document.getElementById('pipeLog').textContent = 'Live Consensus at ' + nowTime() + ' via ' + provs.join(' + ');
-        toast('Live AI Consensus ready ✓');
+        toast('Live AI Consensus ready (' + provs.join(' + ') + ') ✓');
       } else {
         liveFusion = null;
         setStg('st3', 'Paper Fallback', 'pw');
@@ -1765,31 +1956,7 @@
       renderIdeas(); updPulse();
       btn.disabled = false; btn.textContent = '⚡ Run Multi-API Fusion';
     }
-
-    function setSigSub(s) {
-      document.getElementById('subSigBtn').classList.toggle('active', s === 'ideas');
-      document.getElementById('subAudBtn').classList.toggle('active', s === 'audit');
-      document.getElementById('paneIdeas').style.display = s === 'ideas' ? 'flex' : 'none';
-      document.getElementById('paneAudit').style.display = s === 'audit' ? 'flex' : 'none';
-    }
-    function setTf(tf) { sigTf = tf; liveFusion = null; renderIdeas(); }
-
-    function renderIdeas() {
-      document.getElementById('tfRail').innerHTML = TFS.map(function (x) {
-        return '<button class="chip' + (x.id === sigTf ? ' active' : '') + '" onclick="setTf(\'' + x.id + '\')">' + x.id + '</button>';
-      }).join('');
-      var tfObj = TFS.find(function (x) { return x.id === sigTf; }) || TFS[0];
-      document.getElementById('tfHorLbl').textContent = 'Horizon: ' + tfObj.h;
-      var pool = SIGNALS_DB[activeMkt][sigTf] || SIGNALS_DB[activeMkt].Daily;
-      var buys = liveFusion ? liveFusion.buy : pool.buy;
-      var sells = liveFusion ? liveFusion.sell : pool.sell;
-      var sb = document.getElementById('srcBadge');
-      sb.textContent = liveFusion ? 'Live AI (' + liveFusion.cnt + ')' : 'Paper Consensus';
-      sb.className = liveFusion ? 'pill pg' : 'pill pi';
-
-      function card(it, side, idx) {
-        var isB = side === 'BUY';
-        var sp = isB
+    window.runFusion = runFusion;
           ? '<svg width="50" height="22" viewBox="0 0 50 22"><polyline points="2,18 14,14 26,15 38,8 48,4" fill="none" stroke="#1B6B3A" stroke-width="2.2" stroke-linecap="round"/></svg>'
           : '<svg width="50" height="22" viewBox="0 0 50 22"><polyline points="2,4 14,9 26,7 38,14 48,18" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round"/></svg>';
         var vHtml = (it.votes || []).map(function (v) {
@@ -1887,70 +2054,70 @@
       var ar = cl.length ? (cl.reduce(function (s, x) { return s + x.ret; }, 0) / cl.length).toFixed(1) : '0.0';
       var ab = cl.length ? (cl.reduce(function (s, x) { return s + (x.bRet || 0); }, 0) / cl.length).toFixed(1) : '0.0';
       var al = (ar - ab).toFixed(1);
-      var ad = flt.length ? Math.round(flt.reduce(function (s, x) { return s + (x.disc || 0); }, 0) / flt.length) : 0;
-      document.getElementById('kHit').textContent = hr + '%';
-      document.getElementById('winArc').style.strokeDashoffset = (163.36 * (1 - hr / 100)).toFixed(2);
-      document.getElementById('kClosed').textContent = cl.length + ' resolved calls';
-      document.getElementById('kDisc').textContent = 'Avg Discipline: ' + ad + '%';
-      document.getElementById('kRet').textContent = (ar >= 0 ? '+' : '') + ar + '%';
-      document.getElementById('kRet').style.color = ar >= 0 ? 'var(--primary)' : 'var(--sell)';
-      document.getElementById('kBenchLbl').textContent = 'vs ' + SIGNALS_DB[activeMkt].bench;
-      document.getElementById('kAlpha').textContent = (al >= 0 ? '+' : '') + al + '%';
-
-      document.getElementById('ledgerList').innerHTML = flt.map(function (x) {
-        var b = x.status === 'HIT' ? '<span class="pill pg">HIT (' + (x.ret >= 0 ? '+' : '') + x.ret + '%)</span>'
-          : x.status === 'MISS' ? '<span class="pill pr">MISS (' + x.ret + '%)</span>' : '<span class="pill pw">ACTIVE</span>';
-        var act = x.status === 'ACTIVE'
-          ? '<div class="g2"><input class="inp" type="number" step="0.01" id="ex-' + x.id + '" placeholder="Exit Price" /><input class="inp" id="ls-' + x.id + '" placeholder="Lesson Learned" /></div>' +
-            '<div class="g2"><button class="btn btn-s btn-sm" onclick="resLedger(' + x.id + ',\'HIT\')">Mark Hit ✓</button><button class="btn btn-d btn-sm" onclick="resLedger(' + x.id + ',\'MISS\')">Mark Miss ✗</button></div>'
-          : '<div class="card-s txs"><strong>Lesson (Locked):</strong> ' + x.lesson + '</div>';
-        return '<div class="card stk-s"><div class="row-b"><div class="row" style="gap:5px;"><span class="xb tsm">' + x.t + '</span><span class="pill ' + (x.side === 'BUY' ? 'pg' : 'pr') + '">' + x.side + '</span><span class="pill pn">' + x.hor + '</span></div>' + b + '</div>' +
-          '<div class="mut">' + x.date + ' • ' + x.mkt + ' • Discipline: ' + (x.disc || 0) + '%</div>' +
-          '<div class="mut">Entry: ' + x.en + ' • Target: ' + x.tg + ' • Stop: ' + x.st + (x.ex ? ' • Exit: ' + x.ex : '') + '</div>' + act + '</div>';
-      }).join('');
-    }
-
-    /* ============================================================
-       TAB 4: NEWS
-       ============================================================ */
-    function newsDb() {
-      var d0 = isoDate(new Date()), d1 = offsetISO(-1);
-      return {
-        EGX: [
-          { t: 'COMI', imp: 'High', s: 'Bullish', dt: d0, src: 'Enterprise EG', url: 'https://enterprise.news', title: 'CBE policy stability supports EGX30 banking margins and credit growth.', sum: 'Commercial banks remain well positioned for Q1 earnings.' },
-          { t: 'TMGH', imp: 'High', s: 'Bullish', dt: d0, src: 'Al-Borsa News', url: 'https://alborsaanews.com', title: 'Hospitality & real estate contracted sales maintain FX-linked momentum.', sum: 'USD hospitality streams cushion local inflation.' },
-          { t: 'ETEL', imp: 'Med', s: 'Bearish', dt: d1, src: 'Mubasher EGX', url: 'https://www.mubasher.info', title: '5G rollout capex weighs on near-term telecom free cash flow.', sum: 'Long-term positive, short-term cash outlay.' }
-        ],
-        US: [
-          { t: 'NVDA', imp: 'High', s: 'Bullish', dt: d0, src: 'Reuters', url: 'https://www.reuters.com', title: 'Hyperscaler AI infrastructure budgets expand on enterprise demand.', sum: 'Supports multi-quarter GPU visibility.' },
-          { t: 'MSFT', imp: 'Med', s: 'Neutral', dt: d0, src: 'CNBC', url: 'https://www.cnbc.com', title: 'Enterprise cloud & AI seat adoption tracks inline with consensus.', sum: 'Monitor upcoming quarterly margin guidance.' },
-          { t: 'AAPL', imp: 'Med', s: 'Bullish', dt: d1, src: 'Bloomberg', url: 'https://www.bloomberg.com', title: 'Services segment reaches record gross margin contribution.', sum: 'Recurring services offset slower hardware cycles.' }
-        ],
-        Tadawul: [
-          { t: '1120.SR', imp: 'High', s: 'Bullish', dt: d0, src: 'Argaam', url: 'https://www.argaam.com', title: 'Saudi retail & SME lending activity accelerates across Tadawul banks.', sum: 'Healthy loan-book expansion for leading Saudi lenders.' },
-          { t: '2222.SR', imp: 'Med', s: 'Neutral', dt: d1, src: 'Asharq Business', url: 'https://www.asharqbusiness.com', title: 'Brent crude consolidates as OPEC+ maintains disciplined supply.', sum: 'Underpins Aramco dividend sustainability.' }
-        ]
-      };
-    }
-    function setNewsScope(sc) {
-      newsScope = sc;
-      var arr = ['EGX', 'US', 'Tadawul'];
-      document.getElementById('newsMktSeg').querySelectorAll('.seg-b').forEach(function (b, i) { b.classList.toggle('active', arr[i] === sc); });
+    async function fetchLiveNews() {
+      var btn = document.getElementById('liveNewsBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing...'; }
+      var gn = apiList.find(function (a) { return a.id === 'gnews' && a.on && a.key; });
+      var na = apiList.find(function (a) { return a.id === 'newsapi' && a.on && a.key; });
+      var merged = [], seen = {};
+      if (navigator.onLine && gn) {
+        try {
+          var q = newsScope === 'EGX' ? 'Egypt stock market OR EGX' : newsScope === 'Tadawul' ? 'Saudi stock market OR Tadawul' : 'US stock market';
+          var c = newsScope === 'EGX' ? 'eg' : newsScope === 'Tadawul' ? 'sa' : 'us';
+          var r = await fetch('https://gnews.io/api/v4/search?q=' + encodeURIComponent(q) + '&lang=en&country=' + c + '&max=6&apikey=' + encodeURIComponent(gn.key));
+          var d = r.ok ? await r.json() : null;
+          if (!d || !d.articles || !d.articles.length) {
+            r = await fetch('https://gnews.io/api/v4/search?q=' + encodeURIComponent(q) + '&lang=en&max=6&apikey=' + encodeURIComponent(gn.key));
+            d = r.ok ? await r.json() : null;
+          }
+          ((d && d.articles) || []).forEach(function (a) {
+            if (!a.title || seen[a.title]) return;
+            seen[a.title] = true;
+            merged.push({ t: newsScope, imp: 'High', s: 'Neutral', dt: (a.publishedAt || isoDate(new Date())).slice(0, 10), src: 'GNews • ' + ((a.source && a.source.name) || 'Web'), url: a.url || '#', title: a.title, sum: a.description || 'Live headline via GNews API.' });
+          });
+          logDbg('GNews', 'Loaded ' + merged.length + ' live articles', 'ok');
+        } catch (e) { logDbg('GNews', 'Live news error', 'err'); }
+      }
+      if (navigator.onLine && na) {
+        try {
+          var nr = await fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=6&apiKey=' + encodeURIComponent(na.key));
+          if (nr.ok) {
+            var nd = await nr.json();
+            ((nd && nd.articles) || []).forEach(function (a) {
+              if (!a.title || seen[a.title]) return;
+              seen[a.title] = true;
+              merged.push({ t: newsScope, imp: 'Med', s: 'Neutral', dt: (a.publishedAt || isoDate(new Date())).slice(0, 10), src: 'NewsAPI • ' + ((a.source && a.source.name) || 'Web'), url: a.url || '#', title: a.title, sum: a.description || 'Live headline via NewsAPI.' });
+            });
+            logDbg('NewsAPI', 'Merged live articles', 'ok');
+          }
+        } catch (e) { logDbg('NewsAPI', 'Live news error', 'err'); }
+      }
+      if (merged.length) {
+        liveNewsCache = { scope: newsScope, items: merged };
+        document.getElementById('newsBanner').innerHTML = '<strong>Live News Active:</strong> Showing ' + merged.length + ' merged headlines from GNews &amp; NewsAPI (' + nowTime() + ').';
+        toast('Loaded ' + merged.length + ' live headlines ✓');
+      } else {
+        liveNewsCache = null;
+        toast('Using Paper Feed (add GNews or NewsAPI key)');
+      }
       renderNews();
+      if (btn) { btn.disabled = false; btn.textContent = '↻ Live News'; }
     }
-    function setNewsSent(s) { newsSent = s; renderNews(); }
+    window.fetchLiveNews = fetchLiveNews;
+
     function renderNews() {
       document.getElementById('sentRail').innerHTML = ['All', 'Bullish', 'Bearish', 'Neutral'].map(function (s) {
         return '<button class="chip' + (s === newsSent ? ' active' : '') + '" style="padding:5px 10px;font-size:10.5px;" onclick="setNewsSent(\'' + s + '\')">' + s + '</button>';
       }).join('');
       var onlyW = document.getElementById('wlOnlyChk').checked;
       var wSet = (watchlists[newsScope] || []).map(function (x) { return x.t; });
-      var list = (newsDb()[newsScope] || []).filter(function (n) {
+      var base = (liveNewsCache && liveNewsCache.scope === newsScope) ? liveNewsCache.items : (newsDb()[newsScope] || []);
+      var list = base.filter(function (n) {
         return (newsSent === 'All' || n.s === newsSent) && (!onlyW || wSet.indexOf(n.t) !== -1);
       });
       document.getElementById('newsList').innerHTML = list.length ? list.map(function (n) {
         var sp = n.s === 'Bullish' ? 'pg' : n.s === 'Bearish' ? 'pr' : 'pn';
-        return '<article class="card stk-s"><div class="row-b wrap"><div class="row" style="gap:5px;"><span class="pill pg">$' + n.t + '</span><span class="pill ' + sp + '">' + n.s + '</span><span class="pill pw">' + n.imp + '</span></div><span class="mut">' + n.dt + ' • Paper</span></div>' +
+        return '<article class="card stk-s"><div class="row-b wrap"><div class="row" style="gap:5px;"><span class="pill pg">$' + n.t + '</span><span class="pill ' + sp + '">' + n.s + '</span><span class="pill pw">' + n.imp + '</span></div><span class="mut">' + n.dt + '</span></div>' +
           '<div class="tsm xb">' + n.title + '</div><div class="card-s txs"><strong>Takeaway:</strong> ' + n.sum + '</div>' +
           '<div class="row-b"><span class="mut">Source: ' + n.src + '</span><a href="' + n.url + '" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:var(--primary);text-decoration:none;">Open ↗</a></div></article>';
       }).join('') : '<div class="card mut" style="text-align:center;">No headlines match your filter.</div>';
