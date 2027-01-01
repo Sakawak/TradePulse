@@ -26,10 +26,14 @@ jobs:
 
       - name: Prepare web assets
         run: |
+          rm -rf www
           mkdir -p www
           cp index.html www/index.html
+          cp -r css www/css
+          cp -r js www/js
+          ls -la www www/css www/js
 
-      - name: Generate TradePulse Stock-Arrow Icon Assets
+      - name: Generate TradePulse White & Dark Green Icon Assets
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq librsvg2-bin
@@ -39,9 +43,9 @@ jobs:
           <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
             <defs>
               <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#14532D"/>
-                <stop offset="55%" stop-color="#15803D"/>
-                <stop offset="100%" stop-color="#22C55E"/>
+                <stop offset="0%" stop-color="#06281E"/>
+                <stop offset="55%" stop-color="#0B3D2E"/>
+                <stop offset="100%" stop-color="#14532D"/>
               </linearGradient>
             </defs>
             <rect width="1024" height="1024" fill="url(#bg)"/>
@@ -50,9 +54,9 @@ jobs:
 
           cat << 'EOF' > assets/icon-foreground.svg
           <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <rect x="265" y="610" width="72" height="150" rx="18" fill="#FFFFFF" fill-opacity="0.22"/>
-            <rect x="415" y="530" width="72" height="230" rx="18" fill="#FFFFFF" fill-opacity="0.22"/>
-            <rect x="565" y="450" width="72" height="310" rx="18" fill="#FFFFFF" fill-opacity="0.22"/>
+            <rect x="265" y="610" width="72" height="150" rx="18" fill="#FFFFFF" fill-opacity="0.24"/>
+            <rect x="415" y="530" width="72" height="230" rx="18" fill="#FFFFFF" fill-opacity="0.24"/>
+            <rect x="565" y="450" width="72" height="310" rx="18" fill="#FFFFFF" fill-opacity="0.24"/>
             <polyline points="235,660 420,490 535,575 755,315"
               fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
             <polyline points="625,305 765,305 765,445"
@@ -64,15 +68,15 @@ jobs:
           <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
             <defs>
               <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#14532D"/>
-                <stop offset="55%" stop-color="#15803D"/>
-                <stop offset="100%" stop-color="#22C55E"/>
+                <stop offset="0%" stop-color="#06281E"/>
+                <stop offset="55%" stop-color="#0B3D2E"/>
+                <stop offset="100%" stop-color="#14532D"/>
               </linearGradient>
             </defs>
             <rect width="1024" height="1024" fill="url(#bg)"/>
-            <rect x="265" y="610" width="72" height="150" rx="18" fill="#FFFFFF" fill-opacity="0.22"/>
-            <rect x="415" y="530" width="72" height="230" rx="18" fill="#FFFFFF" fill-opacity="0.22"/>
-            <rect x="565" y="450" width="72" height="310" rx="18" fill="#FFFFFF" fill-opacity="0.22"/>
+            <rect x="265" y="610" width="72" height="150" rx="18" fill="#FFFFFF" fill-opacity="0.24"/>
+            <rect x="415" y="530" width="72" height="230" rx="18" fill="#FFFFFF" fill-opacity="0.24"/>
+            <rect x="565" y="450" width="72" height="310" rx="18" fill="#FFFFFF" fill-opacity="0.24"/>
             <polyline points="235,660 420,490 535,575 755,315"
               fill="none" stroke="#FFFFFF" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
             <polyline points="625,305 765,305 765,445"
@@ -84,17 +88,19 @@ jobs:
           rsvg-convert -w 1024 -h 1024 assets/icon-foreground.svg -o assets/icon-foreground.png
           rsvg-convert -w 1024 -h 1024 assets/icon-only.svg -o assets/icon-only.png
 
-      - name: Initialize Capacitor, Enable Native CapacitorHttp & Apply Icons
+      - name: Initialize Capacitor, Native Plugins (Http, Filesystem, Share) & Icons
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
           npm install -D @capacitor/assets
           npx cap init "TradePulse" "com.sakawak.tradepulse" --web-dir www
 
           node -e '
             const fs = require("fs");
             const cfg = JSON.parse(fs.readFileSync("capacitor.config.json", "utf8"));
-            cfg.plugins = Object.assign({}, cfg.plugins, { CapacitorHttp: { enabled: true } });
+            cfg.plugins = Object.assign({}, cfg.plugins, {
+              CapacitorHttp: { enabled: true }
+            });
             fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
           '
 
@@ -102,25 +108,45 @@ jobs:
           npx cap sync android
           npx capacitor-assets generate --android
 
-      - name: Restore Fixed Keystore & Bump Version
+      - name: Restore Permanent Keystore & Bump Monotonic Version
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            mkdir -p ~/.android
-            echo "$KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ERROR: KEYSTORE_BASE64 secret is missing! Refusing to sign with an ephemeral keystore."
+            exit 1
           fi
-          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i -E "s/versionName \"[^\"]*\"/versionName \"4.8.${{ github.run_number }}\"/" android/app/build.gradle
+          mkdir -p ~/.android
+          echo "$KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
 
-      - name: Build Debug APK
+          VER_CODE=$((500 + ${{ github.run_number }}))
+          VER_NAME="5.0.${{ github.run_number }}"
+          echo "Setting versionCode=$VER_CODE versionName=$VER_NAME"
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VER_CODE}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VER_NAME}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName|applicationId" android/app/build.gradle
+
+      - name: Build Signed Update-Compatible APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Verify Pinned APK Signing Certificate
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          keytool -printcert -jarfile "$APK" | grep -E "Owner:|Valid from:|SHA256:"
+          SHA=$(keytool -printcert -jarfile "$APK" | awk '/SHA256:/ {print $2}')
+          echo "Verified APK SHA256: $SHA"
+          if [ "$SHA" != "2F:F9:44:43:0B:6C:F7:E3:1C:C8:FA:90:41:BA:60:21:CD:1D:27:07:84:A6:D7:FC:37:D3:E4:96:E7:AB:8A:4D" ]; then
+            echo "ERROR: APK certificate fingerprint mismatch!"
+            exit 1
+          fi
+
       - name: Upload TradePulse APK
         uses: actions/upload-artifact@v4
         with:
-          name: TradePulse-v4.8-APK
+          name: TradePulse-v5.0-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

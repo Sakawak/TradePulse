@@ -2,257 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>TradePulse v4.8 — Stock Intelligence &amp; Paper Trading</title>
-  <style>
-    :root {
-      --bg: #F4FAF6;
-      --surface: #FFFFFF;
-      --surface-soft: #E6F4EA;
-      --border: #DCECE1;
-      --primary: #1B6B3A;
-      --accent: #2E8B57;
-      --text: #0F172A;
-      --muted: #4B6554;
-      --sell: #D32F2F;
-      --sell-bg: #FEF2F2;
-      --warn: #D97706;
-      --warn-bg: #FFF7ED;
-      --info: #0369A1;
-      --info-bg: #E0F2FE;
-      --dark: #0B1220;
-      --r-lg: 20px;
-      --r-md: 14px;
-      --r-sm: 10px;
-      --sh-sm: 0 2px 10px rgba(27, 107, 58, 0.06);
-      --sh-md: 0 12px 30px rgba(15, 23, 42, 0.18);
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
-    body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #DFECE3;
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      line-height: 1.4;
-    }
-    .phone {
-      width: 100%;
-      max-width: 440px;
-      min-height: 100vh;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
-    }
-    @media (min-width: 480px) {
-      body { padding: 14px 0; }
-      .phone {
-        min-height: calc(100vh - 28px);
-        max-height: 920px;
-        border-radius: 30px;
-        border: 7px solid #0F172A;
-        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
-        overflow: hidden;
-      }
-    }
-    /* Hidden Global Error Recovery Banner */
-    #errorBanner {
-      display: none;
-      background: #991B1B;
-      color: #FFFFFF;
-      padding: 10px 14px;
-      font-size: 11.5px;
-      z-index: 200;
-      border-bottom: 2px solid #7F1D1D;
-    }
-    /* Header */
-    .header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(244, 250, 246, 0.96);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px 8px;
-    }
-    .h-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .brand-ic {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--primary));
-      display: flex; align-items: center; justify-content: center;
-      color: #fff; flex-shrink: 0; box-shadow: var(--sh-sm);
-    }
-    .brand-t { font-size: 15.5px; font-weight: 800; color: var(--primary); line-height: 1.15; }
-    .brand-s { font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .h-acts { display: flex; gap: 6px; flex-shrink: 0; }
-    .ic-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 1px solid var(--border); background: var(--surface); color: var(--primary);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; position: relative; font-size: 15px; font-weight: 700;
-    }
-    .ic-btn:active { transform: scale(0.92); }
-    .ic-btn.spin svg { animation: spin 0.7s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .b-cnt {
-      position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px;
-      border-radius: 99px; background: var(--accent); color: #fff;
-      font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-      padding: 0 4px; border: 1.5px solid var(--bg);
-    }
-    .guard {
-      margin-top: 7px; background: var(--surface-soft); border: 1px solid #C5E5CF;
-      border-radius: 10px; padding: 4px 9px; display: flex; justify-content: space-between;
-      align-items: center; gap: 6px; font-size: 9.2px; font-weight: 800; color: var(--primary);
-    }
-    .p-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 5px; }
-    .pulse {
-      margin-top: 6px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .p-row { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 700; flex-wrap: wrap; }
-    .p-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 4px; }
-    .s-tag { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; }
-    .s-open { background: #DCFCE7; color: #166534; }
-    .s-closed { background: #F1F5F9; color: #64748B; }
-    /* Main Scroll */
-    .scroll { flex: 1; overflow-y: auto; padding: 12px 14px 92px; -webkit-overflow-scrolling: touch; }
-    .tab { display: none; }
-    .tab.active { display: block; animation: fi 0.16s ease; }
-    @keyframes fi { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    /* Layout Helpers */
-    .stk { display: flex; flex-direction: column; gap: 11px; }
-    .stk-s { display: flex; flex-direction: column; gap: 7px; }
-    .row { display: flex; align-items: center; gap: 8px; }
-    .row-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .wrap { flex-wrap: wrap; }
-    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
-    /* Cards */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 13px 14px; box-shadow: var(--sh-sm); }
-    .card-s { background: var(--surface-soft); border: 1px solid #C5E5CF; border-radius: var(--r-md); padding: 10px 12px; }
-    .warn-b { background: var(--warn-bg); border: 1px solid #FED7AA; border-radius: var(--r-sm); padding: 8px 10px; font-size: 11px; color: #9A3412; }
-    .err-b { background: var(--sell-bg); border: 1px solid #FECACA; border-radius: var(--r-sm); padding: 8px 10px; font-size: 11px; color: var(--sell); }
-    /* Typography */
-    .st { font-size: 13.5px; font-weight: 800; color: var(--primary); }
-    .tsm { font-size: 12.5px; }
-    .txs { font-size: 11px; }
-    .mut { font-size: 10.5px; color: var(--muted); }
-    .b { font-weight: 700; }
-    .xb { font-weight: 800; }
-    a.news-link { color: var(--text); text-decoration: none; }
-    a.news-link:hover { color: var(--primary); text-decoration: underline; }
-    /* Pills & Chips */
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; white-space: nowrap; }
-    .pg { background: var(--surface-soft); color: var(--primary); border: 1px solid #B7E1C4; }
-    .pr { background: var(--sell-bg); color: var(--sell); border: 1px solid #FECACA; }
-    .pw { background: var(--warn-bg); color: var(--warn); border: 1px solid #FED7AA; }
-    .pi { background: var(--info-bg); color: var(--info); border: 1px solid #BAE6FD; }
-    .pn { background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0; }
-    .rail { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-    .rail::-webkit-scrollbar { display: none; }
-    .chip { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 99px; padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    /* Segmented */
-    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-soft); padding: 4px; border-radius: 13px; }
-    .seg3 { grid-template-columns: 1fr 1fr 1fr; }
-    .seg-b { border: none; background: transparent; color: var(--muted); padding: 7px 6px; border-radius: 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
-    .seg-b.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 6px rgba(27, 107, 58, 0.1); }
-    /* Controls */
-    .btn { border: none; border-radius: 11px; padding: 10px 14px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-p { background: linear-gradient(135deg, var(--accent), var(--primary)); color: #fff; box-shadow: var(--sh-sm); }
-    .btn-s { background: var(--surface-soft); color: var(--primary); border: 1px solid #C5E5CF; }
-    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 9px; }
-    .btn-f { width: 100%; }
-    .inp, .sel { width: 100%; border: 1px solid var(--border); background: #F9FCF9; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--text); outline: none; font-family: inherit; }
-    .inp:focus, .sel:focus { border-color: var(--accent); background: #fff; }
-    /* Switch */
-    .sw { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
-    .sw input { opacity: 0; width: 0; height: 0; }
-    .sl { position: absolute; cursor: pointer; inset: 0; background: #CBD5E1; border-radius: 99px; transition: 0.2s; }
-    .sl:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
-    .sw input:checked + .sl { background: var(--accent); }
-    .sw input:checked + .sl:before { transform: translateX(18px); }
-    /* Pipeline & Console */
-    .stg { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 10px; background: #F8FCF9; border: 1px solid var(--border); font-size: 11px; }
-    .vbar { display: flex; flex-wrap: wrap; gap: 4px; }
-    .vchip { font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: #F1F5F9; color: #334155; border: 1px solid #E2E8F0; }
-    .vchip.buy { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
-    .vchip.sell { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
-    .console { background: var(--dark); color: #CBD5E1; border-radius: 12px; padding: 9px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; max-height: 175px; overflow-y: auto; line-height: 1.45; word-break: break-word; }
-    .lok { color: #4ADE80; } .lerr { color: #F87171; } .lwrn { color: #FBBF24; }
-    /* Bottom Nav */
-    .bnav { position: sticky; bottom: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px 10px; }
-    .nbtn { border: none; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; padding: 2px 0; }
-    .npill { width: 46px; height: 28px; border-radius: 99px; display: flex; align-items: center; justify-content: center; }
-    .nbtn.active { color: var(--primary); font-weight: 800; }
-    .nbtn.active .npill { background: var(--surface-soft); color: var(--primary); }
-    /* Settings Modal */
-    .ov { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center; }
-    .ov.open { display: flex; }
-    .sheet { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 24px 24px 0 0; padding: 0 15px 24px; box-shadow: var(--sh-md); }
-    .sheet-hdr { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 14px 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-    .toast { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(16px); background: #0F172A; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 11.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 90; max-width: 90%; text-align: center; }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .sdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .dg { background: #16A34A; } .da { background: #F59E0B; } .dgr { background: #94A3B8; }
-    .ptrack { width: 100%; height: 6px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; }
-    .pfill { height: 100%; background: var(--accent); border-radius: 99px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B3D2E" />
+  <meta name="description" content="TradePulse v5.0 — Offline-first Trading Advisor, Paper Trading Journal, Risk Sizer, Market Intelligence, and Interactive Trading Academy." />
+  <title>TradePulse v5.0 — Trading Advisor &amp; Paper Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B3D2E'/%3E%3Cpolyline points='12,44 26,30 35,38 50,18' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='40,18 50,18 50,28' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="phone">
-    <!-- Hidden Global Error Recovery Banner -->
-    <div id="errorBanner">
+  <div class="app-shell">
+    <!-- Global Error Recovery Banner -->
+    <div id="errorBanner" class="error-banner" role="alert">
       <div id="errorMsg" style="margin-bottom:8px;font-weight:700;">Runtime error detected.</div>
-      <button class="btn btn-s btn-sm" onclick="window.hardResetStorage()">Reset Storage &amp; Reload</button>
+      <div class="row">
+        <button type="button" class="btn btn-s btn-sm" onclick="document.getElementById('errorBanner').style.display='none'">Dismiss</button>
+        <button type="button" class="btn btn-s btn-sm" onclick="window.hardResetStorage()">Reset Storage &amp; Reload</button>
+      </div>
     </div>
 
-    <!-- Top Header -->
+    <!-- Executive Header -->
     <header class="header">
-      <div class="h-top">
-        <div class="brand">
-          <div class="brand-ic">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6" />
-            </svg>
+      <div class="header-bar">
+        <div class="h-top">
+          <div class="brand">
+            <div class="brand-ic" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6" />
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="brand-t">TradePulse <span class="brand-ver">v5.0</span></div>
+              <div class="brand-s" id="hdrProfile">Intermediate • EGX • Medium Risk</div>
+            </div>
           </div>
-          <div style="min-width:0;">
-            <div class="brand-t">TradePulse <span style="font-size:10.5px;opacity:0.85;">v4.8</span></div>
-            <div class="brand-s" id="hdrProfile">Intermediate • EGX • Medium Risk</div>
+          <div class="h-acts">
+            <button type="button" class="ic-btn" id="refreshBtn" onclick="window.globalRefresh()" aria-label="Sync live market data" title="Sync Live Data">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            <button type="button" class="ic-btn" id="settingsBtn" onclick="window.openSettings()" aria-label="Open Settings and API Hub" title="Settings &amp; API Hub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span class="b-cnt" id="apiCntBadge">1</span>
+            </button>
           </div>
-        </div>
-        <div class="h-acts">
-          <button class="ic-btn" id="refreshBtn" onclick="window.globalRefresh()" aria-label="Refresh" title="Sync Live Data">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
-          <button class="ic-btn" id="settingsBtn" onclick="window.openSettings()" aria-label="Settings" title="Settings &amp; API Hub">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span class="b-cnt" id="apiCntBadge">1</span>
-          </button>
         </div>
       </div>
 
-      <div class="guard">
-        <span><span class="p-dot"></span>PAPER TRADING ONLY — NO REAL ORDERS</span>
-        <span id="runtimeModeBadge" class="pill pn" style="padding:1px 6px;font-size:8.5px;">Web Mode</span>
-      </div>
-
-      <div class="pulse">
-        <div class="p-row" id="pulseIndices"></div>
-        <div class="p-meta">
-          <span id="lastSynced">Last synced: --:--:--</span>
-          <span id="rsiRegime" class="pill pn" style="padding:1px 6px;font-size:9px;">RSI: Neutral</span>
+      <div class="header-strip">
+        <div class="guard-row">
+          <span class="guard-label"><span class="p-dot" aria-hidden="true"></span>STANDALONE ADVISOR • NO BROKER LINK</span>
+          <span id="runtimeModeBadge" class="pill pn" style="padding:1.5px 6.5px;font-size:9px;">Web Mode</span>
+        </div>
+        <div class="pulse-row">
+          <div class="pulse-sessions" id="pulseIndices"></div>
+          <div class="row" style="gap:6px;">
+            <span id="rsiRegime" class="pill pg" style="padding:1.5px 6.5px;font-size:9px;">RSI: Neutral</span>
+            <span id="lastSynced" class="mut" style="font-size:9.5px;">--:--</span>
+          </div>
         </div>
       </div>
     </header>
@@ -260,1819 +70,711 @@
     <!-- Main Scrollable Workspace -->
     <main class="scroll" id="mainScroll">
 
-      <!-- TAB 1: PLAN -->
-      <section id="tab-plan" class="tab">
+      <!-- ============================================================
+           TAB 1: ADVISOR (DEFAULT — TRADING ADVISOR + SELF-STUDY LAB + JOURNAL)
+           ============================================================ -->
+      <section id="tab-advisor" class="tab active" aria-label="Trading Advisor">
         <div class="stk">
-          <div class="card-s row-b">
-            <div>
-              <div class="txs xb" style="color:var(--primary);">INVESTOR PROFILE</div>
-              <div class="mut" id="planProfSummary">Intermediate • EGX (Thndr) • Medium Risk</div>
-            </div>
-            <button class="btn btn-s btn-sm" onclick="window.openSettings()">Edit</button>
-          </div>
-
-          <div class="card stk-s">
+          <!-- Advisor Hero Summary -->
+          <div class="card-hero stk-s">
             <div class="row-b">
               <div>
-                <div class="st">Thndr Position Sizer &amp; Fee/R:R</div>
-                <div class="mut" id="sizerTickerLbl">Includes round-trip fees &amp; net breakeven</div>
+                <div class="kicker">Adaptive Trading Advisor</div>
+                <div class="st" style="font-size:16px;">Personal Edge &amp; Decision Engine</div>
+                <div class="mut" id="advHeroSub">Studies every trade &amp; advice outcome locally — zero broker connection</div>
               </div>
-              <span class="pill pg" id="posCur">EGP</span>
+              <span class="pill phero" id="advTiltPill">Tilt: Calm</span>
             </div>
-            <div class="g2">
-              <div><label class="mut">Capital</label><input class="inp" type="number" id="pCap" value="25000" oninput="window.calcSizer()" /></div>
-              <div><label class="mut">Risk % per Trade</label><input class="inp" type="number" step="0.5" id="pRisk" value="2" oninput="window.calcSizer()" /></div>
-              <div><label class="mut">Entry Price</label><input class="inp" type="number" step="0.05" id="pEntry" value="84.50" oninput="window.calcSizer()" /></div>
-              <div><label class="mut">Stop-Loss Price</label><input class="inp" type="number" step="0.05" id="pStop" value="80.50" oninput="window.calcSizer()" /></div>
-              <div><label class="mut">Target Price</label><input class="inp" type="number" step="0.05" id="pTgt" value="93.50" oninput="window.calcSizer()" /></div>
-              <div><label class="mut">Round-Trip Fee %</label><input class="inp" type="number" step="0.05" id="pFee" value="0.30" oninput="window.calcSizer()" /></div>
+            <div class="g4">
+              <div class="metric-box-hero">
+                <div class="kpi-lbl">Win Rate</div>
+                <div class="kpi-val num" id="kpiWinRate">--%</div>
+              </div>
+              <div class="metric-box-hero">
+                <div class="kpi-lbl">Expectancy</div>
+                <div class="kpi-val num" id="kpiExp">0.00R</div>
+              </div>
+              <div class="metric-box-hero">
+                <div class="kpi-lbl">Advice Lift</div>
+                <div class="kpi-val num" id="kpiAdviceLift">--</div>
+              </div>
+              <div class="metric-box-hero">
+                <div class="kpi-lbl">Disciplined</div>
+                <div class="kpi-val num" id="kpiDiscipline">--%</div>
+              </div>
             </div>
-            <div class="g3 card-s" style="text-align:center;">
-              <div><div class="mut">Exact Shares</div><div class="xb tsm" id="oShares">0</div></div>
-              <div><div class="mut">Position Cost</div><div class="xb tsm" id="oCost">0</div></div>
-              <div><div class="mut">Max Risk</div><div class="xb tsm" style="color:var(--sell);" id="oRisk">0</div></div>
-            </div>
-            <div class="g3" style="text-align:center;background:#F8FCF9;border:1px solid var(--border);border-radius:12px;padding:8px 6px;">
-              <div><div class="mut">Net Breakeven</div><div class="xb txs" id="oBE">0.00</div></div>
-              <div><div class="mut">Net Profit</div><div class="xb txs" style="color:var(--primary);" id="oProf">0</div></div>
-              <div><div class="mut">Net R:R</div><div class="xb txs" id="oRR">1 : 0.00</div></div>
-            </div>
-            <div id="oRRWarn" class="warn-b" style="display:none;">⚠️ <strong>Low Net R:R (&lt; 1.5):</strong> Wait for a better entry or widen target.</div>
           </div>
 
-          <div class="card stk-s">
-            <div class="row-b"><span class="st">Risk Guardrails</span><span class="pill pg">Active</span></div>
-            <div class="txs">• <strong>Max Risk Rule:</strong> Keep risk per trade at 1%–2% of total portfolio capital.</div>
-            <div class="txs">• <strong>Fee-Adjusted Breakeven:</strong> Account for ~0.30% EGX/Thndr round-trip costs before taking partial profits.</div>
-            <div class="txs">• <strong>Limit Orders:</strong> Use Limit Orders to avoid opening-bell slippage on EGX &amp; US sessions.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: MONITOR -->
-      <section id="tab-monitor" class="tab">
-        <div class="stk">
-          <div class="seg seg3" id="monMktSeg">
-            <button class="seg-b active" onclick="window.setMarket('EGX')">EGX (Thndr)</button>
-            <button class="seg-b" onclick="window.setMarket('US')">US</button>
-            <button class="seg-b" onclick="window.setMarket('Tadawul')">Tadawul</button>
-          </div>
-          <div class="row-b">
-            <div>
-              <span class="st">Watchlist &amp; Live Technicals</span>
-              <div class="mut" id="monStatusLbl">Tap Sync Live to fetch real Yahoo Native quotes</div>
-            </div>
-            <button class="btn btn-s btn-sm" onclick="window.globalRefresh()">↻ Sync Live</button>
-          </div>
-          <div id="watchList" class="stk"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: SIGNALS (DEFAULT ACTIVE) -->
-      <section id="tab-signals" class="tab active">
-        <div class="stk">
-          <div class="seg">
-            <button class="seg-b active" id="subSigBtn" onclick="window.setSignalsSubtab('ideas')">AI Signals</button>
-            <button class="seg-b" id="subAudBtn" onclick="window.setSignalsSubtab('audit')">Audit Ledger</button>
+          <!-- Advisor Sub-Navigation -->
+          <div class="seg seg3" role="tablist" aria-label="Advisor views">
+            <button type="button" class="seg-b active" id="advSubCoach" onclick="window.setAdvisorSubtab('coach')">Trade Advisor</button>
+            <button type="button" class="seg-b" id="advSubStudy" onclick="window.setAdvisorSubtab('study')">Study Lab</button>
+            <button type="button" class="seg-b" id="advSubJournal" onclick="window.setAdvisorSubtab('journal')">Audit Journal</button>
           </div>
 
-          <div id="paneIdeas" class="stk">
-            <div class="card stk-s" style="background:linear-gradient(145deg,#FFFFFF,#EAF6EE);">
+          <!-- SUBTAB 1A: PRE-TRADE ADVISOR & GRADER -->
+          <div id="paneAdvCoach" class="stk">
+            <div class="card stk-s">
               <div class="row-b">
                 <div>
-                  <div class="st">Multi-API Fusion Engine</div>
-                  <div class="mut" id="fusionSub">Parallel Consensus • 1 Data + 0 AI APIs</div>
+                  <div class="st">Pre-Trade Advisory Check</div>
+                  <div class="mut">Grade any trade idea before committing capital</div>
                 </div>
-                <button class="pill pg" style="cursor:pointer;" onclick="window.openSettings()">⚙ APIs</button>
+                <span class="pill pg" id="advActiveMarketPill">EGX</span>
               </div>
-              <button class="btn btn-p btn-f" id="fusionBtn" onclick="window.runFusion()">⚡ Run Multi-API Fusion</button>
-              <div class="stk-s">
-                <div class="stg"><span><strong>1. Market Data</strong> (Yahoo Native • Finnhub • AlphaV • Massive • Twelve)</span><span class="pill pn" id="st1">Idle</span></div>
-                <div class="stg"><span><strong>2. News &amp; Catalysts</strong> (NewsAPI • GNews)</span><span class="pill pn" id="st2">Idle</span></div>
-                <div class="stg"><span><strong>3. Multi-AI Synthesis</strong> (Gemini • Groq • OpenRouter • Others)</span><span class="pill pn" id="st3">Idle</span></div>
-                <div class="mut" id="pipeLog" style="font-size:10px;">Tap "Run Multi-API Fusion" to fetch live quotes, news, and AI consensus.</div>
+
+              <div class="g2">
+                <div>
+                  <label class="field-lbl" for="advSymbol">Ticker / Symbol</label>
+                  <input class="inp" id="advSymbol" placeholder="e.g. COMI, AAPL" value="COMI" oninput="window.evaluateAdvisor()" />
+                </div>
+                <div>
+                  <label class="field-lbl" for="advSide">Direction</label>
+                  <select class="sel" id="advSide" onchange="window.evaluateAdvisor()">
+                    <option value="BUY">LONG (Buy)</option>
+                    <option value="SELL">SHORT / Exit (Sell)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-lbl" for="advEntry">Entry Price</label>
+                  <input class="inp" type="number" step="0.05" id="advEntry" value="84.50" oninput="window.evaluateAdvisor()" />
+                </div>
+                <div>
+                  <label class="field-lbl" for="advStop">Stop-Loss</label>
+                  <input class="inp" type="number" step="0.05" id="advStop" value="81.00" oninput="window.evaluateAdvisor()" />
+                </div>
+                <div>
+                  <label class="field-lbl" for="advTarget">Target Price</label>
+                  <input class="inp" type="number" step="0.05" id="advTarget" value="93.50" oninput="window.evaluateAdvisor()" />
+                </div>
+                <div>
+                  <label class="field-lbl" for="advRiskPct">Risk % of Capital</label>
+                  <input class="inp" type="number" step="0.25" id="advRiskPct" value="1.5" oninput="window.evaluateAdvisor()" />
+                </div>
+                <div>
+                  <label class="field-lbl" for="advSetup">Strategy / Setup</label>
+                  <select class="sel" id="advSetup" onchange="window.evaluateAdvisor()">
+                    <option value="Pullback to SMA20">Pullback to SMA20</option>
+                    <option value="Breakout & Retest">Breakout &amp; Retest</option>
+                    <option value="Support Bounce">Support Bounce</option>
+                    <option value="Momentum Trend">Momentum Trend</option>
+                    <option value="Mean Reversion">Mean Reversion</option>
+                    <option value="Catalyst / News">Catalyst / News</option>
+                    <option value="Impulse / Unplanned">Impulse / Unplanned</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-lbl" for="advTimeframe">Timeframe</label>
+                  <select class="sel" id="advTimeframe" onchange="window.evaluateAdvisor()">
+                    <option value="Daily">Daily (1–2d)</option>
+                    <option value="Weekly">Weekly (1–2w)</option>
+                    <option value="Monthly">Monthly (1m)</option>
+                    <option value="Quarterly">Quarterly (3m)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div class="field-lbl">Current Mindset / Psychology (Honest Check)</div>
+                <div class="mood-grid" id="advMoodGrid">
+                  <button type="button" class="mood-btn active" data-mood="Focused" onclick="window.setAdvisorMood('Focused')">Focused</button>
+                  <button type="button" class="mood-btn" data-mood="Calm" onclick="window.setAdvisorMood('Calm')">Calm</button>
+                  <button type="button" class="mood-btn" data-mood="Cautious" onclick="window.setAdvisorMood('Cautious')">Cautious</button>
+                  <button type="button" class="mood-btn risk-mood" data-mood="FOMO" onclick="window.setAdvisorMood('FOMO')">FOMO</button>
+                  <button type="button" class="mood-btn risk-mood" data-mood="Revenge" onclick="window.setAdvisorMood('Revenge')">Revenge</button>
+                  <button type="button" class="mood-btn risk-mood" data-mood="Overconfident" onclick="window.setAdvisorMood('Overconfident')">Overconfident</button>
+                </div>
+              </div>
+
+              <!-- Live Advisory Verdict Card -->
+              <div id="advVerdictBox" class="card-tint stk-s"></div>
+
+              <!-- Specific Actionable Advice Items -->
+              <div id="advRulesList" class="stk-xs"></div>
+
+              <div class="g2">
+                <button type="button" class="btn btn-p btn-f" onclick="window.logAdvisedTrade()">Log Paper Trade + Advice</button>
+                <button type="button" class="btn btn-s btn-f" onclick="window.syncAdvisorToSizer()">Open in Sizer</button>
               </div>
             </div>
 
-            <div class="seg seg3" id="sigMktSeg">
-              <button class="seg-b active" onclick="window.setMarket('EGX')">EGX (Thndr)</button>
-              <button class="seg-b" onclick="window.setMarket('US')">US</button>
-              <button class="seg-b" onclick="window.setMarket('Tadawul')">Tadawul</button>
+            <!-- Live Portfolio & Personal Edge Brief -->
+            <div class="card stk-s">
+              <div class="row-b">
+                <span class="st">Advisor Daily Coaching Brief</span>
+                <span class="pill pi" id="advStudyCycleBadge">Cycle #0</span>
+              </div>
+              <div id="advDailyBrief" class="stk-xs"></div>
             </div>
-
-            <div class="rail" id="tfRail"></div>
-
-            <div class="row-b">
-              <span class="st">▲ Top 3 BUY Picks</span>
-              <span class="pill pi" id="srcBadge">Paper Consensus</span>
-            </div>
-            <div id="buyCards" class="stk"></div>
-
-            <div class="row-b" style="margin-top:4px;">
-              <span class="st" style="color:var(--sell);">▼ Top 3 SELL / Avoid Picks</span>
-              <span class="mut" id="tfHorLbl">Horizon: 1–2 Days</span>
-            </div>
-            <div id="sellCards" class="stk"></div>
           </div>
 
-          <div id="paneAudit" class="stk" style="display:none;">
-            <div class="err-b"><strong>🔒 Immutable Audit Ledger:</strong> Logged paper trades cannot be edited or deleted so losses stay visible.</div>
-            <div class="row-b">
+          <!-- SUBTAB 1B: SELF-STUDYING ADVICE LAB -->
+          <div id="paneAdvStudy" class="stk" style="display:none;">
+            <div class="card stk-s">
+              <div class="row-b">
+                <div>
+                  <div class="st">Self-Studying Advice Engine</div>
+                  <div class="mut">Measures advice accuracy &amp; auto-calibrates weights from your outcomes</div>
+                </div>
+              </div>
+              <div class="g2">
+                <button type="button" class="btn btn-p btn-sm" onclick="window.runAdvisorStudyCycle(true)">Study &amp; Recalibrate Now</button>
+                <button type="button" class="btn btn-s btn-sm" id="deepAiStudyBtn" onclick="window.runDeepAiAdvisorStudy()">AI Deep Debrief (Optional)</button>
+              </div>
+              <div id="advAiDebriefBox" style="display:none;" class="card-tint stk-xs"></div>
+              <div class="row-b" style="padding-top:4px;border-top:1px solid var(--border);">
+                <span class="mut">Want to test analytics with realistic sample trades?</span>
+                <button type="button" class="btn btn-tint btn-xs" id="demoDataBtn" onclick="window.toggleDemoDataset()">Load Sample Data</button>
+              </div>
+            </div>
+
+            <!-- Compliance Impact: Followed vs Ignored -->
+            <div class="card stk-s">
+              <div class="row-b">
+                <span class="st">Advice Compliance Impact</span>
+                <span class="pill pg">Followed vs Ignored</span>
+              </div>
+              <div id="advComplianceBox" class="stk-s"></div>
+            </div>
+
+            <!-- Equity Curve & Performance Analytics -->
+            <div class="card stk-s">
+              <div class="row-b">
+                <span class="st">Cumulative R Equity Curve</span>
+                <span class="pill pn num" id="advTotalRBadge">0.00R</span>
+              </div>
+              <div class="chart-wrap" id="advEquityChart"></div>
+              <div class="g3" id="advPerfStats"></div>
+            </div>
+
+            <!-- Adaptive Rule Weights & Accuracy Leaderboard -->
+            <div class="card stk-s">
+              <div class="row-b">
+                <div>
+                  <div class="st">Learned Rule Calibration</div>
+                  <div class="mut">Auto-adjusted weights &amp; thresholds per advisory rule</div>
+                </div>
+                <button type="button" class="btn btn-s btn-xs" onclick="window.resetAdvisorCalibration()">Reset Weights</button>
+              </div>
+              <div id="advCalibrationList" class="stk-xs"></div>
+            </div>
+
+            <!-- Setup & Psychology Edge Matrix -->
+            <div class="card stk-s">
+              <div class="st">Edge &amp; Leak Breakdown</div>
+              <div class="mut">Performance by Strategy Setup and Emotional State</div>
+              <div id="advBreakdownBox" class="stk-s"></div>
+            </div>
+
+            <!-- Advisor Evolution Log -->
+            <div class="card stk-s">
+              <div class="row-b">
+                <span class="st">Advisor Self-Improvement Log</span>
+                <span class="mut">How the engine adapted</span>
+              </div>
+              <div id="advEvolutionLog" class="stk-xs"></div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 1C: IMMUTABLE AUDIT JOURNAL -->
+          <div id="paneAdvJournal" class="stk" style="display:none;">
+            <div class="notice-ok">
+              <strong>Immutable Paper Audit Journal:</strong> Logged trades cannot be deleted or altered. Append a <strong>Close / Outcome</strong> record to train the Advisor and track your real edge.
+            </div>
+            <div class="row-b wrap">
               <span class="st" id="ledgerCountLbl">0 Logged Trades</span>
-              <button class="btn btn-s btn-sm" onclick="window.exportBackup()">💾 Export JSON</button>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn btn-s btn-sm" onclick="window.exportCsvLedger()">Export CSV</button>
+                <button type="button" class="btn btn-p btn-sm" onclick="window.exportBackup()">Export JSON</button>
+              </div>
+            </div>
+            <div class="rail" id="ledgerFilterRail">
+              <button type="button" class="chip active" onclick="window.setLedgerFilter('all')">All</button>
+              <button type="button" class="chip" onclick="window.setLedgerFilter('open')">Open</button>
+              <button type="button" class="chip" onclick="window.setLedgerFilter('closed')">Closed</button>
+              <button type="button" class="chip" onclick="window.setLedgerFilter('wins')">Wins</button>
+              <button type="button" class="chip" onclick="window.setLedgerFilter('losses')">Losses</button>
             </div>
             <div id="ledgerList" class="stk"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: NEWS -->
-      <section id="tab-news" class="tab">
+      <!-- ============================================================
+           TAB 2: SIGNALS & NEWS
+           ============================================================ -->
+      <section id="tab-signals" class="tab" aria-label="Signals and News">
         <div class="stk">
-          <div class="row-b">
-            <div>
-              <div class="st">Market News &amp; Catalysts</div>
-              <div class="mut" id="newsStatusLbl">Combined NewsAPI + GNews feed</div>
-            </div>
-            <button class="btn btn-s btn-sm" id="liveNewsBtn" onclick="window.fetchLiveNews()">↻ Live News</button>
+          <div class="seg" role="tablist">
+            <button type="button" class="seg-b active" id="subSigBtn" onclick="window.setSignalsSubtab('ideas')">AI Signals</button>
+            <button type="button" class="seg-b" id="subNewsBtn" onclick="window.setSignalsSubtab('news')">News &amp; Catalysts</button>
           </div>
-          <div id="newsList" class="stk"></div>
+
+          <div id="paneIdeas" class="stk">
+            <div class="card stk-s">
+              <div class="row-b">
+                <div>
+                  <div class="st">Multi-API Fusion Engine</div>
+                  <div class="mut" id="fusionSub">Parallel Consensus • 1 Data + 0 AI APIs</div>
+                </div>
+                <button type="button" class="btn btn-tint btn-xs" onclick="window.openSettings()">API Hub</button>
+              </div>
+              <button type="button" class="btn btn-p btn-f" id="fusionBtn" onclick="window.runFusion()">Run Multi-API Fusion</button>
+              <div class="stk-xs">
+                <div class="stg"><span><strong>1. Market Data</strong> (Yahoo Native • Finnhub • AlphaV • Twelve)</span><span class="pill pn" id="st1">Idle</span></div>
+                <div class="stg"><span><strong>2. News &amp; Catalysts</strong> (GNews • NewsAPI)</span><span class="pill pn" id="st2">Idle</span></div>
+                <div class="stg"><span><strong>3. Multi-AI Consensus</strong> (True Voting / Audit Chain)</span><span class="pill pn" id="st3">Idle</span></div>
+                <div class="mut" id="pipeLog" style="font-size:10.5px;">Tap "Run Multi-API Fusion" to refresh live technicals, headlines, and consensus picks.</div>
+              </div>
+            </div>
+
+            <div class="seg seg3" id="sigMktSeg">
+              <button type="button" class="seg-b active" onclick="window.setMarket('EGX')">EGX (Thndr)</button>
+              <button type="button" class="seg-b" onclick="window.setMarket('US')">US</button>
+              <button type="button" class="seg-b" onclick="window.setMarket('Tadawul')">Tadawul</button>
+            </div>
+
+            <div class="rail" id="tfRail"></div>
+
+            <div class="row-b">
+              <span class="st">Top 3 BUY Setups</span>
+              <span class="pill pi" id="srcBadge">Paper Consensus</span>
+            </div>
+            <div id="buyCards" class="stk"></div>
+
+            <div class="row-b" style="margin-top:4px;">
+              <span class="st" style="color:var(--sell);">Top 3 SELL / Avoid Setups</span>
+              <span class="mut" id="tfHorLbl">Horizon: 1–2 Days</span>
+            </div>
+            <div id="sellCards" class="stk"></div>
+          </div>
+
+          <div id="paneNews" class="stk" style="display:none;">
+            <div class="row-b">
+              <div>
+                <div class="st">Market News &amp; Catalysts</div>
+                <div class="mut" id="newsStatusLbl">Auto-scored sentiment • GNews + NewsAPI</div>
+              </div>
+              <button type="button" class="btn btn-s btn-sm" id="liveNewsBtn" onclick="window.fetchLiveNews()">Sync News</button>
+            </div>
+            <div id="newsList" class="stk"></div>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 5: LEARN -->
-      <section id="tab-learn" class="tab">
+      <!-- ============================================================
+           TAB 3: PLAN (POSITION SIZER LONG/SHORT + PRE-TRADE CHECKLIST)
+           ============================================================ -->
+      <section id="tab-plan" class="tab" aria-label="Trade Planner">
         <div class="stk">
-          <div class="card stk-s">
-            <div class="row-b"><span class="st">1. Position Sizing Formula</span><span class="pill pg">Core Rule</span></div>
-            <div class="txs">Shares = (Capital × Risk%) ÷ (|Entry − Stop| + Round-Trip Fees). Sizing by stop distance caps every loss at your exact risk budget.</div>
+          <div class="card-tint row-b">
+            <div>
+              <div class="kicker">Investor Profile</div>
+              <div class="txs b" id="planProfSummary">Intermediate • EGX (Thndr) • Medium Risk</div>
+            </div>
+            <button type="button" class="btn btn-s btn-sm" onclick="window.openSettings()">Edit</button>
           </div>
+
           <div class="card stk-s">
-            <div class="row-b"><span class="st">2. Net Risk-to-Reward (R:R)</span><span class="pill pg">Expectancy</span></div>
-            <div class="txs">Targeting <strong>1 : 2.0+ Net R:R</strong> lets you remain profitable even with a 45%–50% win rate.</div>
+            <div class="row-b">
+              <div>
+                <div class="st">Precision Position Sizer &amp; Fee/R:R</div>
+                <div class="mut" id="sizerTickerLbl">Long &amp; Short • Round-trip fees &amp; net breakeven</div>
+              </div>
+              <span class="pill pg-solid" id="posCur">EGP</span>
+            </div>
+
+            <div class="seg" id="sizerSideSeg">
+              <button type="button" class="seg-b active" onclick="window.setSizerSide('BUY')">LONG (Buy)</button>
+              <button type="button" class="seg-b" onclick="window.setSizerSide('SELL')">SHORT (Sell)</button>
+            </div>
+
+            <div class="g2">
+              <div><label class="field-lbl" for="pCap">Capital</label><input class="inp" type="number" id="pCap" value="25000" oninput="window.calcSizer()" /></div>
+              <div><label class="field-lbl" for="pRisk">Risk % per Trade</label><input class="inp" type="number" step="0.25" id="pRisk" value="1.5" oninput="window.calcSizer()" /></div>
+              <div><label class="field-lbl" for="pEntry">Entry Price</label><input class="inp" type="number" step="0.05" id="pEntry" value="84.50" oninput="window.calcSizer()" /></div>
+              <div><label class="field-lbl" for="pStop">Stop-Loss Price</label><input class="inp" type="number" step="0.05" id="pStop" value="80.50" oninput="window.calcSizer()" /></div>
+              <div><label class="field-lbl" for="pTgt">Target Price</label><input class="inp" type="number" step="0.05" id="pTgt" value="93.50" oninput="window.calcSizer()" /></div>
+              <div><label class="field-lbl" for="pFee">Round-Trip Fee %</label><input class="inp" type="number" step="0.05" id="pFee" value="0.30" oninput="window.calcSizer()" /></div>
+            </div>
+
+            <div class="g3">
+              <div class="metric-box"><div class="kpi-lbl">Exact Shares</div><div class="kpi-val num" id="oShares">0</div></div>
+              <div class="metric-box"><div class="kpi-lbl">Position Cost</div><div class="kpi-val num" id="oCost">0</div></div>
+              <div class="metric-box"><div class="kpi-lbl">Max Risk</div><div class="kpi-val num" style="color:var(--sell);" id="oRisk">0</div></div>
+            </div>
+
+            <div class="g4">
+              <div class="metric-box"><div class="kpi-lbl">Breakeven</div><div class="txs xb num" id="oBE">0.00</div></div>
+              <div class="metric-box"><div class="kpi-lbl">Net Profit</div><div class="txs xb num" style="color:var(--buy);" id="oProf">0</div></div>
+              <div class="metric-box"><div class="kpi-lbl">Net R:R</div><div class="txs xb num" id="oRR">1 : 0.00</div></div>
+              <div class="metric-box"><div class="kpi-lbl">Est. Fees</div><div class="txs xb num" id="oFees">0</div></div>
+            </div>
+
+            <div id="oRRWarn" class="notice-warn" style="display:none;"></div>
+            <div id="oStopErr" class="notice-err" style="display:none;"></div>
+
+            <div class="g2">
+              <button type="button" class="btn btn-p btn-f" onclick="window.sendSizerToAdvisor()">Grade with Advisor</button>
+              <button type="button" class="btn btn-s btn-f" onclick="window.quickLogFromSizer()">Log Planned Trade</button>
+            </div>
           </div>
+
+          <!-- Pre-Trade Discipline Checklist -->
           <div class="card stk-s">
-            <div class="row-b"><span class="st">3. RSI(14) &amp; SMA20 / SMA50</span><span class="pill pi">Technicals</span></div>
-            <div class="txs">SMA20 above SMA50 confirms an uptrend. RSI(14) between 45–65 indicates healthy momentum; &gt;70 warns of overbought pullbacks.</div>
+            <div class="row-b">
+              <div>
+                <div class="st">Pre-Trade Discipline Checklist</div>
+                <div class="mut">Confirm every rule before placing any manual order</div>
+              </div>
+              <span class="pill pg" id="chkScoreBadge">0/6</span>
+            </div>
+            <div id="preTradeChecklist" class="stk-xs"></div>
+            <button type="button" class="btn btn-s btn-sm" onclick="window.resetChecklist()">Reset Checklist</button>
           </div>
-          <div class="card stk-s">
-            <div class="row-b"><span class="st">4. Thndr EGX Fees &amp; Breakeven</span><span class="pill pw">EGX Rules</span></div>
-            <div class="txs">Include ~0.30% round-trip costs (brokerage + EGX + MCDR + FRA). A buy at 84.50 EGP requires 84.75 EGP just to break even.</div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 4: MONITOR (CUSTOM WATCHLIST + TECHNICALS + SPARKLINES)
+           ============================================================ -->
+      <section id="tab-monitor" class="tab" aria-label="Market Monitor">
+        <div class="stk">
+          <div class="seg seg3" id="monMktSeg">
+            <button type="button" class="seg-b active" onclick="window.setMarket('EGX')">EGX (Thndr)</button>
+            <button type="button" class="seg-b" onclick="window.setMarket('US')">US</button>
+            <button type="button" class="seg-b" onclick="window.setMarket('Tadawul')">Tadawul</button>
+          </div>
+
+          <div class="card stk-s" style="padding:11px 12px;">
+            <div class="row-b">
+              <div>
+                <span class="st">Watchlist &amp; Live Technicals</span>
+                <div class="mut" id="monStatusLbl">Wilder RSI(14), SMA20/50, Trend &amp; Volatility</div>
+              </div>
+              <button type="button" class="btn btn-p btn-sm" onclick="window.globalRefresh()">Sync Live</button>
+            </div>
+            <div class="row" style="gap:6px;">
+              <input class="inp" id="addSymInp" placeholder="Add symbol (e.g. ABUK, MSFT, 2222.SR)..." onkeydown="if(event.key==='Enter') window.addWatchSymbol()" />
+              <button type="button" class="btn btn-tint btn-sm" style="white-space:nowrap;" onclick="window.addWatchSymbol()">+ Add</button>
+            </div>
+          </div>
+
+          <div id="watchList" class="stk"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           TAB 5: LEARN (INTERACTIVE TRADING ACADEMY)
+           ============================================================ -->
+      <section id="tab-learn" class="tab" aria-label="Trading Academy">
+        <div class="stk">
+          <!-- Academy Mastery Header -->
+          <div class="card-hero stk-s">
+            <div class="row-b">
+              <div>
+                <div class="kicker">TradePulse Academy</div>
+                <div class="st" style="font-size:16px;">Structured Trading Mastery</div>
+                <div class="mut" id="learnRankLbl">Rank: Apprentice • Complete lessons &amp; quizzes to level up</div>
+              </div>
+              <span class="pill phero num" id="learnPctPill">0%</span>
+            </div>
+            <div class="ptrack" style="background:rgba(255,255,255,0.18);border:none;">
+              <div class="pfill" id="learnProgBar" style="width:0%;background:#FFFFFF;"></div>
+            </div>
+            <div class="row-b txs" style="color:rgba(255,255,255,0.85);">
+              <span id="learnLessonsDone">0 / 0 Lessons Completed</span>
+              <span id="learnQuizBest">Best Quiz: --</span>
+            </div>
+          </div>
+
+          <!-- Learn Sub-Navigation -->
+          <div class="seg seg3" role="tablist">
+            <button type="button" class="seg-b active" id="lrnSubCourses" onclick="window.setLearnSubtab('courses')">Curriculum</button>
+            <button type="button" class="seg-b" id="lrnSubQuiz" onclick="window.setLearnSubtab('quiz')">Mastery Quiz</button>
+            <button type="button" class="seg-b" id="lrnSubLab" onclick="window.setLearnSubtab('lab')">Lab &amp; Glossary</button>
+          </div>
+
+          <!-- SUBTAB 5A: CURRICULUM -->
+          <div id="paneLearnCourses" class="stk">
+            <input class="inp" type="search" id="learnSearchInp" placeholder="Search lessons (e.g. RSI, risk, EGX, FOMO, breakout)..." oninput="window.renderLearnCurriculum()" />
+            <div class="rail" id="learnTrackRail"></div>
+            <div id="learnLessonsBox" class="acc-list"></div>
+          </div>
+
+          <!-- SUBTAB 5B: INTERACTIVE QUIZ -->
+          <div id="paneLearnQuiz" class="stk" style="display:none;">
+            <div id="quizContainer" class="stk"></div>
+          </div>
+
+          <!-- SUBTAB 5C: EXPECTANCY SIMULATOR & GLOSSARY -->
+          <div id="paneLearnLab" class="stk" style="display:none;">
+            <div class="card stk-s">
+              <div class="row-b">
+                <div>
+                  <div class="st">Expectancy &amp; Risk-of-Ruin Simulator</div>
+                  <div class="mut">See why R:R and risk sizing beat win-rate obsession</div>
+                </div>
+                <span class="pill pg" id="simEdgeBadge">Positive Edge</span>
+              </div>
+              <div class="stk-xs">
+                <div class="row-b txs"><label for="simWin">Win Rate</label><strong class="num" id="simWinVal">48%</strong></div>
+                <input type="range" id="simWin" min="20" max="80" value="48" oninput="window.updateExpectancySim()" />
+
+                <div class="row-b txs"><label for="simRR">Average Reward : Risk (R)</label><strong class="num" id="simRRVal">2.0 R</strong></div>
+                <input type="range" id="simRR" min="0.5" max="4.5" step="0.1" value="2.0" oninput="window.updateExpectancySim()" />
+
+                <div class="row-b txs"><label for="simRisk">Risk per Trade (%)</label><strong class="num" id="simRiskVal">1.5%</strong></div>
+                <input type="range" id="simRisk" min="0.5" max="10" step="0.5" value="1.5" oninput="window.updateExpectancySim()" />
+              </div>
+              <div class="g3">
+                <div class="metric-box"><div class="kpi-lbl">Expectancy</div><div class="kpi-val num" id="simExpOut">+0.44R</div></div>
+                <div class="metric-box"><div class="kpi-lbl">Profit Factor</div><div class="kpi-val num" id="simPfOut">1.85</div></div>
+                <div class="metric-box"><div class="kpi-lbl">5-Loss DD</div><div class="kpi-val num" id="simDdOut">-7.3%</div></div>
+              </div>
+              <div class="card-subtle txs" id="simAdviceText"></div>
+            </div>
+
+            <!-- Drawdown Recovery Reference -->
+            <div class="card stk-s">
+              <div class="st">Drawdown Asymmetry Table</div>
+              <div class="mut">Why capital preservation is rule #1</div>
+              <div class="g3 txs" style="text-align:center;">
+                <div class="metric-box"><div class="mut">-10% Loss</div><div class="xb num">+11.1% needed</div></div>
+                <div class="metric-box"><div class="mut">-25% Loss</div><div class="xb num">+33.3% needed</div></div>
+                <div class="metric-box"><div class="mut">-50% Loss</div><div class="xb num" style="color:var(--sell);">+100% needed</div></div>
+              </div>
+            </div>
+
+            <!-- Searchable Glossary -->
+            <div class="card stk-s">
+              <div class="row-b">
+                <span class="st">Trading Glossary</span>
+                <span class="pill pn" id="glossaryCountPill">0 Terms</span>
+              </div>
+              <input class="inp" type="search" id="glossarySearchInp" placeholder="Filter glossary terms..." oninput="window.renderGlossary()" />
+              <div id="glossaryList" class="stk-xs"></div>
+            </div>
           </div>
         </div>
       </section>
 
     </main>
 
-    <!-- Bottom Navigation -->
-    <nav class="bnav">
-      <button class="nbtn" id="nav-plan" onclick="window.switchTab('plan')">
-        <span class="npill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></span>
-        <span>Plan</span>
+    <!-- Bottom Navigation (5 Core Tabs) -->
+    <nav class="bnav" aria-label="Main navigation">
+      <button type="button" class="nbtn active" id="nav-advisor" onclick="window.switchTab('advisor')">
+        <span class="npill" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </span>
+        <span>Advisor</span>
       </button>
-      <button class="nbtn" id="nav-monitor" onclick="window.switchTab('monitor')">
-        <span class="npill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></span>
-        <span>Monitor</span>
-      </button>
-      <button class="nbtn active" id="nav-signals" onclick="window.switchTab('signals')">
-        <span class="npill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></span>
+      <button type="button" class="nbtn" id="nav-signals" onclick="window.switchTab('signals')">
+        <span class="npill" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </span>
         <span>Signals</span>
       </button>
-      <button class="nbtn" id="nav-news" onclick="window.switchTab('news')">
-        <span class="npill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg></span>
-        <span>News</span>
+      <button type="button" class="nbtn" id="nav-plan" onclick="window.switchTab('plan')">
+        <span class="npill" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </span>
+        <span>Plan</span>
       </button>
-      <button class="nbtn" id="nav-learn" onclick="window.switchTab('learn')">
-        <span class="npill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg></span>
+      <button type="button" class="nbtn" id="nav-monitor" onclick="window.switchTab('monitor')">
+        <span class="npill" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </span>
+        <span>Monitor</span>
+      </button>
+      <button type="button" class="nbtn" id="nav-learn" onclick="window.switchTab('learn')">
+        <span class="npill" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </span>
         <span>Learn</span>
       </button>
     </nav>
 
-    <!-- Settings & Multi-API Hub Modal -->
-    <div class="ov" id="settingsOv" onclick="if(event.target===this) window.closeSettings()">
-      <div class="sheet">
-        <div class="sheet-hdr row-b">
-          <div>
-            <div class="st" style="font-size:15px;">Settings &amp; Multi-API Hub</div>
-            <div class="mut">Keys &amp; ledger stored locally on device</div>
+    <!-- ============================================================
+         NATIVE DIALOG 1: SETTINGS, MULTI-API HUB & BACKUP
+         ============================================================ -->
+    <dialog class="modal-sheet" id="settingsDlg" closedby="any" aria-labelledby="settingsTitle">
+      <div class="sheet-hdr">
+        <div>
+          <h1 id="settingsTitle">Settings &amp; Multi-API Hub</h1>
+          <div class="mut">Stored 100% locally on device • Never connects to brokers</div>
+        </div>
+        <button type="button" class="ic-btn ic-btn-light" onclick="window.closeSettings()" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="card-tint stk-s">
+          <div class="kicker">Investor Profile</div>
+          <div class="g2">
+            <div><label class="field-lbl" for="prExp">Experience</label><select class="sel" id="prExp" onchange="window.saveProfile()"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+            <div><label class="field-lbl" for="prMkt">Default Market</label><select class="sel" id="prMkt" onchange="window.saveProfile(true)"><option value="EGX">EGX (Thndr)</option><option value="US">US Markets</option><option value="Tadawul">Tadawul</option></select></div>
+            <div><label class="field-lbl" for="prRisk">Risk Tolerance</label><select class="sel" id="prRisk" onchange="window.saveProfile()"><option>Low</option><option>Medium</option><option>High</option></select></div>
+            <div><label class="field-lbl" for="prBudget">Data Budget</label><select class="sel" id="prBudget" onchange="window.saveProfile()"><option>Free Only</option><option>Mixed / Paid</option></select></div>
           </div>
-          <button class="ic-btn" onclick="window.closeSettings()" aria-label="Close">✕</button>
         </div>
 
-        <div class="stk">
-          <div class="card-s stk-s">
-            <div class="txs xb" style="color:var(--primary);">INVESTOR PROFILE</div>
-            <div class="g2">
-              <div><label class="mut">Experience</label><select class="sel" id="prExp" onchange="window.saveProfile()"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
-              <div><label class="mut">Default Market</label><select class="sel" id="prMkt" onchange="window.saveProfile(true)"><option value="EGX">EGX (Thndr)</option><option value="US">US Markets</option><option value="Tadawul">Tadawul</option></select></div>
-              <div><label class="mut">Risk Tolerance</label><select class="sel" id="prRisk" onchange="window.saveProfile()"><option>Low</option><option>Medium</option><option>High</option></select></div>
-              <div><label class="mut">Data Budget</label><select class="sel" id="prBudget" onchange="window.saveProfile()"><option>Free Only</option><option>Mixed / Paid</option></select></div>
-            </div>
+        <div class="card stk-s">
+          <div class="kicker">AI Orchestration Mode</div>
+          <div class="seg" id="orchSeg">
+            <button type="button" class="seg-b active" onclick="window.setOrchMode('parallel')">Parallel Voting</button>
+            <button type="button" class="seg-b" onclick="window.setOrchMode('sequential')">Sequential Audit</button>
           </div>
+          <div class="mut" id="orchDesc">All enabled AIs vote independently and merge by consensus score.</div>
+        </div>
 
-          <div class="card stk-s">
-            <div class="txs xb" style="color:var(--primary);">ORCHESTRATION MODE</div>
-            <div class="seg" id="orchSeg">
-              <button class="seg-b active" onclick="window.setOrchMode('parallel')">Parallel Consensus</button>
-              <button class="seg-b" onclick="window.setOrchMode('sequential')">Sequential Pipeline</button>
-            </div>
-            <div class="mut" id="orchDesc">All enabled AIs vote simultaneously on Top 3 Buy/Sell picks.</div>
-          </div>
+        <div class="row-b">
+          <span class="st">Group A: Market Data &amp; News</span>
+          <button type="button" class="btn btn-p btn-sm" onclick="window.saveApis()">Save Keys</button>
+        </div>
+        <div id="apiDataBox" class="stk-xs"></div>
 
+        <div class="row-b" style="margin-top:4px;">
+          <span class="st">Group B: Optional AI Engines</span>
+          <span class="pill pi">Multi-Model</span>
+        </div>
+        <div id="apiAiBox" class="stk-xs"></div>
+
+        <div class="card stk-s">
           <div class="row-b">
-            <span class="st">Group A: Market Data &amp; News</span>
-            <button class="btn btn-p btn-sm" onclick="window.saveApis()">Save Keys</button>
+            <span class="st">API Debug Console</span>
+            <button type="button" class="btn btn-s btn-xs" onclick="window.clearDebugLog()">Clear</button>
           </div>
-          <div id="apiDataBox" class="stk-s"></div>
+          <div class="console" id="debugBox">No API requests logged yet.</div>
+        </div>
 
-          <div class="row-b" style="margin-top:4px;">
-            <span class="st">Group B: AI &amp; LLM Engines</span>
-            <span class="pill pi">Multi-Model</span>
+        <div class="card stk-s">
+          <div class="st">Backup, Export &amp; Update Safety</div>
+          <div class="mut">Exports Profile, API Config, Watchlist, Immutable Ledger, Advisor Calibration &amp; Learning Progress. Works natively on Android (Share/Documents) and Web.</div>
+          <div class="g2">
+            <button type="button" class="btn btn-p btn-sm" onclick="window.exportBackup()">Export JSON File</button>
+            <button type="button" class="btn btn-s btn-sm" onclick="window.openJsonModal('export')">View / Copy JSON</button>
           </div>
-          <div id="apiAiBox" class="stk-s"></div>
-
-          <div class="card stk-s">
-            <div class="row-b">
-              <span class="st">API Debug Console</span>
-              <button class="btn btn-s btn-sm" onclick="window.clearDebugLog()">Clear Log</button>
-            </div>
-            <div class="console" id="debugBox">No API requests logged yet.</div>
+          <div class="g2">
+            <button type="button" class="btn btn-s btn-sm" onclick="document.getElementById('impFile').click()">Import JSON File</button>
+            <button type="button" class="btn btn-s btn-sm" onclick="window.openJsonModal('import')">Paste JSON Backup</button>
           </div>
-
-          <div class="card stk-s">
-            <div class="st">Data Management &amp; APK Backup</div>
-            <button class="btn btn-s btn-f" onclick="window.resetCache()">🔄 Force Reset Cache (Keep Keys &amp; Ledger)</button>
-            <div class="g2">
-              <button class="btn btn-s btn-sm" onclick="window.exportBackup()">💾 Export Backup (JSON)</button>
-              <button class="btn btn-s btn-sm" onclick="document.getElementById('impFile').click()">📂 Import Backup (JSON)</button>
-            </div>
-            <input type="file" id="impFile" accept=".json,application/json" style="display:none;" onchange="window.importBackup(event)" />
-          </div>
+          <button type="button" class="btn btn-tint btn-sm btn-f" onclick="window.exportCsvLedger()">Export Trade Journal (CSV)</button>
+          <button type="button" class="btn btn-s btn-sm btn-f" onclick="window.resetCache()">Reset Market Cache (Keep Ledger &amp; Keys)</button>
+          <input type="file" id="impFile" accept=".json,application/json,text/plain" style="display:none;" onchange="window.importBackup(event)" />
         </div>
       </div>
-    </div>
+    </dialog>
 
-    <div class="toast" id="toastEl">Saved</div>
+    <!-- ============================================================
+         NATIVE DIALOG 2: CLOSE TRADE & TRAIN ADVISOR OUTCOME
+         ============================================================ -->
+    <dialog class="modal-sheet" id="closeTradeDlg" closedby="any" aria-labelledby="closeTradeTitle">
+      <div class="sheet-hdr">
+        <div>
+          <h1 id="closeTradeTitle">Close Trade &amp; Study Advice</h1>
+          <div class="mut" id="closeTradeSub">Appends an immutable outcome record &amp; calibrates Advisor</div>
+        </div>
+        <button type="button" class="ic-btn ic-btn-light" onclick="window.closeTradeModal()" aria-label="Close modal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <input type="hidden" id="clTradeId" />
+        <div id="clTradeSummary" class="card-tint txs"></div>
+
+        <div class="g2">
+          <div>
+            <label class="field-lbl" for="clExitPrice">Actual Exit Price</label>
+            <input class="inp" type="number" step="0.05" id="clExitPrice" oninput="window.previewCloseR()" />
+          </div>
+          <div>
+            <label class="field-lbl" for="clOutcome">Outcome</label>
+            <select class="sel" id="clOutcome">
+              <option value="WIN">WIN (Profitable)</option>
+              <option value="LOSS">LOSS (Stopped Out)</option>
+              <option value="BE">BREAKEVEN</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="metric-box row-b" style="padding:10px 12px;text-align:left;">
+          <div>
+            <div class="kpi-lbl">Computed Realized R-Multiple</div>
+            <div class="mut">Includes fee estimate</div>
+          </div>
+          <div class="kpi-val num" id="clComputedR">0.00R</div>
+        </div>
+
+        <div>
+          <label class="field-lbl" for="clCompliance">Did you follow the Advisor's guidance?</label>
+          <select class="sel" id="clCompliance">
+            <option value="followed">Yes — Followed Advisor fully</option>
+            <option value="partial">Partially followed (adjusted size/exit)</option>
+            <option value="ignored">No — Ignored Advisor warning</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-lbl" for="clMistake">Primary Execution Tag</label>
+          <select class="sel" id="clMistake">
+            <option value="Executed Plan Cleanly">Executed Plan Cleanly</option>
+            <option value="Exited Too Early">Exited Too Early</option>
+            <option value="Moved Stop-Loss">Moved Stop-Loss</option>
+            <option value="Entered Late / Chased">Entered Late / Chased</option>
+            <option value="Oversized Position">Oversized Position</option>
+            <option value="Held Through Invalidation">Held Through Invalidation</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-lbl" for="clNotes">Post-Trade Reflection / Lesson</label>
+          <textarea class="txt" id="clNotes" placeholder="What worked or failed? What should the Advisor remember?"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-p btn-f" onclick="window.confirmCloseTrade()">Save Outcome &amp; Study Advice</button>
+      </div>
+    </dialog>
+
+    <!-- ============================================================
+         NATIVE DIALOG 3: JSON BACKUP VIEW / COPY / PASTE FALLBACK
+         ============================================================ -->
+    <dialog class="modal-sheet" id="jsonDlg" closedby="any" aria-labelledby="jsonDlgTitle">
+      <div class="sheet-hdr">
+        <div>
+          <h1 id="jsonDlgTitle">JSON Backup Manager</h1>
+          <div class="mut" id="jsonDlgSub">Always works offline on any Android or desktop browser</div>
+        </div>
+        <button type="button" class="ic-btn ic-btn-light" onclick="window.closeJsonModal()" aria-label="Close backup manager">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="jsonStatusNote" class="notice-ok" style="display:none;"></div>
+        <textarea class="json-box" id="jsonTextarea" spellcheck="false" placeholder="Paste TradePulse JSON backup here..."></textarea>
+        <div class="g2" id="jsonExportBtns">
+          <button type="button" class="btn btn-p btn-f" onclick="window.copyJsonBackup()">Copy JSON</button>
+          <button type="button" class="btn btn-s btn-f" onclick="window.exportBackup()">Save / Share File</button>
+        </div>
+        <div id="jsonImportBtns" style="display:none;">
+          <button type="button" class="btn btn-p btn-f" onclick="window.importPastedJson()">Restore From Pasted JSON</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toastEl" role="status" aria-live="polite">Saved</div>
   </div>
 
-  <script>
-    (function () {
-      'use strict';
-
-      /* ============================================================
-         1. GLOBAL ERROR RECOVERY & SAFE STORAGE
-         ============================================================ */
-      function showFatalError(msg) {
-        try {
-          var b = document.getElementById('errorBanner');
-          var m = document.getElementById('errorMsg');
-          if (m) m.textContent = 'Runtime Error: ' + String(msg || 'Unknown error');
-          if (b) b.style.display = 'block';
-        } catch (e) {}
-      }
-
-      window.onerror = function (msg) {
-        showFatalError(msg);
-        return false;
-      };
-      window.onunhandledrejection = function (ev) {
-        var r = ev && ev.reason;
-        showFatalError((r && r.message) ? r.message : String(r || 'Unhandled promise rejection'));
-      };
-
-      window.hardResetStorage = function () {
-        try { localStorage.clear(); } catch (e) {}
-        location.reload();
-      };
-
-      var KEYS = {
-        PROF: 'tp48_prof',
-        APIS: 'tp48_apis',
-        ORCH: 'tp48_orch',
-        LEDGER: 'tp48_ledger',
-        WL: 'tp48_wl'
-      };
-
-      function safeLoad(k, fb) {
-        try {
-          var raw = localStorage.getItem(k);
-          return raw ? JSON.parse(raw) : fb;
-        } catch (e) { return fb; }
-      }
-
-      function safeSave(k, v) {
-        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
-      }
-
-      function $(id) { return document.getElementById(id); }
-
-      var toastTimer = null;
-      function toast(msg) {
-        try {
-          var el = $('toastEl');
-          if (!el) return;
-          el.textContent = String(msg || '');
-          el.classList.add('show');
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
-        } catch (e) {}
-      }
-
-      function nowTime() {
-        var d = new Date();
-        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-      }
-
-      function isoDate() {
-        var d = new Date();
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-
-      function isNativeCapHttp() {
-        return !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp && typeof window.Capacitor.Plugins.CapacitorHttp.get === 'function');
-      }
-
-      /* ============================================================
-         2. NATIVE CAPACITORHTTP HELPER (BYPASSES WEBVIEW CORS)
-         ============================================================ */
-      async function nativeFetchJson(url, headers) {
-        var reqHeaders = Object.assign({
-          'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36',
-          'Accept': 'application/json'
-        }, headers || {});
-
-        if (isNativeCapHttp()) {
-          var res = await window.Capacitor.Plugins.CapacitorHttp.get({ url: url, headers: reqHeaders });
-          var ok = res && res.status >= 200 && res.status < 300;
-          var data = res ? res.data : null;
-          if (typeof data === 'string') {
-            try { data = JSON.parse(data); } catch (e) {}
-          }
-          return { ok: ok, status: (res && res.status) || 0, data: data, native: true };
-        }
-
-        var r = await fetch(url, { headers: { 'Accept': 'application/json' } });
-        var j = null;
-        try { j = await r.json(); } catch (e) {}
-        return { ok: r.ok, status: r.status, data: j, native: false };
-      }
-
-      /* ============================================================
-         3. API DEBUG CONSOLE
-         ============================================================ */
-      var debugLogs = [];
-      function logDbg(prov, msg, lvl, ms) {
-        var lat = typeof ms === 'number' ? ' (' + ms + 'ms)' : '';
-        debugLogs.unshift({ ts: nowTime(), prov: prov, txt: String(msg) + lat, lvl: lvl || 'info' });
-        if (debugLogs.length > 60) debugLogs.pop();
-        renderDebug();
-      }
-
-      function renderDebug() {
-        var el = $('debugBox');
-        if (!el) return;
-        if (!debugLogs.length) { el.textContent = 'No API requests logged yet.'; return; }
-        el.innerHTML = debugLogs.map(function (l) {
-          var cls = l.lvl === 'ok' ? 'lok' : l.lvl === 'err' ? 'lerr' : 'lwrn';
-          return '<div>[' + l.ts + '] <strong>' + l.prov + '</strong>: <span class="' + cls + '">' + l.txt + '</span></div>';
-        }).join('');
-      }
-
-      window.clearDebugLog = function () {
-        debugLogs = [];
-        renderDebug();
-      };
-
-      async function parseErr(res) {
-        try {
-          var t = await res.text();
-          if (!t) return 'HTTP ' + res.status;
-          try {
-            var j = JSON.parse(t);
-            var m = (j && j.error && j.error.message) || j.message || j.detail || t.slice(0, 100);
-            return 'HTTP ' + res.status + ' — ' + String(m).slice(0, 100);
-          } catch (e) { return 'HTTP ' + res.status + ' — ' + t.slice(0, 100); }
-        } catch (e) { return 'HTTP ' + (res ? res.status : 'ERR'); }
-      }
-
-      /* ============================================================
-         4. SEAMLESS MIGRATION & DEFAULT STATE
-         ============================================================ */
-      var DEF_PROFILE = { exp: 'Intermediate', market: 'EGX', risk: 'Medium', budget: 'Free Only' };
-      var DEF_APIS = [
-        { id: 'yahoo', grp: 'data', name: 'Yahoo Finance Native', desc: 'Free live EGX (.CA), Tadawul (.SR) & US via CapacitorHttp (no key)', key: '', noKey: true, on: true, st: 'idle' },
-        { id: 'finnhub', grp: 'data', name: 'Finnhub', desc: 'US quotes & financials', key: '', on: true, st: 'idle' },
-        { id: 'alphavantage', grp: 'data', name: 'Alpha Vantage', desc: 'Global quotes & indicators', key: '', on: true, st: 'idle' },
-        { id: 'massive', grp: 'data', name: 'Massive (Polygon.io)', desc: 'Aggregates & prev-close bars', key: '', on: true, st: 'idle' },
-        { id: 'twelvedata', grp: 'data', name: 'Twelve Data', desc: 'EGX, Tadawul & US quotes', key: '', on: true, st: 'idle' },
-        { id: 'newsapi', grp: 'data', name: 'NewsAPI', desc: 'Global & local business headlines', key: '', on: true, st: 'idle' },
-        { id: 'gnews', grp: 'data', name: 'GNews (gnews.io)', desc: 'Live EGX, Tadawul & US stock headlines', key: '', on: true, st: 'idle' },
-        { id: 'gemini', grp: 'ai', name: 'Google Gemini', desc: 'Comma-separated keys + auto-probe text models', key: '', on: true, model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro'], st: 'idle' },
-        { id: 'groq', grp: 'ai', name: 'Groq', desc: 'Ultra-fast reasoning + auto-probe chat models', key: '', on: true, model: 'openai/gpt-oss-120b', models: ['openai/gpt-oss-120b', 'llama-3.1-8b-instant', 'llama-3.3-70b-versatile'], st: 'idle' },
-        { id: 'openrouter', grp: 'ai', name: 'OpenRouter', desc: 'Multi-model router (:free prioritized, max_tokens safe)', key: '', on: false, model: 'meta-llama/llama-3.3-70b-instruct:free', models: ['meta-llama/llama-3.3-70b-instruct:free', 'google/gemini-2.0-flash-exp:free'], st: 'idle' },
-        { id: 'deepseek', grp: 'ai', name: 'DeepSeek', desc: 'Quantitative reasoning', key: '', on: false, model: 'deepseek-chat', models: ['deepseek-chat', 'deepseek-reasoner'], st: 'idle' },
-        { id: 'openai', grp: 'ai', name: 'OpenAI', desc: 'GPT-4o-mini / GPT-4o', key: '', on: false, model: 'gpt-4o-mini', models: ['gpt-4o-mini', 'gpt-4o'], st: 'idle' },
-        { id: 'custom_ai', grp: 'ai', name: 'Custom AI Provider', desc: 'OpenAI-compatible Base URL + Model + Key', key: '', on: false, baseUrl: 'https://api.example.com/v1/chat/completions', model: 'custom-model', models: [], st: 'idle' }
-      ];
-
-      function firstSaved(keys, fb) {
-        for (var i = 0; i < keys.length; i++) {
-          var v = safeLoad(keys[i], null);
-          if (v !== null && v !== undefined) return v;
-        }
-        return fb;
-      }
-
-      function migrateProfile() {
-        var raw = firstSaved([KEYS.PROF, 'tp47_prof', 'tp46_prof', 'tp45_prof', 'tp43_prof', 'tp_v41_profile'], {}) || {};
-        var merged = {
-          exp: raw.exp || DEF_PROFILE.exp,
-          market: (raw.market === 'EGX' || raw.market === 'US' || raw.market === 'Tadawul') ? raw.market : DEF_PROFILE.market,
-          risk: raw.risk || DEF_PROFILE.risk,
-          budget: raw.budget || DEF_PROFILE.budget
-        };
-        safeSave(KEYS.PROF, merged);
-        return merged;
-      }
-
-      function migrateApis() {
-        var saved = firstSaved([KEYS.APIS, 'tp47_apis', 'tp46_apis', 'tp45_apis', 'tp43_apis', 'tp_v41_apis'], []);
-        if (!Array.isArray(saved)) saved = [];
-        var merged = DEF_APIS.map(function (def) {
-          var ex = saved.find(function (x) { return x && x.id === def.id; });
-          var item = Object.assign({}, def, { models: Array.isArray(def.models) ? def.models.slice() : [] });
-          if (ex) {
-            if (typeof ex.key === 'string') item.key = ex.key;
-            if (typeof ex.on === 'boolean') item.on = ex.on;
-            if (typeof ex.model === 'string' && ex.model.trim()) item.model = ex.model.trim();
-            if (typeof ex.baseUrl === 'string' && ex.baseUrl.trim()) item.baseUrl = ex.baseUrl.trim();
-            if (Array.isArray(ex.models) && ex.models.length) item.models = ex.models.slice();
-            if (ex.st === 'ok' || ex.st === 'err' || ex.st === 'idle') item.st = ex.st;
-          }
-          return item;
-        });
-        safeSave(KEYS.APIS, merged);
-        return merged;
-      }
-
-      function defWatchlists() {
-        return {
-          EGX: [
-            { sym: 'COMI.CA', disp: 'COMI', name: 'CIB Egypt', price: 84.50, chg: 1.85, vol: '2.4M', s20: 81.90, s50: 79.10, rsi: 62, src: 'Paper' },
-            { sym: 'TMGH.CA', disp: 'TMGH', name: 'Talaat Moustafa', price: 59.80, chg: 2.60, vol: '4.1M', s20: 56.80, s50: 53.40, rsi: 66, src: 'Paper' },
-            { sym: 'FWRY.CA', disp: 'FWRY', name: 'Fawry Fintech', price: 8.30, chg: 1.22, vol: '9.8M', s20: 8.05, s50: 7.70, rsi: 59, src: 'Paper' },
-            { sym: 'ETEL.CA', disp: 'ETEL', name: 'Telecom Egypt', price: 36.20, chg: -0.95, vol: '1.5M', s20: 37.10, s50: 37.80, rsi: 42, src: 'Paper' },
-            { sym: 'HRHO.CA', disp: 'HRHO', name: 'EFG Holding', price: 22.40, chg: 1.45, vol: '3.2M', s20: 21.60, s50: 20.40, rsi: 61, src: 'Paper' },
-            { sym: 'SWDY.CA', disp: 'SWDY', name: 'Elsewedy Electric', price: 86.40, chg: 0.80, vol: '1.9M', s20: 83.20, s50: 78.50, rsi: 64, src: 'Paper' }
-          ],
-          US: [
-            { sym: 'AAPL', disp: 'AAPL', name: 'Apple Inc.', price: 248.10, chg: 0.55, vol: '41.2M', s20: 241.50, s50: 234.80, rsi: 61, src: 'Paper' },
-            { sym: 'NVDA', disp: 'NVDA', name: 'NVIDIA Corp.', price: 138.40, chg: 2.15, vol: '198.4M', s20: 132.10, s50: 126.40, rsi: 65, src: 'Paper' },
-            { sym: 'MSFT', disp: 'MSFT', name: 'Microsoft Corp.', price: 432.50, chg: 0.72, vol: '19.3M', s20: 425.00, s50: 418.20, rsi: 57, src: 'Paper' },
-            { sym: 'AMZN', disp: 'AMZN', name: 'Amazon.com', price: 223.80, chg: 1.18, vol: '33.6M', s20: 217.40, s50: 208.90, rsi: 63, src: 'Paper' },
-            { sym: 'META', disp: 'META', name: 'Meta Platforms', price: 602.40, chg: 1.05, vol: '12.1M', s20: 589.20, s50: 571.60, rsi: 60, src: 'Paper' },
-            { sym: 'TSLA', disp: 'TSLA', name: 'Tesla Inc.', price: 421.20, chg: -1.40, vol: '78.5M', s20: 409.00, s50: 368.50, rsi: 68, src: 'Paper' }
-          ],
-          Tadawul: [
-            { sym: '2222.SR', disp: '2222.SR', name: 'Saudi Aramco', price: 28.40, chg: 0.35, vol: '14.5M', s20: 28.10, s50: 27.95, rsi: 52, src: 'Paper' },
-            { sym: '1120.SR', disp: '1120.SR', name: 'Al Rajhi Bank', price: 94.20, chg: 1.50, vol: '4.8M', s20: 91.60, s50: 89.10, rsi: 63, src: 'Paper' },
-            { sym: '2010.SR', disp: '2010.SR', name: 'SABIC', price: 71.80, chg: -0.60, vol: '1.7M', s20: 72.90, s50: 74.10, rsi: 44, src: 'Paper' },
-            { sym: '7010.SR', disp: '7010.SR', name: 'stc Telecom', price: 40.60, chg: 0.50, vol: '3.1M', s20: 40.10, s50: 39.40, rsi: 56, src: 'Paper' },
-            { sym: '1180.SR', disp: '1180.SR', name: 'SNB Bank', price: 34.50, chg: 0.90, vol: '6.2M', s20: 33.80, s50: 33.10, rsi: 58, src: 'Paper' },
-            { sym: '2082.SR', disp: '2082.SR', name: 'ACWA Power', price: 398.00, chg: 1.30, vol: '0.5M', s20: 389.00, s50: 376.00, rsi: 61, src: 'Paper' }
-          ]
-        };
-      }
-
-      var profile = migrateProfile();
-      var apiList = migrateApis();
-      var orchMode = firstSaved([KEYS.ORCH, 'tp47_orch', 'tp46_orch', 'tp45_orch', 'tp43_orch'], 'parallel');
-      if (orchMode !== 'parallel' && orchMode !== 'sequential') orchMode = 'parallel';
-      safeSave(KEYS.ORCH, orchMode);
-      var ledger = firstSaved([KEYS.LEDGER, 'tp47_ledger', 'tp46_ledger', 'tp45_ledger', 'tp43_ledger'], []);
-      if (!Array.isArray(ledger)) ledger = [];
-      safeSave(KEYS.LEDGER, ledger);
-      var watchlists = safeLoad(KEYS.WL, defWatchlists());
-      if (!watchlists || !watchlists.EGX || !watchlists.US || !watchlists.Tadawul) watchlists = defWatchlists();
-
-      var activeMkt = profile.market || 'EGX';
-      var activeTf = 'Daily';
-      var liveFusion = null;
-      var liveNewsCache = null;
-
-      /* ============================================================
-         5. DISTINCT STOCK POOLS PER MARKET & TIMEFRAME
-         ============================================================ */
-      var TFS = [
-        { id: 'Daily', h: '1–2 Days' },
-        { id: 'Weekly', h: '1–2 Weeks' },
-        { id: 'Monthly', h: '1 Month' },
-        { id: 'Quarterly', h: '3 Months' },
-        { id: 'Semi-Annual', h: '6 Months' },
-        { id: 'Annual', h: '12 Months' }
-      ];
-
-      function mk(t, n, c, en, tg, st, r) {
-        return { t: t, n: n, c: c, en: en, tg: tg, st: st, r: r, src: ['Paper Snapshot'], votes: [{ m: 'Consensus', v: '' }] };
-      }
-
-      var SIGNALS_DB = {
-        EGX: {
-          Daily: {
-            buy: [
-              mk('FWRY', 'Fawry Fintech', 79, '8.15–8.35', '8.85', '7.90', 'High-liquidity intraday breakout above VWAP with strong retail momentum.'),
-              mk('HRHO', 'EFG Holding', 77, '22.10–22.60', '24.10', '21.30', 'Brokerage & NBFI momentum leading daily EGX30 turnover.'),
-              mk('COMI', 'CIB Egypt', 81, '83.80–84.80', '87.50', '82.00', 'Institutional bid defending intraday support near SMA20.')
-            ],
-            sell: [
-              mk('ESRS', 'Ezz Steel', 72, '104.50', '98.00', '108.00', 'Intraday exhaustion candle rejecting overhead supply zone.'),
-              mk('HELI', 'Heliopolis Housing', 70, '10.20', '9.55', '10.65', 'Lower intraday highs with fading bid depth.'),
-              mk('PHDC', 'Palm Hills', 69, '6.40', '5.95', '6.70', 'Short-term rejection below falling intraday moving average.')
-            ]
-          },
-          Weekly: {
-            buy: [
-              mk('SWDY', 'Elsewedy Electric', 80, '85.50–87.50', '94.00', '82.00', 'Weekly breakout supported by export cable backlog.'),
-              mk('EFID', 'Edita Food', 76, '28.20–29.00', '31.50', '27.00', 'Clean weekly swing rebound off 20-day support.'),
-              mk('ORAS', 'Orascom Constr.', 75, '285–295', '320', '272', 'USD-linked regional EPC backlog supporting weekly trend.')
-            ],
-            sell: [
-              mk('ORWE', 'Oriental Weavers', 71, '23.40', '21.50', '24.50', 'Fading weekly bounce under SMA20 resistance.'),
-              mk('AMOC', 'Alex Mineral Oils', 69, '8.90', '8.15', '9.35', 'Refining margin squeeze weighing on weekly trend.'),
-              mk('SKPC', 'Sidi Kerir Petrochem', 68, '24.80', '22.60', '26.10', 'Soft petrochemical spreads capping weekly upside.')
-            ]
-          },
-          Monthly: {
-            buy: [
-              mk('TMGH', 'Talaat Moustafa', 82, '58.50–60.20', '68.00', '55.00', 'Strong monthly earnings visibility & USD hospitality cash flows.'),
-              mk('ETEL', 'Telecom Egypt', 77, '35.50–36.80', '41.50', '33.50', 'Subsea cable & data-center earnings catalyst.'),
-              mk('ABUK', 'Abu Qir Fertilizers', 76, '57.00–59.00', '66.00', '53.50', 'Global urea price recovery supporting monthly rotation.')
-            ],
-            sell: [
-              mk('JUFO', 'Juhayna Food', 70, '26.50', '23.50', '28.20', 'Input inflation pressuring monthly gross margins.'),
-              mk('CLHO', 'Cleopatra Hosp.', 68, '7.40', '6.60', '7.85', 'Short-term valuation stretch after earnings run.'),
-              mk('EAST', 'Eastern Company', 67, '28.50', '25.50', '30.20', 'Volume normalization following excise adjustments.')
-            ]
-          },
-          Quarterly: {
-            buy: [
-              mk('MFPC', 'MOPCO Fertilizers', 80, '42.00–44.50', '52.00', '38.50', 'USD export revenue & strong quarterly cash flow.'),
-              mk('SWDY', 'Elsewedy Electric', 81, '84.00–88.00', '104.00', '78.50', 'Multi-billion regional turnkey backlog visibility.'),
-              mk('ORAS', 'Orascom Constr.', 77, '280–295', '345', '260', 'Quarterly dividend yield & USD infrastructure pipeline.')
-            ],
-            sell: [
-              mk('AMOC', 'Alex Mineral Oils', 69, '8.90', '7.80', '9.60', 'Refining crack-spread compression risk.'),
-              mk('PHDC', 'Palm Hills', 67, '6.40', '5.50', '6.95', 'Higher financing costs over 3-month window.'),
-              mk('ESRS', 'Ezz Steel', 66, '104.50', '92.00', '112.00', 'Steel margin normalization risk.')
-            ]
-          },
-          'Semi-Annual': {
-            buy: [
-              mk('MFPC', 'MOPCO Fertilizers', 80, '42.00–44.50', '54.00', '38.50', '6M USD export revenue & strong free cash flow.'),
-              mk('ABUK', 'Abu Qir Fertilizers', 78, '56.50–59.00', '71.00', '51.50', 'High cash dividend yield over 6M horizon.'),
-              mk('CLHO', 'Cleopatra Hosp.', 76, '7.10–7.45', '9.00', '6.50', 'Defensive healthcare bed-expansion growth.')
-            ],
-            sell: [
-              mk('HRHO', 'EFG Holding', 67, '22.80', '19.00', '24.80', 'Cyclicality risk if regional IPO pipeline slows.'),
-              mk('HELI', 'Heliopolis Housing', 66, '10.30', '8.80', '11.20', 'Slow land monetization vs private developers.'),
-              mk('SKPC', 'Sidi Kerir Petrochem', 65, '25.00', '21.00', '27.20', 'Global ethylene oversupply over 6M window.')
-            ]
-          },
-          Annual: {
-            buy: [
-              mk('COMI', 'CIB Egypt', 86, '80.00–86.00', '115.00', '72.00', 'Core EGX30 blue-chip compounder across macro cycles.'),
-              mk('ETEL', 'Telecom Egypt', 81, '34.50–37.00', '50.00', '30.50', 'National fiber + subsea cables & Vodafone Egypt stake.'),
-              mk('JUFO', 'Juhayna Food', 78, '25.00–27.00', '36.00', '22.00', 'Defensive consumer staple & market-share leader.')
-            ],
-            sell: [
-              mk('PHDC', 'Palm Hills', 68, '6.40', '5.10', '7.20', 'Higher leverage sensitivity over 12M rate cycle.'),
-              mk('ESRS', 'Ezz Steel', 66, '105.00', '86.00', '116.00', 'Peak-cycle steel margins vulnerable over 12M.'),
-              mk('AMOC', 'Alex Mineral Oils', 65, '8.90', '7.40', '9.80', 'Long-term refining margin headwinds.')
-            ]
-          }
-        },
-        US: {
-          Daily: {
-            buy: [
-              mk('NVDA', 'NVIDIA Corp', 84, '136–139', '146', '133', 'High-volume AI semiconductor momentum above VWAP.'),
-              mk('AMD', 'AMD Inc', 78, '124–127', '134', '121', 'Oversold intraday bounce off key support.'),
-              mk('PLTR', 'Palantir', 76, '76–79', '85', '73', 'Strong institutional & retail breakout flow.')
-            ],
-            sell: [
-              mk('INTC', 'Intel Corp', 74, '20.40', '18.80', '21.30', 'Persistent downtrend under SMA20.'),
-              mk('BA', 'Boeing Co', 71, '172.00', '162.00', '178.00', 'Delivery headline risk capping rallies.'),
-              mk('NKE', 'Nike Inc', 69, '75.50', '71.00', '78.20', 'Weak consumer discretionary relative strength.')
-            ]
-          },
-          Weekly: {
-            buy: [
-              mk('META', 'Meta Platforms', 82, '595–608', '645', '575', 'AI ad efficiency driving weekly breakout.'),
-              mk('AVGO', 'Broadcom', 80, '232–238', '258', '222', 'Custom AI ASIC demand fueling uptrend.'),
-              mk('NFLX', 'Netflix', 76, '895–912', '965', '865', 'Ad-tier & live sports subscriber momentum.')
-            ],
-            sell: [
-              mk('TSLA', 'Tesla Inc', 70, '425', '385', '448', 'Overbought weekly RSI(14) > 75.'),
-              mk('PFE', 'Pfizer Inc', 69, '26.20', '24.20', '27.40', 'Capped below weekly resistance.'),
-              mk('WBA', 'Walgreens', 73, '9.40', '8.10', '10.15', 'Pharmacy reimbursement pressure.')
-            ]
-          },
-          Monthly: {
-            buy: [
-              mk('MSFT', 'Microsoft', 83, '428–436', '468', '412', 'Azure AI cloud acceleration into earnings.'),
-              mk('AMZN', 'Amazon', 81, '220–226', '246', '210', 'AWS + retail operating margin expansion.'),
-              mk('GOOGL', 'Alphabet', 78, '190–196', '214', '181', 'Attractive valuation vs Mega-Cap peers.')
-            ],
-            sell: [
-              mk('DIS', 'Walt Disney', 68, '112', '102', '118', 'Linear TV decline offsetting streaming.'),
-              mk('PYPL', 'PayPal', 67, '86', '78', '91', 'Branded checkout competition.'),
-              mk('F', 'Ford Motor', 70, '10.10', '9.00', '10.80', 'EV losses & warranty costs.')
-            ]
-          },
-          Quarterly: {
-            buy: [
-              mk('AAPL', 'Apple Inc', 81, '244–250', '275', '232', 'Services margin & AI upgrade cycle.'),
-              mk('LLY', 'Eli Lilly', 80, '780–805', '910', '735', 'GLP-1 supply expansion driving revenue.'),
-              mk('JPM', 'JPMorgan', 78, '236–242', '268', '222', 'Fortress balance sheet & IB rebound.')
-            ],
-            sell: [
-              mk('MRNA', 'Moderna', 73, '41', '33', '46', 'Post-COVID revenue cliff.'),
-              mk('SBUX', 'Starbucks', 68, '92', '82', '98', 'Traffic turnaround still early.'),
-              mk('CVS', 'CVS Health', 71, '46', '39', '50', 'Medicare Advantage cost pressure.')
-            ]
-          },
-          'Semi-Annual': {
-            buy: [
-              mk('BRK.B', 'Berkshire B', 84, '452–462', '515', '428', 'Record T-bill cash & defensive insurance.'),
-              mk('UNH', 'UnitedHealth', 78, '505–520', '590', '475', 'Optum compounding & 6M mean reversion.'),
-              mk('V', 'Visa Inc', 81, '310–318', '355', '292', 'Cross-border volume & 65%+ operating margins.')
-            ],
-            sell: [
-              mk('AAL', 'American Air', 70, '17.20', '14.00', '19.00', 'High debt & fuel/labor sensitivity.'),
-              mk('PARA', 'Paramount', 69, '10.60', '8.80', '11.80', 'Cable cord-cutting headwinds.'),
-              mk('WBD', 'Warner Bros', 68, '10.50', '8.50', '11.60', 'Heavy balance-sheet leverage.')
-            ]
-          },
-          Annual: {
-            buy: [
-              mk('MSFT', 'Microsoft', 86, '420–440', '520', '385', 'Premier 12M enterprise AI compounder.'),
-              mk('V', 'Visa Inc', 84, '305–320', '380', '280', 'Secular global digital-payments tollbooth.'),
-              mk('COST', 'Costco', 80, '920–950', '1090', '850', '93% membership renewal & pricing power.')
-            ],
-            sell: [
-              mk('INTC', 'Intel Corp', 74, '20.50', '15.50', '24.00', 'Multi-year foundry execution risk.'),
-              mk('WBA', 'Walgreens', 75, '9.40', '6.80', '11.20', 'Store closures & margin erosion.'),
-              mk('F', 'Ford Motor', 69, '10.10', '8.00', '11.50', 'Capital-intensive auto cycle.')
-            ]
-          }
-        },
-        Tadawul: {
-          Daily: {
-            buy: [
-              mk('1120.SR', 'Al Rajhi Bank', 81, '93.5–94.8', '97.5', '92.0', 'Strong daily institutional inflow.'),
-              mk('2010.SR', 'SABIC', 75, '71.0–72.2', '75.0', '69.8', 'Short-term bounce off oversold RSI.'),
-              mk('7010.SR', 'stc Telecom', 74, '40.2–40.9', '42.4', '39.5', 'Steady intraday bid & defensive yield.')
-            ],
-            sell: [
-              mk('2350.SR', 'Saudi Kayan', 72, '7.40', '6.90', '7.75', 'Weak daily trend below SMA20.'),
-              mk('4030.SR', 'Bahri', 68, '29.50', '27.80', '30.60', 'Freight rate softness.'),
-              mk('2050.SR', 'Savola', 67, '36.20', '34.20', '37.40', 'Post-restructuring consolidation.')
-            ]
-          },
-          Weekly: {
-            buy: [
-              mk('2222.SR', 'Saudi Aramco', 79, '28.1–28.6', '30.2', '27.4', '6.4% dividend floor & stable Brent.'),
-              mk('1180.SR', 'SNB', 77, '34.0–34.8', '37.2', '32.9', 'Weekly breakout in corporate lending.'),
-              mk('7203.SR', 'Elm Co', 76, '1080–1105', '1180', '1040', 'Vision 2030 digital gov growth.')
-            ],
-            sell: [
-              mk('2310.SR', 'Sipchem', 70, '25.80', '23.60', '27.00', 'Methanol margin headwinds.'),
-              mk('4200.SR', 'Aldrees', 67, '124.0', '114.0', '130.0', 'Overextended weekly RSI.'),
-              mk('1010.SR', 'Riyad Bank', 66, '27.80', '25.80', '29.00', 'Lagging tier-1 Saudi peers.')
-            ]
-          },
-          Monthly: {
-            buy: [
-              mk('2082.SR', 'ACWA Power', 81, '390–405', '450', '370', 'Renewable & desalination pipeline.'),
-              mk('1120.SR', 'Al Rajhi Bank', 82, '93.0–95.0', '103.0', '89.5', 'Strong mortgage & SME loan growth.'),
-              mk('4001.SR', 'Al Othaim', 74, '11.2–11.6', '12.9', '10.6', 'Defensive grocery expansion.')
-            ],
-            sell: [
-              mk('2020.SR', 'SABIC Agri', 69, '114.0', '104.0', '120.0', 'Seasonal urea softness.'),
-              mk('2380.SR', 'Petro Rabigh', 73, '8.20', '7.20', '8.80', 'Accumulated losses & refining drag.'),
-              mk('4030.SR', 'Bahri', 66, '29.50', '26.80', '31.20', 'Monthly resistance cap.')
-            ]
-          },
-          Quarterly: {
-            buy: [
-              mk('7010.SR', 'stc Telecom', 80, '40.0–41.2', '46.0', '38.0', 'Steady dividend & digital infra.'),
-              mk('1180.SR', 'SNB', 79, '33.8–35.0', '40.0', '31.8', 'Attractive P/B vs Saudi banks.'),
-              mk('1211.SR', 'Maaden', 77, '49.0–51.5', '59.0', '45.5', 'Gold & phosphate mining growth.')
-            ],
-            sell: [
-              mk('2350.SR', 'Saudi Kayan', 72, '7.40', '6.30', '8.10', 'Negative quarterly earnings.'),
-              mk('2050.SR', 'Savola', 67, '36.20', '32.50', '38.50', 'Regional FX headwinds.'),
-              mk('4200.SR', 'Aldrees', 66, '124.0', '110.0', '133.0', 'Valuation stretch.')
-            ]
-          },
-          'Semi-Annual': {
-            buy: [
-              mk('2222.SR', 'Saudi Aramco', 82, '27.8–28.6', '32.0', '26.2', 'Reliable semi-annual income anchor.'),
-              mk('1120.SR', 'Al Rajhi Bank', 83, '92.0–95.0', '110.0', '86.0', 'Leading retail franchise in rate cuts.'),
-              mk('2082.SR', 'ACWA Power', 78, '385–405', '475', '355', '6M project financial closes.')
-            ],
-            sell: [
-              mk('2310.SR', 'Sipchem', 70, '25.80', '22.00', '28.00', 'Slow petrochemical recovery.'),
-              mk('2380.SR', 'Petro Rabigh', 74, '8.20', '6.60', '9.10', 'High debt & weak refining.'),
-              mk('1010.SR', 'Riyad Bank', 66, '27.80', '24.50', '29.80', 'Lower ROE vs Al Rajhi.')
-            ]
-          },
-          Annual: {
-            buy: [
-              mk('2222.SR', 'Saudi Aramco', 84, '27.5–28.8', '34.0', '25.0', 'Core annual dividend compounder.'),
-              mk('7010.SR', 'stc Telecom', 81, '39.5–41.5', '49.0', '36.0', 'Blue-chip telecom + fintech & cloud.'),
-              mk('1180.SR', 'SNB', 80, '33.5–35.5', '44.0', '30.0', 'Largest bank financing Vision 2030.')
-            ],
-            sell: [
-              mk('2350.SR', 'Saudi Kayan', 73, '7.40', '5.80', '8.40', 'Structural margin challenges.'),
-              mk('4030.SR', 'Bahri', 68, '29.50', '25.00', '32.50', 'Cyclical shipping normalization.'),
-              mk('2310.SR', 'Sipchem', 69, '25.80', '21.00', '28.50', 'Global chemical overcapacity.')
-            ]
-          }
-        }
-      };
-
-      /* ============================================================
-         6. YAHOO FINANCE NATIVE CHART & TECHNICALS ENGINE
-         ============================================================ */
-      function normalizeYahooSymbol(symbol, market) {
-        var s = String(symbol || '').trim().toUpperCase();
-        if (!s) return '';
-        if (market === 'EGX') return s.endsWith('.CA') ? s : (s + '.CA');
-        if (market === 'Tadawul') return s.endsWith('.SR') ? s : (s + '.SR');
-        return s.replace(/\.(CA|SR)$/i, '');
-      }
-
-      function calcSma(arr, n) {
-        if (!arr || !arr.length) return 0;
-        var sl = arr.slice(-Math.min(n, arr.length));
-        return +(sl.reduce(function (s, v) { return s + v; }, 0) / sl.length).toFixed(2);
-      }
-
-      function calcRsi14(arr) {
-        if (!arr || arr.length < 15) return 50;
-        var g = 0, l = 0;
-        for (var i = arr.length - 14; i < arr.length; i++) {
-          var d = arr[i] - arr[i - 1];
-          if (d >= 0) g += d; else l -= d;
-        }
-        if (l === 0) return 100;
-        return Math.round(100 - (100 / (1 + (g / 14) / (l / 14))));
-      }
-
-      function fmtVol(v) {
-        if (!v || isNaN(v)) return '--';
-        if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
-        if (v >= 1e3) return (v / 1e3).toFixed(0) + 'K';
-        return String(v);
-      }
-
-      async function fetchYahooChart(symbol, market) {
-        var enc = encodeURIComponent(normalizeYahooSymbol(symbol, market));
-        var hosts = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
-        for (var hi = 0; hi < hosts.length; hi++) {
-          try {
-            var url = hosts[hi] + '/v8/finance/chart/' + enc + '?range=3mo&interval=1d';
-            var r = await nativeFetchJson(url);
-            if (!r.ok || !r.data || !r.data.chart || !r.data.chart.result || !r.data.chart.result[0]) continue;
-            var res = r.data.chart.result[0];
-            var q = (res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
-            var closes = (q.close || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
-            var vols = (q.volume || []).filter(function (v) { return typeof v === 'number' && !isNaN(v); });
-            var meta = res.meta || {};
-            var price = typeof meta.regularMarketPrice === 'number' ? meta.regularMarketPrice : (closes.length ? closes[closes.length - 1] : 0);
-            var prev = typeof meta.chartPreviousClose === 'number' ? meta.chartPreviousClose : (closes.length > 1 ? closes[closes.length - 2] : price);
-            if (!price || price <= 0) continue;
-            var chg = prev > 0 ? ((price - prev) / prev) * 100 : 0;
-            var vol = typeof meta.regularMarketVolume === 'number' ? meta.regularMarketVolume : (vols.length ? vols[vols.length - 1] : 0);
-            return {
-              symbol: normalizeYahooSymbol(symbol, market),
-              price: +price.toFixed(2),
-              prevClose: +prev.toFixed(2),
-              changePct: +chg.toFixed(2),
-              volume: fmtVol(vol),
-              sma20: calcSma(closes, 20),
-              sma50: calcSma(closes, 50),
-              rsi14: calcRsi14(closes),
-              native: r.native
-            };
-          } catch (e) {}
-        }
-        return null;
-      }
-
-      /* ============================================================
-         7. HEADER, SESSIONS & NAVIGATION
-         ============================================================ */
-      function getSessions() {
-        var now = new Date();
-        var utc = now.getTime() + now.getTimezoneOffset() * 60000;
-        function isOpen(offH, days, startMin, endMin) {
-          var loc = new Date(utc + offH * 3600000);
-          var m = loc.getHours() * 60 + loc.getMinutes();
-          return days.indexOf(loc.getDay()) !== -1 && m >= startMin && m < endMin;
-        }
-        return {
-          EGX: isOpen(2, [0, 1, 2, 3, 4], 600, 870),
-          US: isOpen(0, [1, 2, 3, 4, 5], 870, 1260),
-          Tadawul: isOpen(3, [0, 1, 2, 3, 4], 600, 900)
-        };
-      }
-
-      function updatePulse() {
-        var s = getSessions();
-        function tag(o) { return '<span class="s-tag ' + (o ? 's-open' : 's-closed') + '">' + (o ? 'OPEN' : 'CLOSED') + '</span>'; }
-        var pi = $('pulseIndices');
-        if (pi) pi.innerHTML = '<span>EGX30 ' + tag(s.EGX) + '</span><span>US ' + tag(s.US) + '</span><span>Tadawul ' + tag(s.Tadawul) + '</span>';
-        var ls = $('lastSynced');
-        if (ls) ls.textContent = 'Last synced: ' + nowTime();
-
-        var rbMode = $('runtimeModeBadge');
-        if (rbMode) {
-          var nat = isNativeCapHttp();
-          rbMode.textContent = nat ? 'CapacitorHttp Ready' : 'Web Mode';
-          rbMode.className = 'pill ' + (nat ? 'pg' : 'pn');
-        }
-
-        var list = watchlists[activeMkt] || [];
-        var avg = list.length ? Math.round(list.reduce(function (a, b) { return a + (Number(b.rsi) || 50); }, 0) / list.length) : 50;
-        var rb = $('rsiRegime');
-        if (rb) {
-          if (avg >= 68) { rb.textContent = 'RSI ' + avg + ': Overheated'; rb.className = 'pill pr'; }
-          else if (avg <= 34) { rb.textContent = 'RSI ' + avg + ': Oversold'; rb.className = 'pill pi'; }
-          else { rb.textContent = 'RSI ' + avg + ': Neutral'; rb.className = 'pill pg'; }
-        }
-      }
-
-      function getActiveApis(grp) {
-        return apiList.filter(function (a) {
-          return a.grp === grp && a.on && (a.noKey || (a.key && a.key.trim().length > 3));
-        });
-      }
-
-      function updateHeaderBadges() {
-        var hp = $('hdrProfile');
-        if (hp) hp.textContent = profile.exp + ' • ' + activeMkt + ' • ' + profile.risk + ' Risk';
-        var pps = $('planProfSummary');
-        if (pps) pps.textContent = profile.exp + ' • ' + (activeMkt === 'EGX' ? 'EGX (Thndr)' : activeMkt) + ' • ' + profile.risk + ' Risk';
-        var d = getActiveApis('data').length;
-        var ai = getActiveApis('ai').length;
-        var bc = $('apiCntBadge');
-        if (bc) bc.textContent = String(d + ai);
-        var fs = $('fusionSub');
-        if (fs) fs.textContent = (orchMode === 'parallel' ? 'Parallel Consensus' : 'Sequential Pipeline') + ' • ' + d + ' Data + ' + ai + ' AI APIs';
-      }
-
-      window.switchTab = function (id) {
-        ['plan', 'monitor', 'signals', 'news', 'learn'].forEach(function (t) {
-          var sec = $('tab-' + t);
-          var nav = $('nav-' + t);
-          if (sec) sec.classList.toggle('active', t === id);
-          if (nav) nav.classList.toggle('active', t === id);
-        });
-        var sc = $('mainScroll');
-        if (sc) sc.scrollTop = 0;
-      };
-
-      window.setMarket = function (m) {
-        if (m !== 'EGX' && m !== 'US' && m !== 'Tadawul') return;
-        activeMkt = m;
-        profile.market = m;
-        liveFusion = null;
-        safeSave(KEYS.PROF, profile);
-        var arr = ['EGX', 'US', 'Tadawul'];
-        ['monMktSeg', 'sigMktSeg'].forEach(function (segId) {
-          var seg = $(segId);
-          if (seg) {
-            seg.querySelectorAll('.seg-b').forEach(function (btn, idx) {
-              btn.classList.toggle('active', arr[idx] === m);
-            });
-          }
-        });
-        var pc = $('posCur');
-        if (pc) pc.textContent = m === 'EGX' ? 'EGP' : m === 'US' ? 'USD' : 'SAR';
-        var pf = $('pFee');
-        if (pf) pf.value = m === 'EGX' ? '0.30' : '0.10';
-        window.calcSizer();
-        updateHeaderBadges();
-        updatePulse();
-        renderWatchlist();
-        renderSignals();
-        renderNews();
-      };
-
-      window.setTimeframe = function (tf) {
-        activeTf = tf;
-        liveFusion = null;
-        renderSignals();
-      };
-
-      window.setSignalsSubtab = function (sub) {
-        var b1 = $('subSigBtn'), b2 = $('subAudBtn'), p1 = $('paneIdeas'), p2 = $('paneAudit');
-        if (b1) b1.classList.toggle('active', sub === 'ideas');
-        if (b2) b2.classList.toggle('active', sub === 'audit');
-        if (p1) p1.style.display = sub === 'ideas' ? 'flex' : 'none';
-        if (p2) p2.style.display = sub === 'audit' ? 'flex' : 'none';
-        if (sub === 'audit') renderLedger();
-      };
-
-      /* ============================================================
-         8. PLAN TAB: THNDR POSITION SIZER
-         ============================================================ */
-      window.calcSizer = function () {
-        var cap = parseFloat(($('pCap') && $('pCap').value) || '0') || 0;
-        var rp = parseFloat(($('pRisk') && $('pRisk').value) || '0') || 0;
-        var en = parseFloat(($('pEntry') && $('pEntry').value) || '0') || 0;
-        var st = parseFloat(($('pStop') && $('pStop').value) || '0') || 0;
-        var tg = parseFloat(($('pTgt') && $('pTgt').value) || '0') || 0;
-        var fp = (parseFloat(($('pFee') && $('pFee').value) || '0') || 0) / 100;
-
-        var maxRisk = cap * (rp / 100);
-        var riskPerShare = Math.abs(en - st) + (en * fp);
-        var shares = (riskPerShare > 0 && en > 0) ? Math.floor(Math.min(maxRisk / riskPerShare, cap / (en * (1 + fp / 2)))) : 0;
-        var cost = shares * en;
-        var netProf = shares * ((tg - en) - (en * fp));
-        var netRR = (shares * riskPerShare > 0) ? (netProf / (shares * riskPerShare)) : 0;
-
-        if ($('oShares')) $('oShares').textContent = shares.toLocaleString();
-        if ($('oCost')) $('oCost').textContent = Math.round(cost).toLocaleString();
-        if ($('oRisk')) $('oRisk').textContent = Math.round(maxRisk).toLocaleString();
-        if ($('oBE')) $('oBE').textContent = (en * (1 + fp)).toFixed(2);
-        if ($('oProf')) $('oProf').textContent = (netProf >= 0 ? '+' : '') + Math.round(netProf).toLocaleString();
-        if ($('oRR')) $('oRR').textContent = '1 : ' + netRR.toFixed(2);
-        if ($('oRRWarn')) $('oRRWarn').style.display = (netRR > 0 && netRR < 1.5) ? 'block' : 'none';
-      };
-
-      window.loadIntoSizer = function (idx) {
-        var list = watchlists[activeMkt] || [];
-        var s = list[idx];
-        if (!s) return;
-        var p = Number(s.price) || 0;
-        if ($('pEntry')) $('pEntry').value = p.toFixed(2);
-        if ($('pStop')) $('pStop').value = (p * 0.95).toFixed(2);
-        if ($('pTgt')) $('pTgt').value = (p * 1.11).toFixed(2);
-        if ($('sizerTickerLbl')) $('sizerTickerLbl').textContent = 'Loaded ' + s.disp + ' (' + p.toFixed(2) + ') • Round-trip fees included';
-        window.calcSizer();
-        window.switchTab('plan');
-        toast('Loaded ' + s.disp + ' into Position Sizer ✓');
-      };
-
-      /* ============================================================
-         9. MONITOR TAB & GLOBAL REFRESH
-         ============================================================ */
-      function renderWatchlist() {
-        var el = $('watchList');
-        if (!el) return;
-        var list = watchlists[activeMkt] || [];
-        var cur = activeMkt === 'EGX' ? 'EGP' : activeMkt === 'US' ? 'USD' : 'SAR';
-        el.innerHTML = list.map(function (s, idx) {
-          var bull = s.s20 >= s.s50;
-          var rl = s.rsi >= 70 ? 'Overbought' : s.rsi <= 30 ? 'Oversold' : 'Neutral';
-          return '<div class="card stk-s">' +
-            '<div class="row-b">' +
-              '<div><div class="row" style="gap:6px;"><span class="xb tsm">' + s.disp + '</span><span class="pill ' + (bull ? 'pg' : 'pr') + '">' + (bull ? 'SMA20 > 50' : 'SMA20 < 50') + '</span></div>' +
-              '<div class="mut">' + s.name + ' • Vol: ' + s.vol + ' • ' + s.src + '</div></div>' +
-              '<div style="text-align:right;"><div class="xb tsm">' + Number(s.price).toFixed(2) + ' <span class="mut">' + cur + '</span></div>' +
-              '<div class="txs b" style="color:' + (s.chg >= 0 ? 'var(--accent)' : 'var(--sell)') + ';">' + (s.chg >= 0 ? '+' : '') + Number(s.chg).toFixed(2) + '%</div></div>' +
-            '</div>' +
-            '<div class="g3" style="text-align:center;background:#F8FCF9;border-radius:10px;padding:6px 4px;border:1px solid var(--border);">' +
-              '<div><div class="mut">SMA20</div><div class="txs xb">' + Number(s.s20).toFixed(2) + '</div></div>' +
-              '<div><div class="mut">SMA50</div><div class="txs xb">' + Number(s.s50).toFixed(2) + '</div></div>' +
-              '<div><div class="mut">RSI(14)</div><div class="txs xb">' + s.rsi + ' (' + rl + ')</div></div>' +
-            '</div>' +
-            '<div class="ptrack"><div class="pfill" style="width:' + Math.min(100, Math.max(5, s.rsi)) + '%;background:' + (s.rsi >= 70 ? 'var(--sell)' : s.rsi <= 30 ? 'var(--info)' : 'var(--accent)') + ';"></div></div>' +
-            '<button class="btn btn-s btn-sm btn-f" onclick="window.loadIntoSizer(' + idx + ')">📐 Load into Sizer</button>' +
-          '</div>';
-        }).join('');
-      }
-
-      async function syncMarketWatchlist(mkt) {
-        var list = watchlists[mkt] || [];
-        var yahooOn = apiList.some(function (a) { return a.id === 'yahoo' && a.on; });
-        var fh = apiList.find(function (a) { return a.id === 'finnhub' && a.on && a.key; });
-        var td = apiList.find(function (a) { return a.id === 'twelvedata' && a.on && a.key; });
-        var cur = mkt === 'EGX' ? 'EGP' : mkt === 'US' ? 'USD' : 'SAR';
-        var liveQuotes = [];
-        var t0 = performance.now();
-
-        if (!navigator.onLine || !list.length) return { count: 0, quotes: [], yahooCount: 0 };
-
-        var yahooCount = 0;
-        var tasks = list.map(async function (item) {
-          var got = false;
-          if (yahooOn) {
-            var y = await fetchYahooChart(item.sym, mkt);
-            if (y && y.price > 0) {
-              item.price = y.price; item.chg = y.changePct; item.vol = y.volume;
-              item.s20 = y.sma20; item.s50 = y.sma50; item.rsi = y.rsi14;
-              item.src = y.native ? 'Yahoo Native' : 'Yahoo Live';
-              yahooCount++; got = true;
-              liveQuotes.push({ ticker: item.disp, price: y.price, chgPct: y.changePct, sma20: y.sma20, sma50: y.sma50, rsi14: y.rsi14, src: 'Yahoo' });
-            }
-          }
-          if (!got && mkt === 'US' && fh) {
-            try {
-              var r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(item.sym) + '&token=' + encodeURIComponent(fh.key));
-              if (r.ok) {
-                var q = await r.json();
-                if (q && q.c > 0) {
-                  item.price = +q.c.toFixed(2); item.chg = +(q.dp || 0).toFixed(2); item.src = 'Finnhub Live'; got = true;
-                  liveQuotes.push({ ticker: item.disp, price: item.price, chgPct: item.chg, src: 'Finnhub' });
-                }
-              }
-            } catch (e) {}
-          }
-          if (!got && td) {
-            try {
-              var u = mkt === 'EGX'
-                ? 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.disp) + '&exchange=EGX&apikey=' + encodeURIComponent(td.key)
-                : 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(item.sym) + '&apikey=' + encodeURIComponent(td.key);
-              var r2 = await fetch(u);
-              if (r2.ok) {
-                var q2 = await r2.json();
-                if (q2 && q2.price) {
-                  item.price = +parseFloat(q2.price).toFixed(2); item.src = 'TwelveData Live'; got = true;
-                  liveQuotes.push({ ticker: item.disp, price: item.price, src: 'TwelveData' });
-                }
-              }
-            } catch (e) {}
-          }
-        });
-
-        await Promise.all(tasks);
-        var ms = Math.round(performance.now() - t0);
-        if (yahooCount > 0) {
-          var first = list[0];
-          logDbg('Yahoo ' + (isNativeCapHttp() ? 'Native' : 'Web') + ' (' + mkt + ')', 'Live ' + yahooCount + '/' + list.length + ' tickers • ' + first.sym + ' ' + first.price.toFixed(2) + ' ' + cur, 'ok', ms);
-        } else if (yahooOn) {
-          logDbg('Yahoo (' + mkt + ')', isNativeCapHttp() ? 'No live response from Yahoo' : 'Blocked by browser CORS (build APK for CapacitorHttp)', 'warn', ms);
-        }
-
-        safeSave(KEYS.WL, watchlists);
-        renderWatchlist();
-        updatePulse();
-        return { count: liveQuotes.length, quotes: liveQuotes, yahooCount: yahooCount };
-      }
-
-      window.globalRefresh = async function () {
-        var btn = $('refreshBtn');
-        if (btn && btn.classList.contains('spin')) return;
-        if (btn) btn.classList.add('spin');
-        var res = await syncMarketWatchlist(activeMkt);
-        if ($('monStatusLbl')) {
-          $('monStatusLbl').textContent = res.count ? ('Live ' + res.count + ' quotes synced at ' + nowTime()) : 'Paper Snapshot (build APK for CapacitorHttp EGX)';
-        }
-        setTimeout(function () {
-          if (btn) btn.classList.remove('spin');
-          toast(res.count ? ('Synced ' + res.count + ' live ' + activeMkt + ' quotes ✓') : 'Synced Paper Snapshot (' + nowTime() + ')');
-        }, 250);
-      };
-
-      /* ============================================================
-         10. SETTINGS MODAL & MULTI-API HUB
-         ============================================================ */
-      window.openSettings = function () {
-        if ($('prExp')) $('prExp').value = profile.exp;
-        if ($('prMkt')) $('prMkt').value = profile.market;
-        if ($('prRisk')) $('prRisk').value = profile.risk;
-        if ($('prBudget')) $('prBudget').value = profile.budget;
-        renderOrch();
-        renderApiHub();
-        renderDebug();
-        if ($('settingsOv')) $('settingsOv').classList.add('open');
-      };
-
-      window.closeSettings = function () {
-        if ($('settingsOv')) $('settingsOv').classList.remove('open');
-      };
-
-      window.saveProfile = function (syncMarket) {
-        profile = {
-          exp: ($('prExp') && $('prExp').value) || 'Intermediate',
-          market: ($('prMkt') && $('prMkt').value) || 'EGX',
-          risk: ($('prRisk') && $('prRisk').value) || 'Medium',
-          budget: ($('prBudget') && $('prBudget').value) || 'Free Only'
-        };
-        safeSave(KEYS.PROF, profile);
-        if (syncMarket) window.setMarket(profile.market);
-        else updateHeaderBadges();
-        toast('Profile saved ✓');
-      };
-
-      function renderOrch() {
-        var seg = $('orchSeg');
-        if (seg) {
-          var bs = seg.querySelectorAll('.seg-b');
-          if (bs[0]) bs[0].classList.toggle('active', orchMode === 'parallel');
-          if (bs[1]) bs[1].classList.toggle('active', orchMode === 'sequential');
-        }
-        var desc = $('orchDesc');
-        if (desc) {
-          desc.textContent = orchMode === 'parallel'
-            ? 'All enabled AIs vote simultaneously on Top 3 Buy/Sell picks.'
-            : 'Sequential chain: Data → News → AI #1 Technicals → AI #2 Risk Audit.';
-        }
-      }
-
-      window.setOrchMode = function (m) {
-        orchMode = m === 'sequential' ? 'sequential' : 'parallel';
-        safeSave(KEYS.ORCH, orchMode);
-        renderOrch();
-        updateHeaderBadges();
-      };
-
-      function renderApiHub() {
-        function card(a) {
-          var dc = a.st === 'ok' ? 'dg' : a.st === 'err' ? 'da' : 'dgr';
-          var keyRow = a.noKey
-            ? '<div class="row-b"><span class="pill ' + (isNativeCapHttp() ? 'pg' : 'pi') + '">' + (isNativeCapHttp() ? 'Native CapacitorHttp Active' : 'Web Fetch Fallback') + '</span><button type="button" class="btn btn-s btn-sm" onclick="window.testApi(\'yahoo\')">Test EGX</button></div>'
-            : '<div class="row" style="gap:6px;"><input class="inp" type="password" id="k-' + a.id + '" value="' + (a.key || '') + '" placeholder="Paste API Key..." /><button type="button" class="btn btn-s btn-sm" onclick="window.visKey(\'' + a.id + '\')">👁</button><button type="button" class="btn btn-s btn-sm" onclick="window.testApi(\'' + a.id + '\')">Test</button></div>';
-
-          var modelSection = '';
-          if (a.grp === 'ai' && a.id !== 'custom_ai') {
-            var chips = (a.models || []).slice(0, 10).map(function (m) {
-              var safeM = m.replace(/'/g, "\\'");
-              var act = m === a.model ? ' active' : '';
-              return '<button type="button" class="chip' + act + '" style="padding:3px 8px;font-size:9.5px;" onclick="window.selectModelChip(\'' + a.id + '\',\'' + safeM + '\')">' + m + '</button>';
-            }).join('');
-            modelSection =
-              '<div class="row" style="gap:6px;">' +
-                '<input class="inp" id="m-' + a.id + '" value="' + (a.model || '') + '" placeholder="Model ID..." style="font-size:11px;padding:6px 8px;" />' +
-                '<button type="button" class="btn btn-s btn-sm" style="white-space:nowrap;" onclick="window.fetchModels(\'' + a.id + '\')">↻ Models</button>' +
-              '</div>' +
-              (chips ? '<div class="rail" style="margin-top:2px;">' + chips + '</div>' : '');
-          }
-          var customSection = a.id === 'custom_ai'
-            ? '<div class="g2"><input class="inp" id="u-custom_ai" value="' + (a.baseUrl || '') + '" placeholder="Base URL" style="font-size:10.5px;" /><input class="inp" id="m-custom_ai" value="' + (a.model || '') + '" placeholder="Model" style="font-size:10.5px;" /></div>'
-            : '';
-
-          return '<div class="card stk-s" style="padding:10px 12px;">' +
-            '<div class="row-b">' +
-              '<div class="row" style="gap:6px;min-width:0;"><span class="sdot ' + dc + '"></span><div style="min-width:0;"><div class="txs xb">' + a.name + '</div><div class="mut" style="font-size:9.5px;">' + a.desc + '</div></div></div>' +
-              '<label class="sw"><input type="checkbox"' + (a.on ? ' checked' : '') + ' onchange="window.togApi(\'' + a.id + '\',this.checked)" /><span class="sl"></span></label>' +
-            '</div>' +
-            keyRow + modelSection + customSection +
-          '</div>';
-        }
-        if ($('apiDataBox')) $('apiDataBox').innerHTML = apiList.filter(function (a) { return a.grp === 'data'; }).map(card).join('');
-        if ($('apiAiBox')) $('apiAiBox').innerHTML = apiList.filter(function (a) { return a.grp === 'ai'; }).map(card).join('');
-      }
-
-      window.saveApis = function (silent) {
-        apiList.forEach(function (a) {
-          var kEl = $('k-' + a.id);
-          if (kEl) a.key = kEl.value.trim();
-          var mEl = $('m-' + a.id);
-          if (mEl && mEl.value.trim()) a.model = mEl.value.trim();
-          if (a.id === 'custom_ai') {
-            var uEl = $('u-custom_ai');
-            if (uEl) a.baseUrl = uEl.value.trim();
-          }
-        });
-        safeSave(KEYS.APIS, apiList);
-        updateHeaderBadges();
-        if (!silent) toast('API keys & models saved ✓');
-      };
-
-      window.togApi = function (id, checked) {
-        var a = apiList.find(function (x) { return x.id === id; });
-        if (a) { a.on = !!checked; window.saveApis(true); }
-      };
-
-      window.visKey = function (id) {
-        var el = $('k-' + id);
-        if (el) el.type = el.type === 'password' ? 'text' : 'password';
-      };
-
-      window.selectModelChip = function (id, model) {
-        var a = apiList.find(function (x) { return x.id === id; });
-        if (!a) return;
-        a.model = model;
-        var el = $('m-' + id);
-        if (el) el.value = model;
-        window.saveApis(true);
-        renderApiHub();
-        toast(a.name + ' model: ' + model);
-      };
-
-      /* ============================================================
-         11. AI ENGINE CALLERS, AUTO-PROBE & JSON EXTRACTOR
-         ============================================================ */
-      function chatUrl(a) {
-        if (a.id === 'groq') return 'https://api.groq.com/openai/v1/chat/completions';
-        if (a.id === 'openrouter') return 'https://openrouter.ai/api/v1/chat/completions';
-        if (a.id === 'deepseek') return 'https://api.deepseek.com/chat/completions';
-        if (a.id === 'openai') return 'https://api.openai.com/v1/chat/completions';
-        return a.baseUrl || '';
-      }
-
-      function chatHeaders(a) {
-        var h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.key };
-        if (a.id === 'openrouter') {
-          h['HTTP-Referer'] = 'https://tradepulse.app';
-          h['X-Title'] = 'TradePulse';
-        }
-        return h;
-      }
-
-      async function callGeminiOnce(key, model, promptTxt, maxTok) {
-        var body = { contents: [{ parts: [{ text: promptTxt }] }] };
-        if (maxTok) body.generationConfig = { maxOutputTokens: maxTok };
-        var t0 = performance.now();
-        var r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        var ms = Math.round(performance.now() - t0);
-        if (r.ok) {
-          var j = await r.json();
-          var txt = (j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text) || '';
-          return { ok: true, status: 200, text: txt, ms: ms };
-        }
-        return { ok: false, status: r.status, err: await parseErr(r), ms: ms };
-      }
-
-      async function callGemini(a, promptTxt, maxTok) {
-        var keys = a.key.split(',').map(function (k) { return k.trim(); }).filter(Boolean);
-        var mods = [a.model || 'gemini-2.5-flash'].concat((a.models || []).filter(function (m) { return m !== a.model; })).slice(0, 4);
-        for (var mi = 0; mi < mods.length; mi++) {
-          for (var ki = 0; ki < keys.length; ki++) {
-            try {
-              var res = await callGeminiOnce(keys[ki], mods[mi], promptTxt, maxTok);
-              if (res.ok) {
-                if (mods[mi] !== a.model) { a.model = mods[mi]; safeSave(KEYS.APIS, apiList); }
-                logDbg('Gemini', 'HTTP 200 (' + mods[mi] + ', Key #' + (ki + 1) + ')', 'ok', res.ms);
-                return { ok: true, text: res.text };
-              }
-              logDbg('Gemini', res.err + ' [' + mods[mi] + ', Key #' + (ki + 1) + ']', 'err', res.ms);
-              if (res.status !== 404 && res.status !== 429) break;
-            } catch (e) { logDbg('Gemini', 'Network/CORS error (' + mods[mi] + ')', 'err'); }
-          }
-        }
-        return { ok: false, text: '' };
-      }
-
-      function extractJsonObject(rawText) {
-        if (!rawText) return null;
-        try {
-          var clean = String(rawText)
-            .replace(/<think>[\s\S]*?<\/think>/gi, '')
-            .replace(/```json\s*/gi, '')
-            .replace(/```\s*/g, '')
-            .trim();
-          var start = clean.indexOf('{');
-          if (start === -1) return null;
-          var depth = 0, inStr = false, esc = false, end = -1;
-          for (var i = start; i < clean.length; i++) {
-            var ch = clean[i];
-            if (esc) { esc = false; continue; }
-            if (ch === '\\') { esc = true; continue; }
-            if (ch === '"') { inStr = !inStr; continue; }
-            if (!inStr) {
-              if (ch === '{') depth++;
-              else if (ch === '}') { depth--; if (depth === 0) { end = i; break; } }
-            }
-          }
-          if (end === -1) return null;
-          return JSON.parse(clean.slice(start, end + 1));
-        } catch (e) { return null; }
-      }
-
-      window.fetchModels = async function (id) {
-        window.saveApis(true);
-        var a = apiList.find(function (x) { return x.id === id; });
-        if (!a || !a.key) { toast('Enter API key first'); return; }
-        toast('Fetching & probing ' + a.name + ' models...');
-        var t0 = performance.now();
-        try {
-          var r, ms, list = [];
-          if (id === 'gemini') {
-            var fk = a.key.split(',')[0].trim();
-            r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(fk));
-            ms = Math.round(performance.now() - t0);
-            if (!r.ok) { logDbg('Gemini Models', await parseErr(r), 'err', ms); toast('Failed to fetch Gemini models'); return; }
-            var j = await r.json();
-            var bad = ['embedding', 'imagen', 'veo', 'tts', 'audio', 'video', 'image', 'aqa', 'robotics', 'learnlm', 'vision', 'computer-use'];
-            list = (j.models || []).filter(function (m) {
-              var meth = m.supportedGenerationMethods || [];
-              if (meth.indexOf('generateContent') === -1) return false;
-              var nm = (m.name || '').replace(/^models\//, '').toLowerCase();
-              return !bad.some(function (b) { return nm.indexOf(b) !== -1; });
-            }).map(function (m) { return m.name.replace(/^models\//, ''); });
-            a.models = list;
-            logDbg('Gemini', 'Found ' + list.length + ' text models. Probing top 6...', 'ok', ms);
-            var okMod = null;
-            for (var i = 0; i < Math.min(6, list.length); i++) {
-              var pr = await callGeminiOnce(fk, list[i], 'Reply OK', 10);
-              if (pr.ok) { okMod = list[i]; logDbg('Gemini', 'Auto-selected ' + okMod + ' (HTTP 200)', 'ok', pr.ms); break; }
-              else { logDbg('Gemini Probe', list[i] + ': ' + pr.err, 'warn', pr.ms); }
-            }
-            if (okMod) { a.model = okMod; a.st = 'ok'; }
-            else if (list.length) { a.model = list[0]; a.st = 'err'; }
-          } else if (id === 'groq') {
-            r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + a.key } });
-            ms = Math.round(performance.now() - t0);
-            if (!r.ok) { logDbg('Groq Models', await parseErr(r), 'err', ms); toast('Failed to fetch Groq models'); return; }
-            var jg = await r.json();
-            var badG = ['whisper', 'guard', 'tts', 'playai', 'vision'];
-            list = (jg.data || []).map(function (m) { return m.id; }).filter(function (nm) {
-              var l = (nm || '').toLowerCase();
-              return !badG.some(function (b) { return l.indexOf(b) !== -1; });
-            });
-            a.models = list;
-            var okG = null;
-            for (var gi = 0; gi < Math.min(4, list.length); gi++) {
-              var gr = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                method: 'POST', headers: chatHeaders(a),
-                body: JSON.stringify({ model: list[gi], messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 20 })
-              });
-              if (gr.ok) { okG = list[gi]; logDbg('Groq', 'Auto-selected ' + okG + ' (HTTP 200)', 'ok'); break; }
-            }
-            if (okG) { a.model = okG; a.st = 'ok'; } else if (list.length) a.model = list[0];
-          } else if (id === 'openrouter') {
-            r = await fetch('https://openrouter.ai/api/v1/models', { headers: { Authorization: 'Bearer ' + a.key } });
-            ms = Math.round(performance.now() - t0);
-            if (!r.ok) { logDbg('OpenRouter Models', await parseErr(r), 'err', ms); toast('Failed to fetch OpenRouter models'); return; }
-            var jo = await r.json();
-            var all = (jo.data || []).map(function (m) { return m.id; });
-            var frees = all.filter(function (m) { return m.indexOf(':free') !== -1; });
-            list = frees.concat(all.filter(function (m) { return m.indexOf(':free') === -1; })).slice(0, 40);
-            a.models = list;
-            logDbg('OpenRouter', 'Loaded ' + frees.length + ' :free models. Probing...', 'ok', ms);
-            var okO = null;
-            for (var oi = 0; oi < Math.min(5, frees.length); oi++) {
-              var orr = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                method: 'POST', headers: chatHeaders(a),
-                body: JSON.stringify({ model: frees[oi], messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 20 })
-              });
-              if (orr.ok) { okO = frees[oi]; logDbg('OpenRouter', 'Auto-selected ' + okO + ' (HTTP 200)', 'ok'); break; }
-            }
-            if (okO) { a.model = okO; a.st = 'ok'; } else if (list.length) a.model = list[0];
-          } else {
-            var u = id === 'deepseek' ? 'https://api.deepseek.com/models' : 'https://api.openai.com/v1/models';
-            r = await fetch(u, { headers: { Authorization: 'Bearer ' + a.key } });
-            ms = Math.round(performance.now() - t0);
-            if (!r.ok) { logDbg(a.name + ' Models', await parseErr(r), 'err', ms); return; }
-            var jd = await r.json();
-            list = (jd.data || []).map(function (m) { return m.id; }).slice(0, 30);
-            if (list.length) { a.models = list; if (list.indexOf(a.model) === -1) a.model = list[0]; }
-          }
-          safeSave(KEYS.APIS, apiList);
-          renderApiHub();
-          toast(a.st === 'ok' ? a.name + ': Verified ' + a.model + ' ✓' : a.name + ': Loaded ' + list.length + ' models');
-        } catch (e) {
-          logDbg(a.name + ' Models', 'Network/CORS error', 'err', Math.round(performance.now() - t0));
-          toast('Network error fetching models');
-        }
-      };
-
-      window.testApi = async function (id) {
-        window.saveApis(true);
-        var a = apiList.find(function (x) { return x.id === id; });
-        if (!a || (!a.noKey && !a.key)) { toast('Enter API key first'); return; }
-        toast('Testing ' + a.name + '...');
-        var t0 = performance.now();
-        var ok = false;
-        try {
-          var r, ms;
-          if (id === 'yahoo') {
-            var y = await fetchYahooChart('COMI', 'EGX');
-            ms = Math.round(performance.now() - t0);
-            ok = !!(y && y.price > 0);
-            logDbg('Yahoo Native (EGX)', ok ? ('Live COMI.CA = ' + y.price.toFixed(2) + ' EGP • RSI ' + y.rsi14) : 'Failed (build APK for CapacitorHttp)', ok ? 'ok' : 'err', ms);
-          } else if (id === 'finnhub') {
-            r = await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token=' + encodeURIComponent(a.key));
-            ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
-          } else if (id === 'alphavantage') {
-            r = await fetch('https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=' + encodeURIComponent(a.key));
-            ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
-          } else if (id === 'massive') {
-            r = await fetch('https://api.polygon.io/v2/aggs/ticker/AAPL/prev?apiKey=' + encodeURIComponent(a.key));
-            ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
-          } else if (id === 'twelvedata') {
-            r = await fetch('https://api.twelvedata.com/price?symbol=AAPL&apikey=' + encodeURIComponent(a.key));
-            ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
-          } else if (id === 'newsapi') {
-            r = await fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=1&apiKey=' + encodeURIComponent(a.key));
-            ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
-          } else if (id === 'gnews') {
-            r = await fetch('https://gnews.io/api/v4/search?q=stock+market&lang=en&max=1&apikey=' + encodeURIComponent(a.key));
-            ok = r.ok; logDbg(a.name, ok ? 'HTTP 200' : await parseErr(r), ok ? 'ok' : 'err', Math.round(performance.now() - t0));
-          } else if (id === 'gemini') {
-            var gRes = await callGemini(a, 'Reply OK', 10);
-            ok = gRes.ok;
-          } else {
-            r = await fetch(chatUrl(a), {
-              method: 'POST',
-              headers: chatHeaders(a),
-              body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 20 })
-            });
-            ms = Math.round(performance.now() - t0);
-            ok = r.ok;
-            logDbg(a.name, ok ? 'HTTP 200 (' + a.model + ')' : await parseErr(r), ok ? 'ok' : 'err', ms);
-          }
-        } catch (e) {
-          ok = false; logDbg(a.name, 'Network/CORS error', 'err', Math.round(performance.now() - t0));
-        }
-        a.st = ok ? 'ok' : 'err';
-        safeSave(KEYS.APIS, apiList);
-        renderApiHub();
-        toast(ok ? a.name + ': Connected ✓' : a.name + ': Error (check Debug Console)');
-      };
-
-      /* ============================================================
-         12. MULTI-API FUSION ENGINE & AUDIT LEDGER
-         ============================================================ */
-      function setStage(id, txt, cls) {
-        var el = $(id);
-        if (el) { el.textContent = txt; el.className = 'pill ' + cls; }
-      }
-
-      function normalizePick(x) {
-        return {
-          t: String(x.ticker || x.symbol || x.t || 'N/A').toUpperCase().slice(0, 12),
-          n: String(x.name || x.company || x.n || x.ticker || 'Stock'),
-          c: Math.min(95, Math.max(50, parseInt(x.conf || x.confidence || x.c || 75, 10) || 75)),
-          en: String(x.entry || x.en || '--'),
-          tg: String(x.target || x.tg || '--'),
-          st: String(x.stop || x.st || '--'),
-          r: String(x.reason || x.rationale || x.r || 'Multi-API AI consensus setup.')
-        };
-      }
-
-      window.runFusion = async function () {
-        var btn = $('fusionBtn');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Running 3-Stage Fusion...'; }
-        var dataApis = getActiveApis('data');
-        var aiApis = getActiveApis('ai');
-        var heads = [], srcs = [];
-
-        /* Stage 1: Live Market Data (Yahoo Native + Enabled Data APIs) */
-        setStage('st1', 'Running...', 'pw');
-        var mktRes = await syncMarketWatchlist(activeMkt);
-        if (mktRes.yahooCount > 0) srcs.push('Yahoo ' + activeMkt);
-        else if (mktRes.count > 0) srcs.push('Live Quotes');
-
-        if (mktRes.yahooCount > 0) setStage('st1', 'Live (Yahoo ' + activeMkt + ')', 'pg');
-        else if (mktRes.count > 0) setStage('st1', 'Live (' + mktRes.count + ')', 'pg');
-        else setStage('st1', 'Paper Fallback', 'pw');
-
-        /* Stage 2: News & Catalysts */
-        setStage('st2', 'Running...', 'pw');
-        if (navigator.onLine) {
-          var nJobs = [];
-          var gn = dataApis.find(function (a) { return a.id === 'gnews'; });
-          var na = dataApis.find(function (a) { return a.id === 'newsapi'; });
-          if (gn) {
-            var gq = activeMkt === 'EGX' ? 'Egypt stock market OR EGX' : activeMkt === 'Tadawul' ? 'Saudi stock market OR Tadawul' : 'US stock market';
-            nJobs.push(fetch('https://gnews.io/api/v4/search?q=' + encodeURIComponent(gq) + '&lang=en&max=4&apikey=' + encodeURIComponent(gn.key))
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (d) {
-                var arts = (d && d.articles) || [];
-                arts.forEach(function (a) { if (a.title && heads.indexOf(a.title) === -1) heads.push(a.title); });
-                if (arts.length) { srcs.push('GNews'); logDbg('GNews', 'Fetched ' + arts.length + ' headlines', 'ok'); }
-              }).catch(function () {}));
-          }
-          if (na) {
-            nJobs.push(fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=3&apiKey=' + encodeURIComponent(na.key))
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .then(function (d) {
-                var arts = (d && d.articles) || [];
-                arts.forEach(function (a) { if (a.title && heads.indexOf(a.title) === -1) heads.push(a.title); });
-                if (arts.length) { srcs.push('NewsAPI'); logDbg('NewsAPI', 'Fetched ' + arts.length + ' headlines', 'ok'); }
-              }).catch(function () {}));
-          }
-          await Promise.all(nJobs);
-        }
-        setStage('st2', heads.length ? 'Live (' + heads.length + ')' : 'Paper Feed', heads.length ? 'pg' : 'pw');
-
-        /* Stage 3: Multi-AI Synthesis anchored to Live Prices & Technicals */
-        setStage('st3', aiApis.length ? 'Running (' + aiApis.length + ')...' : 'Paper Fallback', 'pw');
-        var prompt = 'You are a paper-trading educator. Market: ' + activeMkt + ', Timeframe: ' + activeTf + ', Risk: ' + profile.risk +
-          '. Live Market Prices & Technicals: ' + JSON.stringify(mktRes.quotes) +
-          '. Latest Headlines: ' + JSON.stringify(heads.slice(0, 5)) +
-          '. Anchor Entry, Target, and Stop-Loss realistically to the live prices above when available. Return ONLY a valid JSON object (no markdown, no explanation) with exact keys: {"buy":[{"ticker":"","name":"","conf":78,"entry":"","target":"","stop":"","reason":""}],"sell":[{"ticker":"","name":"","conf":70,"entry":"","target":"","stop":"","reason":""}]} with 3 distinct BUY and 3 distinct SELL stocks suited for ' + activeTf + '.';
-
-        var aiRes = [];
-        if (navigator.onLine && aiApis.length) {
-          var callOne = async function (a) {
-            try {
-              var txt = '';
-              if (a.id === 'gemini') {
-                var g = await callGemini(a, prompt, 1500);
-                txt = g.text;
-              } else {
-                var u = chatUrl(a);
-                if (!u) return;
-                var t0 = performance.now();
-                var r = await fetch(u, {
-                  method: 'POST',
-                  headers: chatHeaders(a),
-                  body: JSON.stringify({ model: a.model, messages: [{ role: 'user', content: prompt }], temperature: 0.3, max_tokens: 1500 })
-                });
-                var ms = Math.round(performance.now() - t0);
-                if (r.ok) {
-                  var j = await r.json();
-                  txt = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
-                  logDbg(a.name, 'HTTP 200 (' + a.model + ')', 'ok', ms);
-                } else { logDbg(a.name, await parseErr(r), 'err', ms); }
-              }
-              var parsed = extractJsonObject(txt);
-              if (parsed && Array.isArray(parsed.buy) && parsed.buy.length && Array.isArray(parsed.sell) && parsed.sell.length) {
-                aiRes.push({ prov: a.name, data: parsed });
-              } else if (txt) {
-                logDbg(a.name, 'Invalid JSON in AI output', 'warn');
-              }
-            } catch (e) { logDbg(a.name, 'Fusion network/parse error', 'err'); }
-          };
-
-          if (orchMode === 'parallel') await Promise.all(aiApis.map(callOne));
-          else { for (var i = 0; i < aiApis.length; i++) await callOne(aiApis[i]); }
-        }
-
-        if (aiRes.length > 0) {
-          var provs = aiRes.map(function (x) { return x.prov; });
-          var stags = srcs.length ? srcs : ['Paper Snapshot'];
-          liveFusion = {
-            provs: provs,
-            buy: aiRes[0].data.buy.slice(0, 3).map(function (x) { return Object.assign(normalizePick(x), { src: stags, votes: provs.map(function (p) { return { m: p, v: 'Buy' }; }) }); }),
-            sell: aiRes[0].data.sell.slice(0, 3).map(function (x) { return Object.assign(normalizePick(x), { src: stags, votes: provs.map(function (p) { return { m: p, v: 'Sell' }; }) }); })
-          };
-          setStage('st3', 'Live (' + provs.join(', ') + ')', 'pg');
-          if ($('pipeLog')) $('pipeLog').textContent = 'Live Consensus at ' + nowTime() + ' via ' + provs.join(' + ');
-          toast('Live AI Consensus ready ✓');
-        } else {
-          liveFusion = null;
-          setStage('st3', 'Paper Fallback', 'pw');
-          if ($('pipeLog')) $('pipeLog').textContent = 'Paper Consensus Fallback at ' + nowTime() + ' (check API Debug Console).';
-          toast('Fusion finished (Paper Fallback)');
-        }
-
-        renderSignals();
-        updatePulse();
-        if (btn) { btn.disabled = false; btn.textContent = '⚡ Run Multi-API Fusion'; }
-      };
-
-      function renderSignals() {
-        var rail = $('tfRail');
-        if (rail) {
-          rail.innerHTML = TFS.map(function (tf) {
-            return '<button class="chip' + (tf.id === activeTf ? ' active' : '') + '" onclick="window.setTimeframe(\'' + tf.id + '\')">' + tf.id + '</button>';
-          }).join('');
-        }
-        var tfObj = TFS.find(function (x) { return x.id === activeTf; }) || TFS[0];
-        if ($('tfHorLbl')) $('tfHorLbl').textContent = 'Horizon: ' + tfObj.h;
-        if ($('srcBadge')) {
-          $('srcBadge').textContent = liveFusion ? ('Live AI (' + liveFusion.provs.join(' + ') + ')') : 'Paper Consensus';
-          $('srcBadge').className = 'pill ' + (liveFusion ? 'pg' : 'pi');
-        }
-
-        var pool = (SIGNALS_DB[activeMkt] && SIGNALS_DB[activeMkt][activeTf]) || SIGNALS_DB.EGX.Daily;
-        var buys = liveFusion ? liveFusion.buy : pool.buy;
-        var sells = liveFusion ? liveFusion.sell : pool.sell;
-
-        function card(it, side, idx) {
-          var isB = side === 'BUY';
-          var spark = isB
-            ? '<svg width="52" height="22" viewBox="0 0 52 22"><polyline points="2,18 14,14 26,15 38,8 50,4" fill="none" stroke="#1B6B3A" stroke-width="2.2" stroke-linecap="round"/></svg>'
-            : '<svg width="52" height="22" viewBox="0 0 52 22"><polyline points="2,4 14,9 26,7 38,14 50,18" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round"/></svg>';
-          var sHtml = (it.src || []).map(function (s) { return '<span class="pill pn" style="font-size:9px;padding:2px 6px;">' + s + '</span>'; }).join('');
-          var vHtml = (it.votes || []).map(function (v) {
-            var vv = v.v || (isB ? 'Buy' : 'Sell');
-            return '<span class="vchip ' + vv.toLowerCase() + '">' + v.m + ': ' + vv + '</span>';
-          }).join('');
-          return '<div class="card stk-s">' +
-            '<div class="row-b"><div><div class="row" style="gap:6px;"><span class="xb tsm">' + it.t + '</span><span class="pill ' + (isB ? 'pg' : 'pr') + '">' + side + ' • ' + it.c + '%</span></div>' +
-            '<div class="mut">' + it.n + ' • ' + activeTf + ' (' + tfObj.h + ')</div></div>' + spark + '</div>' +
-            '<div class="g3" style="text-align:center;background:#F8FCF9;border-radius:10px;padding:6px 4px;border:1px solid var(--border);">' +
-              '<div><div class="mut">Entry</div><div class="txs xb">' + it.en + '</div></div>' +
-              '<div><div class="mut">Target</div><div class="txs xb" style="color:' + (isB ? 'var(--primary)' : 'var(--sell)') + ';">' + it.tg + '</div></div>' +
-              '<div><div class="mut">Stop</div><div class="txs xb" style="color:var(--sell);">' + it.st + '</div></div>' +
-            '</div>' +
-            '<div class="row wrap" style="gap:4px;">' + sHtml + '</div><div class="vbar">' + vHtml + '</div>' +
-            '<div class="txs"><strong>Rationale:</strong> ' + it.r + '</div>' +
-            '<button class="btn btn-s btn-sm btn-f" onclick="window.logPaperTrade(\'' + side + '\',' + idx + ')">🔒 Log Paper Trade</button>' +
-          '</div>';
-        }
-        if ($('buyCards')) $('buyCards').innerHTML = buys.map(function (x, i) { return card(x, 'BUY', i); }).join('');
-        if ($('sellCards')) $('sellCards').innerHTML = sells.map(function (x, i) { return card(x, 'SELL', i); }).join('');
-      }
-
-      window.logPaperTrade = function (side, idx) {
-        var pool = (SIGNALS_DB[activeMkt] && SIGNALS_DB[activeMkt][activeTf]) || SIGNALS_DB.EGX.Daily;
-        var arr = side === 'BUY' ? (liveFusion ? liveFusion.buy : pool.buy) : (liveFusion ? liveFusion.sell : pool.sell);
-        var it = arr && arr[idx];
-        if (!it) return;
-        ledger.unshift({
-          id: Date.now(),
-          ts: isoDate() + ' ' + nowTime(),
-          market: activeMkt,
-          tf: activeTf,
-          symbol: it.t,
-          side: side,
-          entry: it.en,
-          target: it.tg,
-          stop: it.st,
-          status: 'OPEN (PAPER)'
-        });
-        safeSave(KEYS.LEDGER, ledger);
-        renderLedger();
-        toast('Logged ' + side + ' ' + it.t + ' to Audit Ledger 🔒');
-      };
-
-      function renderLedger() {
-        if ($('ledgerCountLbl')) $('ledgerCountLbl').textContent = ledger.length + ' Logged Trades';
-        var el = $('ledgerList');
-        if (!el) return;
-        if (!ledger.length) {
-          el.innerHTML = '<div class="card mut" style="text-align:center;">No paper trades logged yet. Tap "Log Paper Trade" on any signal.</div>';
-          return;
-        }
-        el.innerHTML = ledger.map(function (x) {
-          var isB = x.side === 'BUY';
-          return '<div class="card stk-s" style="padding:10px 12px;">' +
-            '<div class="row-b"><div class="row" style="gap:6px;"><span class="xb tsm">' + x.symbol + '</span><span class="pill ' + (isB ? 'pg' : 'pr') + '">' + x.side + '</span><span class="pill pn">' + x.market + ' • ' + (x.tf || 'Daily') + '</span></div><span class="pill pi">' + x.status + '</span></div>' +
-            '<div class="g3 txs" style="background:#F8FCF9;padding:6px;border-radius:8px;text-align:center;">' +
-              '<div><span class="mut">Entry</span><div class="xb">' + x.entry + '</div></div>' +
-              '<div><span class="mut">Target</span><div class="xb" style="color:var(--primary);">' + x.target + '</div></div>' +
-              '<div><span class="mut">Stop</span><div class="xb" style="color:var(--sell);">' + x.stop + '</div></div>' +
-            '</div>' +
-            '<div class="mut" style="font-size:9.5px;">Logged: ' + x.ts + '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      /* ============================================================
-         13. NEWS TAB (NEWSAPI + GNEWS WITH CLICKABLE LINKS)
-         ============================================================ */
-      function fallbackNews(mkt) {
-        var dt = isoDate();
-        if (mkt === 'EGX') return [
-          { title: 'EGX30 banking & real estate leaders attract institutional turnover', src: 'Paper Feed', dt: dt, s: 'Bullish', url: '' },
-          { title: 'Central Bank of Egypt liquidity outlook keeps focus on dividend yields', src: 'Paper Feed', dt: dt, s: 'Neutral', url: '' },
-          { title: 'Petrochemical exporters watch global feedstock spreads closely', src: 'Paper Feed', dt: dt, s: 'Bearish', url: '' }
-        ];
-        if (mkt === 'Tadawul') return [
-          { title: 'TASI banking & energy blue chips steady amid Vision 2030 capex', src: 'Paper Feed', dt: dt, s: 'Bullish', url: '' },
-          { title: 'Saudi Aramco dividend framework anchors regional institutional flows', src: 'Paper Feed', dt: dt, s: 'Neutral', url: '' }
-        ];
-        return [
-          { title: 'US semiconductor & cloud AI leaders drive Nasdaq session volume', src: 'Paper Feed', dt: dt, s: 'Bullish', url: '' },
-          { title: 'Treasury yields steady as markets weigh upcoming inflation prints', src: 'Paper Feed', dt: dt, s: 'Neutral', url: '' }
-        ];
-      }
-
-      window.fetchLiveNews = async function () {
-        var btn = $('liveNewsBtn');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing...'; }
-        var gn = apiList.find(function (a) { return a.id === 'gnews' && a.on && a.key; });
-        var na = apiList.find(function (a) { return a.id === 'newsapi' && a.on && a.key; });
-        var items = [], seen = {};
-
-        if (navigator.onLine && gn) {
-          try {
-            var q = activeMkt === 'EGX' ? 'Egypt stock market OR EGX' : activeMkt === 'Tadawul' ? 'Saudi stock market OR Tadawul' : 'US stock market';
-            var r = await fetch('https://gnews.io/api/v4/search?q=' + encodeURIComponent(q) + '&lang=en&max=5&apikey=' + encodeURIComponent(gn.key));
-            if (r.ok) {
-              var d = await r.json();
-              ((d && d.articles) || []).forEach(function (a) {
-                if (a.title && !seen[a.title]) {
-                  seen[a.title] = true;
-                  items.push({ title: a.title, src: 'GNews • ' + ((a.source && a.source.name) || 'Web'), dt: (a.publishedAt || isoDate()).slice(0, 10), s: 'Neutral', url: a.url || '' });
-                }
-              });
-              logDbg('GNews', 'Loaded ' + items.length + ' articles', 'ok');
-            }
-          } catch (e) { logDbg('GNews', 'News fetch error', 'err'); }
-        }
-
-        if (navigator.onLine && na) {
-          try {
-            var nr = await fetch('https://newsapi.org/v2/top-headlines?category=business&pageSize=5&apiKey=' + encodeURIComponent(na.key));
-            if (nr.ok) {
-              var nd = await nr.json();
-              ((nd && nd.articles) || []).forEach(function (a) {
-                if (a.title && !seen[a.title]) {
-                  seen[a.title] = true;
-                  items.push({ title: a.title, src: 'NewsAPI • ' + ((a.source && a.source.name) || 'Web'), dt: (a.publishedAt || isoDate()).slice(0, 10), s: 'Neutral', url: a.url || '' });
-                }
-              });
-              logDbg('NewsAPI', 'Merged live articles', 'ok');
-            }
-          } catch (e) { logDbg('NewsAPI', 'News fetch error', 'err'); }
-        }
-
-        if (items.length) {
-          liveNewsCache = { mkt: activeMkt, items: items };
-          if ($('newsStatusLbl')) $('newsStatusLbl').textContent = 'Live (' + items.length + ' headlines at ' + nowTime() + ')';
-          toast('Loaded ' + items.length + ' live headlines ✓');
-        } else {
-          liveNewsCache = null;
-          toast('Using Paper Feed (enable GNews or NewsAPI)');
-        }
-        renderNews();
-        if (btn) { btn.disabled = false; btn.textContent = '↻ Live News'; }
-      };
-
-      function renderNews() {
-        var el = $('newsList');
-        if (!el) return;
-        var list = (liveNewsCache && liveNewsCache.mkt === activeMkt) ? liveNewsCache.items : fallbackNews(activeMkt);
-        el.innerHTML = list.map(function (n) {
-          var pc = n.s === 'Bullish' ? 'pg' : n.s === 'Bearish' ? 'pr' : 'pn';
-          var titleHtml = n.url
-            ? '<a class="news-link tsm xb" href="' + n.url + '" target="_blank" rel="noopener noreferrer">' + n.title + ' ↗</a>'
-            : '<div class="tsm xb">' + n.title + '</div>';
-          return '<article class="card stk-s" style="padding:11px 13px;">' +
-            '<div class="row-b"><span class="pill ' + pc + '">' + n.s + '</span><span class="mut">' + n.dt + '</span></div>' +
-            titleHtml +
-            '<div class="mut">Source: ' + n.src + '</div>' +
-          '</article>';
-        }).join('');
-      }
-
-      /* ============================================================
-         14. DATA MANAGEMENT & BACKUP
-         ============================================================ */
-      window.resetCache = function () {
-        try { localStorage.removeItem(KEYS.WL); } catch (e) {}
-        watchlists = defWatchlists();
-        liveFusion = null;
-        liveNewsCache = null;
-        renderWatchlist();
-        renderSignals();
-        renderNews();
-        updatePulse();
-        toast('Cache reset (Keys & Ledger preserved) ✓');
-      };
-
-      window.exportBackup = function () {
-        var data = { v: '4.8', profile: profile, orchMode: orchMode, apiList: apiList, ledger: ledger };
-        var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'tradepulse-v48-backup.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        toast('Backup exported ✓');
-      };
-
-      window.importBackup = function (ev) {
-        var f = ev && ev.target && ev.target.files && ev.target.files[0];
-        if (!f) return;
-        var rd = new FileReader();
-        rd.onload = function () {
-          try {
-            var d = JSON.parse(rd.result);
-            if (d.profile) { profile = Object.assign({}, DEF_PROFILE, d.profile); safeSave(KEYS.PROF, profile); }
-            if (d.orchMode) { orchMode = d.orchMode; safeSave(KEYS.ORCH, orchMode); }
-            if (Array.isArray(d.apiList)) { safeSave(KEYS.APIS, d.apiList); apiList = migrateApis(); }
-            if (Array.isArray(d.ledger)) { ledger = d.ledger; safeSave(KEYS.LEDGER, ledger); }
-            initUI();
-            window.closeSettings();
-            toast('Backup imported ✓');
-          } catch (e) { toast('Invalid JSON backup file'); }
-        };
-        rd.readAsText(f);
-        ev.target.value = '';
-      };
-
-      /* ============================================================
-         15. INITIALIZATION
-         ============================================================ */
-      function initUI() {
-        window.setMarket(profile.market || 'EGX');
-        window.calcSizer();
-        updateHeaderBadges();
-        updatePulse();
-        renderWatchlist();
-        renderSignals();
-        renderLedger();
-        renderNews();
-      }
-
-      document.addEventListener('DOMContentLoaded', function () {
-        try {
-          initUI();
-          setInterval(updatePulse, 60000);
-        } catch (e) {
-          showFatalError(e && e.message ? e.message : String(e));
-        }
-      });
-    })();
-  </script>
+  <!-- Modular Client Scripts (works in Capacitor Android & file:// & HTTP) -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/advisor.js"></script>
+  <script defer src="js/learn.js"></script>
+  <script defer src="js/market.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
