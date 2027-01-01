@@ -116,15 +116,36 @@ jobs:
             echo "ERROR: KEYSTORE_BASE64 secret is missing! Refusing to sign with an ephemeral keystore."
             exit 1
           fi
-          mkdir -p ~/.android
-          echo "$KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/tradepulse.keystore
+          keytool -list -keystore android/app/tradepulse.keystore -storepass android -alias androiddebugkey
 
           VER_CODE=$((500 + ${{ github.run_number }}))
           VER_NAME="5.0.${{ github.run_number }}"
           echo "Setting versionCode=$VER_CODE versionName=$VER_NAME"
           sed -i -E "s/versionCode [0-9]+/versionCode ${VER_CODE}/" android/app/build.gradle
           sed -i -E "s/versionName \"[^\"]*\"/versionName \"${VER_NAME}\"/" android/app/build.gradle
+
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/build.gradle";
+            let g = fs.readFileSync(p, "utf8");
+            const signBlock = [
+              "    signingConfigs {",
+              "        debug {",
+              "            storeFile file(\"tradepulse.keystore\")",
+              "            storePassword \"android\"",
+              "            keyAlias \"androiddebugkey\"",
+              "            keyPassword \"android\"",
+              "        }",
+              "    }",
+              "    buildTypes {"
+            ].join("\n");
+            if (!g.includes("tradepulse.keystore")) {
+              g = g.replace(/buildTypes\s*\{/, signBlock);
+            }
+            fs.writeFileSync(p, g, "utf8");
+          '
+          grep -n -C 8 "tradepulse.keystore" android/app/build.gradle
           grep -E "versionCode|versionName|applicationId" android/app/build.gradle
 
       - name: Build Signed Update-Compatible APK
